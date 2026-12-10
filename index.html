@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Kartu KB Bidan — Purwarupa Kartu Akseptor KB Digital</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome untuk ikon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- html2canvas untuk fitur unduh kartu digital menjadi PNG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            kbMagenta: '#E64980',
+            kbPinkDark: '#D6336C',
+            kbPinkSoft: '#F8BBD0',
+            kbPinkLight: '#FCE4EC',
+            kbCardBg: '#EAC4C4',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #FFF5F8;
+    }
+
+    /* Animasi transisi halus */
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Latar pola chat WhatsApp */
+    .wa-bg {
+      background-color: #EFEAE2;
+      background-image: radial-gradient(#d5cec4 0.8px, transparent 0.8px);
+      background-size: 16px 16px;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F48FB1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast / Notifikasi Non-Blocking -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Simulasi Proses Pengiriman Otomatis -->
+  <div id="sendingModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pink-100 text-center fade-in">
+      <div id="sendingSpinner" class="w-16 h-16 mx-auto mb-4 rounded-full bg-pink-100 text-kbMagenta flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-paper-plane animate-bounce"></i>
+      </div>
+      <h3 id="sendingTitle" class="text-lg font-bold text-slate-800 mb-1">Memproses Kartu Digital & WA...</h3>
+      <p id="sendingDesc" class="text-sm text-slate-500 mb-5">Menyimpan riwayat pemeriksaan, membuat gambar kartu KB, dan menjadwalkan pengingat H-1.</p>
+      
+      <!-- Langkah-langkah progres -->
+      <div class="space-y-2.5 text-left bg-pink-50/70 p-4 rounded-2xl text-xs sm:text-sm mb-5">
+        <div id="step1" class="flex items-center gap-2.5 text-slate-600">
+          <i class="fa-solid fa-circle-notch fa-spin text-kbMagenta"></i>
+          <span>Menyimpan rekam pemeriksaan pasien</span>
+        </div>
+        <div id="step2" class="flex items-center gap-2.5 text-slate-400">
+          <i class="fa-regular fa-circle"></i>
+          <span>Memperbarui Kartu Akseptor KB Digital</span>
+        </div>
+        <div id="step3" class="flex items-center gap-2.5 text-slate-400">
+          <i class="fa-regular fa-circle"></i>
+          <span>Mengirim ringkasan & jadwal ke WhatsApp Pasien</span>
+        </div>
+      </div>
+
+      <button id="btnCloseModal" onclick="closeSendingModal()" class="hidden w-full py-3 px-4 bg-kbMagenta hover:bg-kbPinkDark text-white font-semibold rounded-2xl shadow-md transition">
+        Lihat Kartu Digital & Pesan WA
+      </button>
+    </div>
+  </div>
+
+  <!-- Header Aplikasi -->
+  <header class="bg-gradient-to-r from-kbMagenta via-pink-500 to-rose-500 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner shrink-0">
+            <i class="fa-solid fa-heart-pulse"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">e-Kartu KB Bidan</h1>
+              <span class="text-[11px] font-bold uppercase tracking-wider bg-white text-kbMagenta px-2.5 py-0.5 rounded-full shadow-sm">Prototype</span>
+            </div>
+            <p class="text-xs sm:text-sm text-pink-100">Simulasi Aplikasi Kartu Akseptor KB & Notifikasi WhatsApp Otomatis</p>
+          </div>
+        </div>
+
+        <!-- Badge Info Singkat -->
+        <div class="flex items-center gap-2 self-start sm:self-center bg-white/15 px-3 py-1.5 rounded-xl text-xs font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+          <span>Mode Demo Interaktif</span>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab -->
+      <nav class="grid grid-cols-3 gap-2 mt-4 bg-black/15 p-1.5 rounded-2xl">
+        <button onclick="switchTab('tab-input')" id="btn-tab-input" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-kbMagenta shadow-sm transition">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span>1. Input Periksa</span>
+        </button>
+        <button onclick="switchTab('tab-preview')" id="btn-tab-preview" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+          <i class="fa-solid fa-id-card"></i>
+          <span>2. Kartu Digital & WA</span>
+        </button>
+        <button onclick="switchTab('tab-profile')" id="btn-tab-profile" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+          <i class="fa-solid fa-user-nurse"></i>
+          <span>3. Profil Bidan</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: INPUT PEMERIKSAAN & DATA PASIEN (UNTUK BIDAN)      -->
+    <!-- ========================================================= -->
+    <section id="tab-input" class="tab-content fade-in space-y-6">
+      <!-- Banner Panduan Singkat -->
+      <div class="bg-white border border-pink-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Simulasi Halaman Kerja Bidan</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Pilih pasien contoh atau isi data baru, lalu klik tombol simpan untuk melihat hasil kartu digital & pesan WhatsApp otomatis.</p>
+          </div>
+        </div>
+        <div class="shrink-0">
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Pilih Data Pasien Contoh:</label>
+          <select id="patientPresetSelect" onchange="loadPatientPreset(this.value)" class="w-full sm:w-64 bg-pink-50 border border-pink-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-kbMagenta">
+            <option value="siti">Siti Aminah (Suntik 3 Bulan)</option>
+            <option value="rina">Rina Marlina (Suntik 1 Bulan)</option>
+            <option value="dewi">Dewi Lestari (Pil KB)</option>
+            <option value="baru">+ Tambah Pasien Baru</option>
+          </select>
+        </div>
+      </div>
+
+      <form id="examForm" onsubmit="handleSaveAndSend(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Kolom Kiri: Biodata Akseptor -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-pink-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-user"></i>
+            </span>
+            <div>
+              <h3 class="font-bold text-slate-800">Biodata Akseptor KB</h3>
+              <p class="text-xs text-slate-400">Otomatis tercetak pada bagian depan kartu digital</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Akseptor <span class="text-rose-500">*</span></label>
+            <input type="text" id="inputNama" required placeholder="Contoh: Ny. Siti Aminah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir <span class="text-rose-500">*</span></label>
+              <input type="date" id="inputTglLahir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Suami <span class="text-rose-500">*</span></label>
+              <input type="text" id="inputSuami" required placeholder="Contoh: Tn. Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">No. WhatsApp Pasien <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-2.5 text-emerald-600 font-bold text-sm"><i class="fa-brands fa-whatsapp"></i></span>
+              <input type="tel" id="inputWaPasien" required placeholder="081234567890" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Nomor tujuan pengiriman hasil pemeriksaan & pengingat otomatis.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Lengkap <span class="text-rose-500">*</span></label>
+            <textarea id="inputAlamat" rows="2" required placeholder="RT/RW, Desa/Kelurahan, Kecamatan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm"></textarea>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: Data Pemeriksaan Hari Ini -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center gap-2.5 border-b border-pink-100 pb-3">
+              <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-notes-medical"></i>
+              </span>
+              <div>
+                <h3 class="font-bold text-slate-800">Input Hasil Pemeriksaan Hari Ini</h3>
+                <p class="text-xs text-slate-400">Akan ditambahkan ke tabel riwayat kunjungan kartu digital</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Periksa <span class="text-rose-500">*</span></label>
+                <input type="date" id="inputTglPeriksa" onchange="autoCalculateReturnDate()" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Layanan KB <span class="text-rose-500">*</span></label>
+                <select id="inputJenisKb" onchange="autoCalculateReturnDate()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold bg-white">
+                  <option value="Suntik KB 3 Bulan">Suntik KB 3 Bulan (+84 Hari)</option>
+                  <option value="Suntik KB 1 Bulan">Suntik KB 1 Bulan (+28 Hari)</option>
+                  <option value="Pil KB">Pil KB (+30 Hari)</option>
+                  <option value="Implan / Susuk">Implan / Susuk (Kontrol 1 Minggu)</option>
+                  <option value="IUD / Spiral">IUD / Spiral (Kontrol 1 Bulan)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tensi Darah (mmHg) <span class="text-rose-500">*</span></label>
+                <input type="text" id="inputTensi" required placeholder="110/70" value="110/70" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-700" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Berat Badan (kg) <span class="text-rose-500">*</span></label>
+                <input type="number" step="0.1" id="inputBb" required placeholder="56" value="56" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-700" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-kbMagenta mb-1">Tanggal Kembali <span class="text-rose-500">*</span></label>
+                <input type="date" id="inputTglKembali" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-pink-300 bg-pink-50/50 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-kbPinkDark" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Catatan / Pesan Bidan untuk Pasien</label>
+              <input type="text" id="inputCatatan" value="Kondisi sehat, tensi normal. Kembali tepat waktu sesuai jadwal." placeholder="Contoh: Tensi normal, tidak ada keluhan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Utama -->
+          <div class="pt-3 border-t border-pink-100">
+            <button type="submit" class="w-full py-3.5 px-5 bg-gradient-to-r from-kbMagenta to-rose-500 hover:from-kbPinkDark hover:to-rose-600 text-white font-bold rounded-2xl shadow-lg shadow-pink-200 flex items-center justify-center gap-2.5 text-sm sm:text-base transition transform active:scale-[0.99]">
+              <i class="fa-brands fa-whatsapp text-xl"></i>
+              <span>Simpan & Kirim Otomatis ke WA Pasien</span>
+            </button>
+            <p class="text-center text-[11px] text-slate-400 mt-2">
+              <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
+              Simulasi: Data langsung memperbarui Kartu Digital dan menyiapkan pesan WhatsApp pasien.
+            </p>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: PRATINJAU KARTU DIGITAL & SIMULASI WHATSAPP        -->
+    <!-- ========================================================= -->
+    <section id="tab-preview" class="tab-content hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- KOLOM KIRI: KARTU AKSEPTOR KB DIGITAL (SESUAI DESAIN CETAK) -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                <span class="w-2.5 h-6 bg-kbMagenta rounded-full inline-block"></span>
+                Pratinjau Kartu Akseptor KB Digital
+              </h2>
+              <p class="text-xs text-slate-500">Adaptasi digital dari kartu cetak — siap diunduh atau dikirim ke pasien</p>
+            </div>
+
+            <!-- Toggle Mode Tampilan Kartu -->
+            <div class="inline-flex bg-pink-100/80 p-1 rounded-xl border border-pink-200 self-start">
+              <button type="button" id="btnModeSideBySide" onclick="setCardLayoutMode('side-by-side')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-kbMagenta text-white shadow-sm transition">
+                <i class="fa-solid fa-columns mr-1"></i>Kartu Cetak (2 Sisi)
+              </button>
+              <button type="button" id="btnModeVertical" onclick="setCardLayoutMode('vertical')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-kbMagenta transition">
+                <i class="fa-solid fa-mobile-screen mr-1"></i>Tampilan HP (Vertikal)
+              </button>
+            </div>
+          </div>
+
+          <!-- AREA YANG AKAN DI-CAPTURE MENJADI GAMBAR PNG -->
+          <div id="digitalCardCapture" class="bg-kbMagenta p-3 sm:p-4 rounded-3xl shadow-xl border-4 border-pink-300/60 mx-auto transition-all duration-300">
+            <div id="cardLayoutGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              
+              <!-- SISI KANAN KARTU CETAK: IDENTITAS BIDAN & BIODATA AKSEPTOR -->
+              <div id="cardFrontPanel" class="bg-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm order-1 md:order-2">
+                <!-- Kop / Identitas Bidan -->
+                <div class="p-4 text-center bg-white">
+                  <div class="text-xl sm:text-2xl font-black tracking-wider text-slate-900 leading-tight">BIDAN</div>
+                  <div id="cardBidanNama" class="text-sm sm:text-base font-extrabold text-slate-800 mt-0.5">Bidan Rina Kusuma, S.Tr.Keb</div>
+                  <p id="cardBidanAlamat" class="text-[11px] font-semibold text-slate-600 mt-1 leading-snug">
+                    Jl. Melati Indah RT 02/RW 05 Ds. Sukamaju<br />Kec. Ciputat, Kota Tangerang Selatan
+                  </p>
+                  <div id="cardBidanWa" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1.5">
+                    WA/Telp: 0812-8899-7766
+                  </div>
+                </div>
+
+                <!-- Bagian Tengah & Bawah Pink Lembut (Sesuai Gambar Asli) -->
+                <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between relative">
+                  <!-- Baris Logo IBI, Sosmed, dan Ilustrasi Bidan -->
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <!-- Emblem Organisasi Kebidanan / IBI Style -->
+                    <div class="w-14 h-14 rounded-full bg-white border-2 border-red-600 flex flex-col items-center justify-center p-1 shadow-sm shrink-0">
+                      <div class="w-8 h-8 rounded-full bg-amber-100 text-kbMagenta flex items-center justify-center text-sm font-bold">
+                        <i class="fa-solid fa-hands-holding-child"></i>
+                      </div>
+                      <span class="text-[5.5px] font-black text-red-700 tracking-tighter uppercase mt-0.5 text-center leading-none">IKATAN BIDAN</span>
+                    </div>
+
+                    <!-- Daftar Sosial Media -->
+                    <div class="flex-1 text-[10px] font-bold text-slate-800 space-y-1 min-w-0">
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                          <i class="fa-brands fa-instagram"></i>
+                        </span>
+                        <span id="cardBidanIg" class="truncate">@bidanrina.kb</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                          <i class="fa-brands fa-facebook-f"></i>
+                        </span>
+                        <span id="cardBidanFb" class="truncate">Praktik Bidan Rina</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[9px] shrink-0">
+                          <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <span id="cardBidanEmail" class="truncate">bidanrina@gmail.com</span>
+                      </div>
+                    </div>
+
+                    <!-- Ilustrasi Bidan Menggendong Bayi (SVG Elegan) -->
+                    <div class="w-14 h-16 shrink-0 flex items-end justify-center">
+                      <svg viewBox="0 0 80 95" class="w-full h-full drop-shadow-sm">
+                        <!-- Kerudung Biru Bidan -->
+                        <path d="M40 10 C22 10 14 26 14 52 L14 85 L66 85 L66 52 C66 26 58 10 40 10 Z" fill="#5BA4CF" />
+                        <!-- Topi Perawat/Bidan -->
+                        <rect x="31" y="4" width="18" height="8" rx="2" fill="#FFFFFF" />
+                        <path d="M40 6 V10 M38 8 H42" stroke="#E64980" stroke-width="2" stroke-linecap="round" />
+                        <!-- Wajah -->
+                        <ellipse cx="40" cy="31" rx="11" ry="13" fill="#FDE0D2" />
+                        <!-- Kacamata & Mata -->
+                        <circle cx="36" cy="29" r="3" fill="none" stroke="#475569" stroke-width="1.2" />
+                        <circle cx="44" cy="29" r="3" fill="none" stroke="#475569" stroke-width="1.2" />
+                        <line x1="39" y1="29" x2="41" y2="29" stroke="#475569" stroke-width="1.2" />
+                        <!-- Masker -->
+                        <path d="M31 33 Q40 43 49 33 L47 41 Q40 45 33 41 Z" fill="#93C5FD" />
+                        <!-- Bedong Bayi Pink -->
+                        <ellipse cx="44" cy="64" rx="18" ry="11" transform="rotate(-25 44 64)" fill="#F48FB1" />
+                        <circle cx="52" cy="57" r="6" fill="#FDE0D2" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Badge Judul Kartu -->
+                  <div class="bg-kbMagenta text-white text-center font-extrabold text-xs sm:text-sm py-1.5 px-4 rounded-full shadow-sm mx-auto -mb-3 z-10 tracking-wide">
+                    KARTU AKSEPTOR KB
+                  </div>
+
+                  <!-- Kotak Putih Biodata Akseptor -->
+                  <div class="bg-white rounded-3xl pt-5 pb-3.5 px-4 shadow-sm text-[11px] sm:text-xs space-y-2">
+                    <div class="flex items-start">
+                      <span class="w-24 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
+                      <span class="mr-1.5 font-bold">:</span>
+                      <span id="cardPasienNama" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1">Ny. Siti Aminah</span>
+                    </div>
+                    <div class="flex items-start">
+                      <span class="w-24 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
+                      <span class="mr-1.5 font-bold">:</span>
+                      <span id="cardPasienTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1">14 Mei 1995</span>
+                    </div>
+                    <div class="flex items-start">
+                      <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
+                      <span class="mr-1.5 font-bold">:</span>
+                      <span id="cardPasienSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1">Tn. Budi Santoso</span>
+                    </div>
+                    <div class="flex items-start">
+                      <span class="w-24 font-bold text-slate-700 shrink-0">Alamat</span>
+                      <span class="mr-1.5 font-bold">:</span>
+                      <span id="cardPasienAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 leading-snug">Kp. Sawah RT 03/04, Ciputat</span>
+                    </div>
+                  </div>
+
+                  <!-- Footer Pill -->
+                  <div class="bg-kbMagenta text-white text-center font-bold text-[10px] sm:text-[11px] py-1.5 px-3 rounded-full mt-3 shadow-sm">
+                    Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
+                  </div>
+                </div>
+              </div>
+
+              <!-- SISI KIRI KARTU CETAK: TABEL RIWAYAT PEMERIKSAAN -->
+              <div id="cardBackPanel" class="bg-white rounded-2xl p-3 flex flex-col justify-between shadow-sm order-2 md:order-1">
+                <div>
+                  <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-[11px] font-extrabold text-kbMagenta uppercase tracking-wider">Riwayat Kunjungan KB</span>
+                    <span id="cardJenisKbBadge" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark px-2 py-0.5 rounded-full">Suntik KB 3 Bulan</span>
+                  </div>
+
+                  <!-- Tabel 4 Kolom Sesuai Kartu Cetak -->
+                  <div class="overflow-hidden rounded-xl border-2 border-kbMagenta">
+                    <table class="w-full text-center border-collapse text-[11px]">
+                      <thead>
+                        <tr class="bg-kbPinkSoft text-slate-900 font-extrabold border-b-2 border-kbMagenta">
+                          <th class="py-2 px-1.5 border-r border-kbMagenta">Tanggal</th>
+                          <th class="py-2 px-1.5 border-r border-kbMagenta">Tensi</th>
+                          <th class="py-2 px-1.5 border-r border-kbMagenta">BB</th>
+                          <th class="py-2 px-1.5">Tanggal Kembali</th>
+                        </tr>
+                      </thead>
+                      <tbody id="cardHistoryBody" class="divide-y divide-pink-300 font-semibold text-slate-800">
+                        <!-- Diisi dinamis lewat JavaScript -->
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- Ringkasan Jadwal Kembali Terdekat -->
+                <div class="mt-3 bg-pink-50 border border-pink-200 rounded-xl p-2.5 flex items-center justify-between">
+                  <div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase">Jadwal Kembali Berikutnya:</div>
+                    <div id="cardNextDateHighlight" class="text-xs sm:text-sm font-extrabold text-kbPinkDark">05 Maret 2027</div>
+                  </div>
+                  <div class="w-8 h-8 rounded-lg bg-kbMagenta text-white flex items-center justify-center text-sm">
+                    <i class="fa-regular fa-calendar-check"></i>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Tombol Aksi di Bawah Kartu Digital -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="downloadCardAsPng()" class="py-3 px-4 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm transition">
+              <i class="fa-solid fa-download"></i>
+              <span>Download / Simpan Kartu (PNG)</span>
+            </button>
+            <button onclick="openRealWhatsApp()" class="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm transition">
+              <i class="fa-brands fa-whatsapp text-lg"></i>
+              <span>Tes Buka WhatsApp (wa.me)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: SIMULASI PESAN WHATSAPP OTOMATIS -->
+        <div class="lg:col-span-5 space-y-4">
+          <div>
+            <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+              <span class="w-2.5 h-6 bg-emerald-500 rounded-full inline-block"></span>
+              Simulasi Pesan WhatsApp Otomatis
+            </h2>
+            <p class="text-xs text-slate-500">Pilih jenis pesan otomatis yang diterima pasien di WhatsApp</p>
+          </div>
+
+          <!-- Toggle Jenis Pesan WhatsApp -->
+          <div class="grid grid-cols-2 gap-1.5 bg-emerald-50 p-1.5 rounded-2xl border border-emerald-200">
+            <button type="button" id="btnWaTabResult" onclick="switchWaMessageTab('result')" class="py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
+              <i class="fa-solid fa-file-medical mr-1"></i>Hasil Pemeriksaan
+            </button>
+            <button type="button" id="btnWaTabReminder" onclick="switchWaMessageTab('reminder')" class="py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition">
+              <i class="fa-solid fa-bell mr-1"></i>Pengingat Jadwal H-1
+            </button>
+          </div>
+
+          <!-- Mockup Layar HP WhatsApp -->
+          <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+            <!-- Header Chat WA -->
+            <div class="bg-[#075E54] text-white px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-pink-200 text-kbPinkDark flex items-center justify-center font-extrabold text-sm">
+                  <i class="fa-solid fa-user-nurse"></i>
+                </div>
+                <div>
+                  <div id="waHeaderBidan" class="font-bold text-sm leading-tight">Bidan Rina Kusuma</div>
+                  <div id="waRecipientLabel" class="text-[11px] text-emerald-200 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Tujuan: 081234567890
+                  </div>
+                </div>
+              </div>
+              <span class="text-[10px] bg-white/15 px-2 py-1 rounded-lg font-semibold">Auto-Bot</span>
+            </div>
+
+            <!-- Isi Bubble Chat -->
+            <div class="wa-bg p-4 min-h-[400px] flex flex-col justify-between">
+              
+              <!-- Bubble 1: Pesan Hasil Pemeriksaan (Terkirim Langsung) -->
+              <div id="waBubbleResult" class="space-y-1.5 fade-in">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">
+                    Terkirim Otomatis Setelah Periksa
+                  </span>
+                  <button type="button" onclick="copyWaText('waMessageResult')" class="text-[11px] font-bold text-slate-600 hover:text-kbMagenta bg-white/95 px-2.5 py-1 rounded-lg shadow-sm transition">
+                    <i class="fa-regular fa-copy mr-1"></i>Salin Teks WA
+                  </button>
+                </div>
+
+                <div class="bg-white rounded-2xl rounded-tl-none p-3.5 shadow-sm border border-slate-200/70 text-xs text-slate-800 leading-relaxed relative">
+                  <!-- Lampiran Gambar Mini di Chat -->
+                  <div class="bg-pink-50 border border-pink-200 rounded-xl p-2 mb-2.5 flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-lg bg-kbMagenta text-white flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-id-card"></i>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-800 truncate">Kartu_Akseptor_KB_Digital.png</div>
+                      <div class="text-[10px] text-slate-500">Lampiran Kartu Digital Pasien</div>
+                    </div>
+                  </div>
+
+                  <pre id="waMessageResult" class="whitespace-pre-wrap font-sans text-xs text-slate-800"></pre>
+                  <div class="text-[10px] text-slate-400 text-right mt-1.5 flex items-center justify-end gap-1">
+                    <span>Baru saja</span>
+                    <i class="fa-solid fa-check-double text-sky-500"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bubble 2: Pesan Pengingat H-1 (Terjadwal Otomatis) -->
+              <div id="waBubbleReminder" class="hidden space-y-1.5 fade-in">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">
+                    Terjadwal Otomatis H-1 Kembali
+                  </span>
+                  <button type="button" onclick="copyWaText('waMessageReminder')" class="text-[11px] font-bold text-slate-600 hover:text-kbMagenta bg-white/95 px-2.5 py-1 rounded-lg shadow-sm transition">
+                    <i class="fa-regular fa-copy mr-1"></i>Salin Teks WA
+                  </button>
+                </div>
+
+                <div class="bg-[#DCF8C6] rounded-2xl rounded-tr-none p-3.5 shadow-sm border border-emerald-200 text-xs text-slate-800 leading-relaxed">
+                  <pre id="waMessageReminder" class="whitespace-pre-wrap font-sans text-xs text-slate-800"></pre>
+                  <div class="text-[10px] text-slate-500 text-right mt-1.5 flex items-center justify-end gap-1">
+                    <i class="fa-regular fa-clock"></i>
+                    <span>Terkirim otomatis H-1 sebelum tanggal kembali</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 3: PENGATURAN PROFIL & KOP BIDAN                      -->
+    <!-- ========================================================= -->
+    <section id="tab-profile" class="tab-content hidden fade-in max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-pink-100 space-y-5">
+        <div class="flex items-center gap-3 border-b border-pink-100 pb-4">
+          <div class="w-11 h-11 rounded-2xl bg-pink-100 text-kbMagenta flex items-center justify-center text-xl">
+            <i class="fa-solid fa-hospital-user"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">Pengaturan Identitas & Kop Praktik Bidan</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Perubahan di sini otomatis memperbarui kop Kartu Digital dan nama pengirim pesan WhatsApp.</p>
+          </div>
+        </div>
+
+        <form onsubmit="saveBidanProfile(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Bidan & Gelar</label>
+            <input type="text" id="profNama" value="Bidan Rina Kusuma, S.Tr.Keb" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Lengkap Praktik (RT/RW, Desa, Kecamatan, Kab/Kota)</label>
+            <textarea id="profAlamat" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm">Jl. Melati Indah RT 02/RW 05 Ds. Sukamaju, Kec. Ciputat, Kota Tangerang Selatan</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. WA / Telp Praktik Bidan</label>
+              <input type="text" id="profWa" value="0812-8899-7766" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Akun Instagram Bidan</label>
+              <input type="text" id="profIg" value="@bidanrina.kb" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Akun Facebook Bidan</label>
+              <input type="text" id="profFb" value="Praktik Bidan Rina" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Gmail / Email Bidan</label>
+              <input type="email" id="profEmail" value="bidanrina@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+          </div>
+
+          <div class="pt-3">
+            <button type="submit" class="w-full py-3 px-5 bg-kbMagenta hover:bg-kbPinkDark text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Simpan & Terapkan ke Kartu Digital</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-pink-100 py-4 px-4 text-center text-xs text-slate-400 mt-8">
+    Purwarupa Konsep Aplikasi <strong class="text-slate-600">e-Kartu KB Bidan</strong> — Adaptasi Digital Kartu Akseptor KB Cetak
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- LOGIKA JAVASCRIPT INTERAKTIF                              -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY_PROFILE = "ekartu_kb_bidan_profile_v1";
+    const STORAGE_KEY_PATIENTS = "ekartu_kb_patients_v1";
+
+    // Data Default Profil Bidan
+    const defaultBidanProfile = {
+      nama: "Bidan Rina Kusuma, S.Tr.Keb",
+      alamat: "Jl. Melati Indah RT 02/RW 05 Ds. Sukamaju, Kec. Ciputat, Kota Tangerang Selatan",
+      wa: "0812-8899-7766",
+      ig: "@bidanrina.kb",
+      fb: "Praktik Bidan Rina",
+      email: "bidanrina@gmail.com"
+    };
+
+    // Database Default Pasien untuk Simulasi
+    const defaultPresetPatients = {
+      siti: {
+        nama: "Ny. Siti Aminah",
+        tglLahir: "1995-05-14",
+        suami: "Tn. Budi Santoso",
+        waPasien: "081234567890",
+        alamat: "Kp. Sawah RT 03/04, Ciputat",
+        jenisKb: "Suntik KB 3 Bulan",
+        history: [
+          { tgl: "2026-06-25", tensi: "110/70", bb: "55 kg", kembali: "2026-09-17" },
+          { tgl: "2026-09-17", tensi: "120/80", bb: "55.5 kg", kembali: "2026-12-10" }
+        ]
+      },
+      rina: {
+        nama: "Ny. Rina Marlina",
+        tglLahir: "1998-09-22",
+        suami: "Tn. Dimas Pratama",
+        waPasien: "085711223344",
+        alamat: "Perum Griya Asri Blok B2 No. 10",
+        jenisKb: "Suntik KB 1 Bulan",
+        history: [
+          { tgl: "2026-10-15", tensi: "110/80", bb: "49 kg", kembali: "2026-11-12" },
+          { tgl: "2026-11-12", tensi: "115/75", bb: "49.5 kg", kembali: "2026-12-10" }
+        ]
+      },
+      dewi: {
+        nama: "Ny. Dewi Lestari",
+        tglLahir: "1993-02-18",
+        suami: "Tn. Hendra Wijaya",
+        waPasien: "082199887766",
+        alamat: "Jl. Cendrawasih No. 14 RT 01/02, Pamulang",
+        jenisKb: "Pil KB",
+        history: [
+          { tgl: "2026-10-11", tensi: "115/80", bb: "52 kg", kembali: "2026-11-10" },
+          { tgl: "2026-11-10", tensi: "110/70", bb: "52.5 kg", kembali: "2026-12-10" }
+        ]
+      }
+    };
+
+    // Muat state dari localStorage jika tersedia
+    let bidanProfile = loadFromStorage(STORAGE_KEY_PROFILE, defaultBidanProfile);
+    let presetPatients = loadFromStorage(STORAGE_KEY_PATIENTS, defaultPresetPatients);
+
+    // State Pasien Aktif & Mode UI
+    let currentPatient = JSON.parse(JSON.stringify(presetPatients.siti));
+    let latestExamNote = "Kondisi sehat, tensi normal. Kembali tepat waktu sesuai jadwal.";
+    let activeWaTab = "result";
+
+    function loadFromStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+
+    function saveToStorage(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        // Abaikan jika penyimpanan browser dibatasi
+      }
+    }
+
+    // Helper Format Tanggal Indonesia (Contoh: 11 Des 2026 atau 11 Desember 2026)
+    function formatDateIndo(dateStr, shortMonth = false) {
+      if (!dateStr) return "-";
+      const monthsLong = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const monthsShort = [
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+      ];
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return dateStr;
+      const year = parts[0];
+      const monthIndex = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const monthName = shortMonth ? monthsShort[monthIndex] : monthsLong[monthIndex];
+      return `${day} ${monthName} ${year}`;
+    }
+
+    // Helper Hitung H-1 dari Tanggal Kembali
+    function getMinusOneDay(dateStr) {
+      if (!dateStr) return "-";
+      const d = new Date(dateStr);
+      d.setDate(d.getDate() - 1);
+      return d.toISOString().split("T")[0];
+    }
+
+    // Inisialisasi Halaman Saat Dimuat
+    window.onload = function () {
+      // Set default tanggal periksa ke hari ini
+      const todayStr = new Date().toISOString().split("T")[0];
+      document.getElementById("inputTglPeriksa").value = todayStr;
+
+      // Sinkronkan input form profil bidan dengan state yang tersimpan
+      document.getElementById("profNama").value = bidanProfile.nama;
+      document.getElementById("profAlamat").value = bidanProfile.alamat;
+      document.getElementById("profWa").value = bidanProfile.wa;
+      document.getElementById("profIg").value = bidanProfile.ig;
+      document.getElementById("profFb").value = bidanProfile.fb;
+      document.getElementById("profEmail").value = bidanProfile.email;
+
+      // Muat preset pasien pertama & tambahkan 1 simulasi pemeriksaan hari ini agar kartu langsung terisi penuh
+      loadPatientPreset("siti", true);
+    };
+
+    // Muat Data Pasien Contoh ke Form
+    function loadPatientPreset(key, initialLoad = false) {
+      if (key === "baru") {
+        document.getElementById("inputNama").value = "";
+        document.getElementById("inputTglLahir").value = "1996-01-01";
+        document.getElementById("inputSuami").value = "";
+        document.getElementById("inputWaPasien").value = "";
+        document.getElementById("inputAlamat").value = "";
+        document.getElementById("inputJenisKb").value = "Suntik KB 3 Bulan";
+        autoCalculateReturnDate();
+        showToast("Silakan isi biodata pasien baru pada form.", "info");
+        return;
+      }
+
+      const data = JSON.parse(JSON.stringify(presetPatients[key]));
+      currentPatient = data;
+
+      document.getElementById("inputNama").value = data.nama;
+      document.getElementById("inputTglLahir").value = data.tglLahir;
+      document.getElementById("inputSuami").value = data.suami;
+      document.getElementById("inputWaPasien").value = data.waPasien;
+      document.getElementById("inputAlamat").value = data.alamat;
+      document.getElementById("inputJenisKb").value = data.jenisKb;
+
+      autoCalculateReturnDate();
+
+      if (initialLoad) {
+        // Tambahkan data pemeriksaan hari ini ke pratinjau awal
+        const tglPeriksa = document.getElementById("inputTglPeriksa").value;
+        const tglKembali = document.getElementById("inputTglKembali").value;
+        currentPatient.history.push({
+          tgl: tglPeriksa,
+          tensi: document.getElementById("inputTensi").value,
+          bb: document.getElementById("inputBb").value + " kg",
+          kembali: tglKembali
+        });
+        renderDigitalCardAndWa();
+      } else {
+        showToast(`Data pasien ${data.nama} dimuat ke form.`, "info");
+      }
+    }
+
+    // Hitung Otomatis Tanggal Kembali Berdasarkan Jenis KB
+    function autoCalculateReturnDate() {
+      const tglPeriksaVal = document.getElementById("inputTglPeriksa").value;
+      const jenisKb = document.getElementById("inputJenisKb").value;
+      if (!tglPeriksaVal) return;
+
+      const baseDate = new Date(tglPeriksaVal);
+      let addDays = 84; // Default Suntik 3 Bulan (12 minggu)
+
+      if (jenisKb.includes("1 Bulan") || jenisKb.includes("IUD")) {
+        addDays = 28;
+      } else if (jenisKb.includes("Pil")) {
+        addDays = 30;
+      } else if (jenisKb.includes("Implan")) {
+        addDays = 7;
+      }
+
+      baseDate.setDate(baseDate.getDate() + addDays);
+      document.getElementById("inputTglKembali").value = baseDate.toISOString().split("T")[0];
+    }
+
+    // Navigasi Tab
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(tabId).classList.remove("hidden");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("bg-white", "text-kbMagenta", "shadow-sm", "font-bold");
+        btn.classList.add("text-white", "font-semibold");
+      });
+
+      const activeBtn = document.getElementById("btn-" + tabId);
+      activeBtn.classList.add("bg-white", "text-kbMagenta", "shadow-sm", "font-bold");
+      activeBtn.classList.remove("text-white", "font-semibold");
+    }
+
+    // Proses Simpan Data Pemeriksaan & Simulasi Pengiriman Otomatis
+    function handleSaveAndSend(event) {
+      event.preventDefault();
+
+      const presetKey = document.getElementById("patientPresetSelect").value;
+      const nama = document.getElementById("inputNama").value.trim();
+      const tglLahir = document.getElementById("inputTglLahir").value;
+      const suami = document.getElementById("inputSuami").value.trim();
+      const waPasien = document.getElementById("inputWaPasien").value.trim();
+      const alamat = document.getElementById("inputAlamat").value.trim();
+
+      const tglPeriksa = document.getElementById("inputTglPeriksa").value;
+      const jenisKb = document.getElementById("inputJenisKb").value;
+      const tensi = document.getElementById("inputTensi").value.trim();
+      const bb = document.getElementById("inputBb").value.trim() + " kg";
+      const tglKembali = document.getElementById("inputTglKembali").value;
+      latestExamNote = document.getElementById("inputCatatan").value.trim() || "-";
+
+      // Ambil riwayat sebelumnya jika memilih preset lama, atau mulai array baru jika pasien baru
+      let existingHistory = [];
+      if (presetKey !== "baru" && presetPatients[presetKey]) {
+        existingHistory = JSON.parse(JSON.stringify(presetPatients[presetKey].history));
+      }
+
+      existingHistory.push({
+        tgl: tglPeriksa,
+        tensi: tensi,
+        bb: bb,
+        kembali: tglKembali,
+        isNew: true
+      });
+
+      currentPatient = {
+        nama,
+        tglLahir,
+        suami,
+        waPasien,
+        alamat,
+        jenisKb,
+        history: existingHistory
+      };
+
+      // Simpan pembaruan ke daftar pasien preset di localStorage
+      if (presetKey !== "baru" && presetPatients[presetKey]) {
+        presetPatients[presetKey] = JSON.parse(JSON.stringify(currentPatient));
+        saveToStorage(STORAGE_KEY_PATIENTS, presetPatients);
+      }
+
+      // Perbarui tampilan Kartu Digital & Pesan WA
+      renderDigitalCardAndWa();
+
+      // Tampilkan modal progres simulasi pengiriman otomatis
+      runSendingSimulation();
+    }
+
+    // Ubah Mode Tampilan Kartu (Kartu Cetak 2 Sisi vs Tampilan HP Vertikal)
+    function setCardLayoutMode(mode) {
+      const container = document.getElementById("digitalCardCapture");
+      const grid = document.getElementById("cardLayoutGrid");
+      const frontPanel = document.getElementById("cardFrontPanel");
+      const backPanel = document.getElementById("cardBackPanel");
+      const btnSide = document.getElementById("btnModeSideBySide");
+      const btnVert = document.getElementById("btnModeVertical");
+
+      if (mode === "vertical") {
+        container.classList.add("max-w-sm");
+        grid.classList.remove("md:grid-cols-2");
+        frontPanel.classList.remove("md:order-2");
+        backPanel.classList.remove("md:order-1");
+
+        btnVert.classList.add("bg-kbMagenta", "text-white", "shadow-sm");
+        btnVert.classList.remove("text-slate-600");
+        btnSide.classList.remove("bg-kbMagenta", "text-white", "shadow-sm");
+        btnSide.classList.add("text-slate-600");
+      } else {
+        container.classList.remove("max-w-sm");
+        grid.classList.add("md:grid-cols-2");
+        frontPanel.classList.add("md:order-2");
+        backPanel.classList.add("md:order-1");
+
+        btnSide.classList.add("bg-kbMagenta", "text-white", "shadow-sm");
+        btnSide.classList.remove("text-slate-600");
+        btnVert.classList.remove("bg-kbMagenta", "text-white", "shadow-sm");
+        btnVert.classList.add("text-slate-600");
+      }
+    }
+
+    // Toggle Tab Pesan WhatsApp (Hasil Pemeriksaan vs Pengingat H-1)
+    function switchWaMessageTab(tab) {
+      activeWaTab = tab;
+      const bubbleResult = document.getElementById("waBubbleResult");
+      const bubbleReminder = document.getElementById("waBubbleReminder");
+      const btnResult = document.getElementById("btnWaTabResult");
+      const btnReminder = document.getElementById("btnWaTabReminder");
+
+      if (tab === "result") {
+        bubbleResult.classList.remove("hidden");
+        bubbleReminder.classList.add("hidden");
+
+        btnResult.classList.add("bg-emerald-600", "text-white", "shadow-sm");
+        btnResult.classList.remove("text-emerald-800", "hover:bg-emerald-100");
+        btnReminder.classList.remove("bg-emerald-600", "text-white", "shadow-sm");
+        btnReminder.classList.add("text-emerald-800", "hover:bg-emerald-100");
+      } else {
+        bubbleReminder.classList.remove("hidden");
+        bubbleResult.classList.add("hidden");
+
+        btnReminder.classList.add("bg-emerald-600", "text-white", "shadow-sm");
+        btnReminder.classList.remove("text-emerald-800", "hover:bg-emerald-100");
+        btnResult.classList.remove("bg-emerald-600", "text-white", "shadow-sm");
+        btnResult.classList.add("text-emerald-800", "hover:bg-emerald-100");
+      }
+    }
+
+    // Animasi Modal Simulasi Pengiriman Otomatis
+    function runSendingSimulation() {
+      const modal = document.getElementById("sendingModal");
+      const spinner = document.getElementById("sendingSpinner");
+      const title = document.getElementById("sendingTitle");
+      const desc = document.getElementById("sendingDesc");
+      const btnClose = document.getElementById("btnCloseModal");
+
+      const step1 = document.getElementById("step1");
+      const step2 = document.getElementById("step2");
+      const step3 = document.getElementById("step3");
+
+      // Reset state modal
+      spinner.innerHTML = '<i class="fa-solid fa-paper-plane animate-bounce"></i>';
+      spinner.className = "w-16 h-16 mx-auto mb-4 rounded-full bg-pink-100 text-kbMagenta flex items-center justify-center text-2xl";
+      title.textContent = "Memproses Kartu Digital & WA...";
+      desc.textContent = "Menyimpan riwayat pemeriksaan, membuat gambar kartu KB, dan menjadwalkan pengingat H-1.";
+      btnClose.classList.add("hidden");
+
+      step1.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-kbMagenta"></i><span>Menyimpan rekam pemeriksaan pasien</span>';
+      step2.innerHTML = '<i class="fa-regular fa-circle text-slate-400"></i><span class="text-slate-400">Memperbarui Kartu Akseptor KB Digital</span>';
+      step3.innerHTML = '<i class="fa-regular fa-circle text-slate-400"></i><span class="text-slate-400">Mengirim ringkasan & jadwal ke WhatsApp Pasien</span>';
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      setTimeout(() => {
+        step1.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i><span class="font-semibold text-slate-700">Rekam pemeriksaan tersimpan</span>';
+        step2.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-kbMagenta"></i><span class="text-slate-700">Memperbarui Kartu Akseptor KB Digital</span>';
+      }, 600);
+
+      setTimeout(() => {
+        step2.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i><span class="font-semibold text-slate-700">Kartu Digital berhasil dibuat</span>';
+        step3.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-emerald-600"></i><span class="text-slate-700">Mengirim otomatis ke WhatsApp Pasien...</span>';
+      }, 1200);
+
+      setTimeout(() => {
+        step3.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i><span class="font-semibold text-slate-700">Terkirim ke ${currentPatient.waPasien} & Pengingat H-1 aktif!</span>`;
+        spinner.innerHTML = '<i class="fa-solid fa-check"></i>';
+        spinner.className = "w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl";
+        title.textContent = "Berhasil Dikirim Otomatis!";
+        desc.textContent = "Kartu Digital pasien telah diperbarui dan pesan ringkasan siap dilihat.";
+        btnClose.classList.remove("hidden");
+      }, 1850);
+    }
+
+    function closeSendingModal() {
+      const modal = document.getElementById("sendingModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      switchTab("tab-preview");
+    }
+
+    // Render Ulang Kartu Digital & Teks WhatsApp
+    function renderDigitalCardAndWa() {
+      // 1. Update Profil Bidan di Kartu & Header WA
+      document.getElementById("cardBidanNama").textContent = bidanProfile.nama;
+      document.getElementById("cardBidanAlamat").textContent = bidanProfile.alamat;
+      document.getElementById("cardBidanWa").textContent = `WA/Telp: ${bidanProfile.wa}`;
+      document.getElementById("cardBidanIg").textContent = bidanProfile.ig;
+      document.getElementById("cardBidanFb").textContent = bidanProfile.fb;
+      document.getElementById("cardBidanEmail").textContent = bidanProfile.email;
+      document.getElementById("waHeaderBidan").textContent = bidanProfile.nama.split(",")[0];
+      document.getElementById("waRecipientLabel").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Tujuan: ${currentPatient.waPasien}`;
+      // 2. Update Biodata Pasien di Kartu
+      document.getElementById("cardPasienNama").textContent = currentPatient.nama;
+      document.getElementById("cardPasienTglLahir").textContent = formatDateIndo(currentPatient.tglLahir);
+      document.getElementById("cardPasienSuami").textContent = currentPatient.suami;
+      document.getElementById("cardPasienAlamat").textContent = currentPatient.alamat;
+      document.getElementById("cardJenisKbBadge").textContent = currentPatient.jenisKb;
+
+      // 3. Update Tabel Riwayat Kunjungan (Minimal 7 baris agar mirip kartu fisik)
+      const tbody = document.getElementById("cardHistoryBody");
+      tbody.innerHTML = "";
+
+      const rowsToRender = [...currentPatient.history];
+      const totalRows = Math.max(7, rowsToRender.length);
+
+      for (let i = 0; i < totalRows; i++) {
+        const item = rowsToRender[i];
+        const tr = document.createElement("tr");
+
+        if (item) {
+          const isLatest = i === rowsToRender.length - 1;
+          tr.className = isLatest ? "bg-pink-100/80 font-extrabold text-kbPinkDark" : "bg-white";
+          tr.innerHTML = `
+            <td class="py-2 px-1 border-r border-pink-300">${formatDateIndo(item.tgl, true)}</td>
+            <td class="py-2 px-1 border-r border-pink-300">${item.tensi}</td>
+            <td class="py-2 px-1 border-r border-pink-300">${item.bb}</td>
+            <td class="py-2 px-1">${formatDateIndo(item.kembali, true)}</td>
+          `;
+        } else {
+          tr.className = "bg-white h-8";
+          tr.innerHTML = `
+            <td class="py-2 px-1 border-r border-pink-300">&nbsp;</td>
+            <td class="py-2 px-1 border-r border-pink-300">&nbsp;</td>
+            <td class="py-2 px-1 border-r border-pink-300">&nbsp;</td>
+            <td class="py-2 px-1">&nbsp;</td>
+          `;
+        }
+        tbody.appendChild(tr);
+      }
+
+      // 4. Ambil Pemeriksaan Terakhir untuk Highlight & Teks WhatsApp
+      const latest = rowsToRender[rowsToRender.length - 1];
+      const tglPeriksaFormatted = formatDateIndo(latest.tgl);
+      const tglKembaliFormatted = formatDateIndo(latest.kembali);
+      const tglReminderFormatted = formatDateIndo(getMinusOneDay(latest.kembali));
+
+      document.getElementById("cardNextDateHighlight").textContent = tglKembaliFormatted;
+
+      // Susun Teks WhatsApp 1: Hasil Pemeriksaan
+      const waResultText = `Halo Ibu *${currentPatient.nama}*, terima kasih telah melakukan pemeriksaan KB di *${bidanProfile.nama}*.
+
+Berikut ringkasan hasil pemeriksaan Anda hari ini:
+• Tanggal Periksa : *${tglPeriksaFormatted}*
+• Jenis KB / Layanan : *${currentPatient.jenisKb}*
+• Tensi Darah : *${latest.tensi} mmHg*
+• Berat Badan : *${latest.bb}*
+• Catatan Bidan : *${latestExamNote}*
+
+📅 *Jadwal Kembali Berikutnya:*
+*${tglKembaliFormatted}*
+
+Kartu akseptor digital Anda juga kami lampirkan agar mudah disimpan di HP. Jika ada keluhan sebelum jadwal kembali, silakan hubungi kami:
+📍 *${bidanProfile.alamat}*
+📞 *${bidanProfile.wa}*
+
+Salam sehat,
+*${bidanProfile.nama}*`;
+
+      // Susun Teks WhatsApp 2: Pengingat H-1
+      const waReminderText = `Pengingat Jadwal Kontrol KB 🌸
+
+Halo Ibu *${currentPatient.nama}*, ini adalah pengingat bahwa jadwal kunjungan KB Anda (${currentPatient.jenisKb}) di *${bidanProfile.nama}* adalah besok:
+
+📅 Tanggal Kembali : *${tglKembaliFormatted}*
+📍 Lokasi : *${bidanProfile.alamat}*
+
+Mohon datang sesuai jadwal agar perlindungan KB tetap terjaga. Jika berhalangan hadir atau ingin konfirmasi jam layanan, silakan balas pesan ini atau hubungi *${bidanProfile.wa}*.
+
+Terima kasih,
+*${bidanProfile.nama}*`;
+
+      document.getElementById("waMessageResult").textContent = waResultText;
+      document.getElementById("waMessageReminder").textContent = waReminderText;
+    }
+
+    // Simpan Pengaturan Profil Bidan
+    function saveBidanProfile(event) {
+      event.preventDefault();
+      bidanProfile = {
+        nama: document.getElementById("profNama").value.trim(),
+        alamat: document.getElementById("profAlamat").value.trim(),
+        wa: document.getElementById("profWa").value.trim(),
+        ig: document.getElementById("profIg").value.trim(),
+        fb: document.getElementById("profFb").value.trim(),
+        email: document.getElementById("profEmail").value.trim()
+      };
+
+      saveToStorage(STORAGE_KEY_PROFILE, bidanProfile);
+      renderDigitalCardAndWa();
+      showToast("Profil & Kop Bidan tersimpan dan diterapkan!", "success");
+      switchTab("tab-preview");
+    }
+
+    // Fitur Unduh Kartu Digital sebagai Gambar PNG menggunakan html2canvas
+    function downloadCardAsPng() {
+      const cardElement = document.getElementById("digitalCardCapture");
+      showToast("Sedang menyiapkan gambar Kartu Digital...", "info");
+
+      html2canvas(cardElement, {
+        scale: 2,
+        backgroundColor: null,
+        useCORS: true
+      }).then(canvas => {
+        const link = document.createElement("a");
+        const safeName = currentPatient.nama.replace(/[^a-zA-Z0-9]/g, "_");
+        link.download = `Kartu_KB_${safeName}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("Kartu Akseptor KB berhasil diunduh (PNG)!", "success");
+      }).catch(() => {
+        showToast("Gagal membuat gambar. Silakan coba lagi.", "error");
+      });
+    }
+    // Fitur Tes Buka WhatsApp Langsung dengan Teks Terisi (sesuai tab pesan aktif)
+    function openRealWhatsApp() {
+      let phone = currentPatient.waPasien.replace(/[^0-9]/g, "");
+      if (phone.startsWith("0")) {
+        phone = "62" + phone.slice(1);
+      }
+      const sourceId = activeWaTab === "reminder" ? "waMessageReminder" : "waMessageResult";
+      const text = encodeURIComponent(document.getElementById(sourceId).textContent);
+      window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+    }
+
+    // Salin Teks Pesan WA (Kompatibel di dalam iFrame)
+    function copyWaText(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      const tempTextarea = document.createElement("textarea");
+      tempTextarea.value = text;
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempTextarea);
+      showToast("Teks pesan WhatsApp berhasil disalin!", "success");
+    }
+
+    // Notifikasi Toast
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+
+      let bgClass = "bg-slate-800 text-white";
+      let iconClass = "fa-circle-check text-emerald-400";
+
+      if (type === "info") {
+        bgClass = "bg-slate-800 text-white";
+        iconClass = "fa-circle-info text-pink-400";
+      } else if (type === "error") {
+        bgClass = "bg-rose-600 text-white";
+        iconClass = "fa-triangle-exclamation text-white";
+      }
+
+      toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 fade-in pointer-events-auto`;
+      toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
