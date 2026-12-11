@@ -4721,5 +4721,214 @@
     }
   })();
 </script>
+<!-- BLOK PERBAIKAN FINAL: Cegah Teks Hasil Pemeriksaan Tercetak Double -->
+<script>
+  (function fixDuplicateExamMessageOnce() {
+    const rawOpen = Object.getOwnPropertyDescriptor(window, 'open')?.value || window.open;
+    let lastSentFingerprint = '';
+    let lastSentTimestamp = 0;
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoStr;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function normalizeWa(raw) {
+      let digits = String(raw || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function getCurrentPayload() {
+      const key = (typeof state !== 'undefined' && state.activePreset && state.activePreset !== 'baru')
+        ? state.activePreset
+        : 'siti';
+      const patient = (typeof state !== 'undefined' && state.patients && state.patients[key]) || {};
+      const latest = (Array.isArray(patient.history) && patient.history[patient.history.length - 1]) || {};
+
+      const nama = (document.getElementById('inputNama')?.value || '').trim() || patient.nama || 'Pasien';
+      const wa = (document.getElementById('inputWaPasien')?.value || '').trim() || patient.wa || '';
+      const tanggal = document.getElementById('inputTglPeriksa')?.value || latest.tanggal || new Date().toISOString().slice(0, 10);
+      const jenisKb = document.getElementById('inputJenisKb')?.value || patient.jenisKb || 'Layanan KB';
+      const tensi = (document.getElementById('inputTensi')?.value || '').trim() || latest.tensi || '-';
+      const bb = (document.getElementById('inputBb')?.value || '').trim() || latest.bb || '-';
+      const kembali = document.getElementById('inputTglKembali')?.value || latest.kembali || '';
+      const catatan = (document.getElementById('inputCatatan')?.value || '').trim() || patient.catatan || '';
+      const rawNominal = document.getElementById('inputNominalBayar')?.value || '0';
+      let nominal = Math.max(0, Number(String(rawNominal).replace(/\D+/g, '')) || 0);
+
+      if (!nominal) {
+        try {
+          const payMap = JSON.parse(localStorage.getItem('ekartu_kb_real_visit_payments_v1') || '{}');
+          const hist = Array.isArray(patient.history) ? patient.history : [];
+          const lastIdx = hist.length - 1;
+          if (lastIdx >= 0) {
+            const h = hist[lastIdx];
+            const vKey = `${key}::${lastIdx}::${h.tanggal || ''}::${h.tensi || ''}::${h.bb || ''}::${h.kembali || ''}`;
+            if (typeof payMap[vKey] === 'number') nominal = payMap[vKey];
+          }
+        } catch (e) {}
+      }
+
+      const bidan = (typeof state !== 'undefined' && state.bidan) || {};
+      return {
+        nama,
+        wa,
+        tanggal,
+        jenisKb,
+        tensi,
+        bb,
+        kembali,
+        catatan,
+        nominal,
+        bidanNama: bidan.nama || 'Bidan Praktik',
+        bidanAlamat: (bidan.alamat || '').replace(/\n+/g, ', '),
+        bidanWa: bidan.wa || ''
+      };
+    }
+
+    function buildSingleExam(d) {
+      return [
+        `Halo *${d.nama}*, terima kasih telah melakukan pemeriksaan KB di *${d.bidanNama}*.`,
+        '',
+        'Berikut ringkasan hasil pemeriksaan:',
+        `• Tanggal Periksa : *${formatIndoDate(d.tanggal)}*`,
+        `• Jenis Layanan KB : *${d.jenisKb}*`,
+        `• Tensi Darah : *${d.tensi} mmHg*`,
+        `• Berat Badan : *${d.bb} kg*`,
+        d.catatan ? `• Catatan Bidan : ${d.catatan}` : '',
+        '',
+        '*Jadwal Kembali Berikutnya:*',
+        `*${formatIndoDate(d.kembali)}*`,
+        d.bidanAlamat ? `\nLokasi: ${d.bidanAlamat}` : '',
+        d.bidanWa ? `Kontak: ${d.bidanWa}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function buildSingleReceipt(d) {
+      const noStruk = 'STRK-' + String(Date.now()).slice(-6);
+      return [
+        '==============================',
+        '*STRUK PEMBAYARAN LAYANAN KB*',
+        `*${d.bidanNama}*`,
+        d.bidanAlamat ? `${d.bidanAlamat}` : '',
+        d.bidanWa ? `Telp/WA: ${d.bidanWa}` : '',
+        '==============================',
+        `No. Struk : *${noStruk}*`,
+        `Tanggal   : ${formatIndoDate(d.tanggal)}`,
+        `Pasien    : *${d.nama}*`,
+        `Layanan   : *${d.jenisKb}*`,
+        `Nominal   : *${formatRupiah(d.nominal)}*`,
+        `Kembali   : ${formatIndoDate(d.kembali)}`,
+        '==============================',
+        'Terima kasih atas kepercayaan Anda.'
+      ].filter(Boolean).join('\n');
+    }
+
+    function deduplicateExamBlocks(fullText) {
+      const marker = 'Berikut ringkasan hasil pemeriksaan:';
+      const firstIdx = fullText.indexOf(marker);
+      if (firstIdx === -1) return fullText;
+      const secondIdx = fullText.indexOf(marker, firstIdx + marker.length);
+      if (secondIdx === -1) return fullText;
+
+      const greetingPrefix = `Halo *${getCurrentPayload().nama}*, terima kasih telah melakukan pemeriksaan KB`;
+      const dupStart = fullText.lastIndexOf(greetingPrefix, secondIdx);
+      const cutFrom = dupStart >= 0 ? dupStart : secondIdx;
+
+      const receiptMarker = 'STRUK PEMBAYARAN LAYANAN KB';
+      const receiptIdx = fullText.indexOf(receiptMarker, cutFrom);
+      if (receiptIdx > cutFrom) {
+        const lineStart = fullText.lastIndexOf('\n', receiptIdx);
+        const beforeReceipt = fullText.slice(0, cutFrom).trimEnd();
+        const fromReceipt = lineStart >= cutFrom ? fullText.slice(lineStart + 1) : fullText.slice(receiptIdx);
+        return beforeReceipt + '\n\n' + fromReceipt;
+      }
+
+      return fullText.slice(0, cutFrom).trimEnd();
+    }
+
+    function openWaCleanOnce(waRaw, messageText) {
+      const cleanedText = deduplicateExamBlocks(String(messageText || ''));
+      const phone = normalizeWa(waRaw);
+      const fingerprint = `${phone}|${cleanedText.slice(0, 180)}`;
+      const now = Date.now();
+
+      if (fingerprint === lastSentFingerprint && now - lastSentTimestamp < 1200) {
+        return;
+      }
+      lastSentFingerprint = fingerprint;
+      lastSentTimestamp = now;
+
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(cleanedText)}`
+        : `https://wa.me/?text=${encodeURIComponent(cleanedText)}`;
+
+      rawOpen.call(window, url, '_blank', 'noopener,noreferrer');
+    }
+
+    // Intercept window.open untuk tautan WhatsApp agar selalu bersih & tidak terpicu ganda
+    window.open = function(url, target, features) {
+      const str = String(url || '');
+      if (/wa\.me|api\.whatsapp\.com|whatsapp\.com\/send/i.test(str)) {
+        try {
+          const parsed = new URL(str);
+          const rawText = parsed.searchParams.get('text') || '';
+          const phoneFromPath = parsed.pathname.replace(/^\/+/, '');
+          if (rawText) {
+            openWaCleanOnce(phoneFromPath, rawText);
+            return null;
+          }
+        } catch (e) {}
+      }
+      return rawOpen.call(this, url, target, features);
+    };
+
+    if (!document.body.dataset.dedupWaChoiceBound) {
+      document.body.dataset.dedupWaChoiceBound = 'true';
+
+      document.addEventListener('click', function(e) {
+        const optionBtn = e.target.closest('#waSendChoiceModal .wa-pick-option');
+        if (!optionBtn) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+
+        const choice = optionBtn.getAttribute('data-wa-choice') || 'exam';
+        const data = getCurrentPayload();
+
+        let finalMessage = '';
+        if (choice === 'receipt') {
+          finalMessage = buildSingleReceipt(data);
+        } else if (choice === 'both') {
+          finalMessage = buildSingleExam(data) + '\n\n' + buildSingleReceipt(data);
+        } else {
+          finalMessage = buildSingleExam(data);
+        }
+
+        const modal = document.getElementById('waSendChoiceModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        openWaCleanOnce(data.wa, finalMessage);
+      }, true);
+    }
+  })();
+</script>
 </body>
 </html>
