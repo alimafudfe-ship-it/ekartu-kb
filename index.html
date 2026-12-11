@@ -3626,5 +3626,195 @@
     setTimeout(bindFormSaveAndToggle, 300);
   })();
 </script>
+<!-- BLOK PERBAIKAN: SIMPAN DATA TIDAK MEMBUKA WA OTOMATIS -->
+<script>
+  (function fixSaveWithoutAutoPopup() {
+    const WA_MODE_STORAGE_KEY = 'ekartu_kb_wa_send_mode_v1';
+
+    // Cegah window.open('https://wa.me/...') atau api.whatsapp.com terpanggil otomatis saat submit form
+    let allowAutoWaOpen = false;
+    const nativeOpen = window.open.bind(window);
+
+    window.open = function(url, target, features) {
+      const urlStr = String(url || '');
+      const isWaLink = /wa\.me|api\.whatsapp\.com|whatsapp\.com\/send/i.test(urlStr);
+      if (isWaLink && !allowAutoWaOpen) {
+        return null;
+      }
+      return nativeOpen(url, target, features);
+    };
+
+    function getCurrentMode() {
+      const m = localStorage.getItem(WA_MODE_STORAGE_KEY);
+      if (['none', 'exam', 'receipt', 'both'].includes(m)) return m;
+      return 'none';
+    }
+
+    function setCurrentMode(mode) {
+      localStorage.setItem(WA_MODE_STORAGE_KEY, mode);
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoStr;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function normalizeWa(raw) {
+      let digits = (raw || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function getBidanProfile() {
+      return {
+        nama: (typeof state !== 'undefined' && state.profile && state.profile.nama) ||
+              document.getElementById('inputBidanNama')?.value ||
+              'Bidan Praktik',
+        alamat: (typeof state !== 'undefined' && state.profile && state.profile.alamat) ||
+                document.getElementById('inputBidanAlamat')?.value ||
+                '',
+        telp: (typeof state !== 'undefined' && state.profile && state.profile.telp) ||
+              document.getElementById('inputBidanTelp')?.value ||
+              ''
+      };
+    }
+
+    function readFormValues() {
+      return {
+        nama: (document.getElementById('inputNama')?.value || '').trim(),
+        wa: (document.getElementById('inputWaPasien')?.value || '').trim(),
+        tanggal: document.getElementById('inputTglPeriksa')?.value || new Date().toISOString().slice(0, 10),
+        jenisKb: document.getElementById('inputJenisKb')?.value || 'Layanan KB',
+        tensi: (document.getElementById('inputTensi')?.value || '').trim(),
+        bb: (document.getElementById('inputBb')?.value || '').trim(),
+        kembali: document.getElementById('inputTglKembali')?.value || '',
+        catatan: (document.getElementById('inputCatatan')?.value || '').trim(),
+        nominal: Math.max(0, Number(String(document.getElementById('inputNominalBayar')?.value || '0').replace(/\D+/g, '')) || 0)
+      };
+    }
+
+    function composeMessageByMode(mode, data) {
+      const bidan = getBidanProfile();
+
+      const examPart = [
+        `Halo *${data.nama || 'Ibu'}*, terima kasih telah melakukan pemeriksaan KB di *${bidan.nama}*.`,
+        '',
+        'Berikut ringkasan hasil pemeriksaan hari ini:',
+        `• Tanggal Periksa : *${formatIndoDate(data.tanggal)}*`,
+        `• Jenis Layanan KB : *${data.jenisKb || 'KB'}*`,
+        data.tensi ? `• Tensi Darah : *${data.tensi} mmHg*` : '',
+        data.bb ? `• Berat Badan : *${data.bb} kg*` : '',
+        data.catatan ? `• Catatan Bidan : ${data.catatan}` : '',
+        '',
+        '*Jadwal Kembali Berikutnya:*',
+        `*${formatIndoDate(data.kembali)}*`,
+        bidan.alamat ? `\nLokasi: ${bidan.alamat}` : '',
+        bidan.telp ? `Kontak: ${bidan.telp}` : ''
+      ].filter(Boolean).join('\n');
+
+      const noStruk = 'STRK-' + String(Date.now()).slice(-6);
+      const receiptPart = [
+        '==============================',
+        '*STRUK PEMBAYARAN LAYANAN KB*',
+        `*${bidan.nama}*`,
+        bidan.alamat ? `${bidan.alamat}` : '',
+        bidan.telp ? `Telp/WA: ${bidan.telp}` : '',
+        '==============================',
+        `No. Struk : *${noStruk}*`,
+        `Tanggal   : ${formatIndoDate(data.tanggal)}`,
+        `Pasien    : *${data.nama || '-'}*`,
+        `Layanan   : *${data.jenisKb || 'Layanan KB'}*`,
+        `Nominal   : *${formatRupiah(data.nominal)}*`,
+        `Kembali   : ${formatIndoDate(data.kembali)}`,
+        '==============================',
+        'Terima kasih atas kepercayaan Anda.'
+      ].filter(Boolean).join('\n');
+
+      if (mode === 'receipt') return receiptPart;
+      if (mode === 'both') return examPart + '\n\n' + receiptPart;
+      return examPart;
+    }
+
+    let latestSavedSnapshot = null;
+
+    function wireManualSendAndSaveBehavior() {
+      const formEl = document.getElementById('examForm');
+      if (!formEl) return;
+
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk mr-1.5"></i><span>Simpan Data</span>`;
+      }
+
+      const sendBtn = document.getElementById('btnTriggerWaByToggle');
+      if (sendBtn && !sendBtn.dataset.manualBound) {
+        sendBtn.dataset.manualBound = 'true';
+        // Ganti tombol dengan clone bersih agar listener lama yang auto-open tidak menumpuk
+        const cleanSendBtn = sendBtn.cloneNode(true);
+        sendBtn.parentNode.replaceChild(cleanSendBtn, sendBtn);
+
+        cleanSendBtn.addEventListener('click', () => {
+          const mode = getCurrentMode();
+          if (mode === 'none') return;
+          const payload = latestSavedSnapshot || readFormValues();
+          const msg = composeMessageByMode(mode, payload);
+          const phone = normalizeWa(payload.wa);
+          const waUrl = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+            : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+          allowAutoWaOpen = true;
+          nativeOpen(waUrl, '_blank', 'noopener,noreferrer');
+          setTimeout(() => { allowAutoWaOpen = false; }, 300);
+        });
+      }
+
+      if (!formEl.dataset.cleanSaveBound) {
+        formEl.dataset.cleanSaveBound = 'true';
+        formEl.addEventListener('submit', () => {
+          allowAutoWaOpen = false;
+          latestSavedSnapshot = readFormValues();
+
+          const mode = getCurrentMode();
+          const manualBar = document.getElementById('waManualSendBar');
+          const hintEl = document.getElementById('waManualSendHint');
+
+          if (manualBar) {
+            if (mode === 'none') {
+              manualBar.classList.add('hidden');
+            } else {
+              manualBar.classList.remove('hidden');
+              if (hintEl) {
+                hintEl.textContent =
+                  mode === 'both' ? 'Data tersimpan. Klik tombol untuk kirim Hasil & Struk WA:' :
+                  mode === 'receipt' ? 'Data tersimpan. Klik tombol untuk kirim Struk WA:' :
+                  'Data tersimpan. Klik tombol untuk kirim Hasil Pemeriksaan WA:';
+              }
+            }
+          }
+
+          setTimeout(() => {
+            allowAutoWaOpen = false;
+          }, 500);
+        }, true);
+      }
+    }
+
+    wireManualSendAndSaveBehavior();
+    setTimeout(wireManualSendAndSaveBehavior, 350);
+  })();
+</script>
 </body>
 </html>
