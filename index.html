@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>e-Kartu KB Bidan — Purwarupa Kartu Akseptor KB Digital</title>
+  <title>e-Kartu KB Bidan — Kartu Akseptor KB Digital</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -70,14 +70,14 @@
   <!-- Toast / Notifikasi Non-Blocking -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Modal Simulasi Proses Pengiriman Otomatis -->
+  <!-- Modal Proses Pengiriman Otomatis -->
   <div id="sendingModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-pink-100 text-center fade-in">
       <div id="sendingSpinner" class="w-16 h-16 mx-auto mb-4 rounded-full bg-pink-100 text-kbMagenta flex items-center justify-center text-2xl">
         <i class="fa-solid fa-paper-plane animate-bounce"></i>
       </div>
       <h3 id="sendingTitle" class="text-lg font-bold text-slate-800 mb-1">Memproses Kartu Digital & WA...</h3>
-      <p id="sendingDesc" class="text-sm text-slate-500 mb-5">Menyimpan riwayat pemeriksaan, membuat gambar kartu KB, dan menjadwalkan pengingat H-1.</p>
+      <p id="sendingDesc" class="text-sm text-slate-500 mb-5">Menyimpan riwayat pemeriksaan, menyiapkan kartu KB, dan menjadwalkan pengingat H-1.</p>
 
       <div class="space-y-2.5 text-left bg-pink-50/70 p-4 rounded-2xl text-xs sm:text-sm mb-5">
         <div id="step1" class="flex items-center gap-2.5 text-slate-600">
@@ -111,15 +111,9 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">e-Kartu KB Bidan</h1>
-              <span class="text-[11px] font-bold uppercase tracking-wider bg-white text-kbMagenta px-2.5 py-0.5 rounded-full shadow-sm">Prototype</span>
             </div>
-            <p class="text-xs sm:text-sm text-pink-100">Simulasi Aplikasi Kartu Akseptor KB & Notifikasi WhatsApp Otomatis</p>
+            <p class="text-xs sm:text-sm text-pink-100">Aplikasi Kartu Akseptor KB & Notifikasi WhatsApp Otomatis</p>
           </div>
-        </div>
-
-        <div class="flex items-center gap-2 self-start sm:self-center bg-white/15 px-3 py-1.5 rounded-xl text-xs font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-          <span>Mode Demo Interaktif</span>
         </div>
       </div>
 
@@ -153,12 +147,12 @@
             <i class="fa-solid fa-wand-magic-sparkles"></i>
           </div>
           <div>
-            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Simulasi Halaman Kerja Bidan</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Pilih pasien contoh atau isi data baru, lalu klik tombol simpan untuk melihat hasil kartu digital & pesan WhatsApp otomatis.</p>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Halaman Kerja Bidan</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Pilih data pasien atau isi data baru, lalu klik simpan untuk memperbarui kartu digital & pesan WhatsApp otomatis.</p>
           </div>
         </div>
         <div class="shrink-0">
-          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Pilih Data Pasien Contoh:</label>
+          <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Pilih Data Pasien:</label>
           <select id="patientPresetSelect" onchange="loadPatientPreset(this.value)" class="w-full sm:w-64 bg-pink-50 border border-pink-200 text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-kbMagenta">
             <option value="siti">Siti Aminah (Suntik 3 Bulan)</option>
             <option value="rina">Rina Marlina (Suntik 1 Bulan)</option>
@@ -271,7 +265,7 @@
             </button>
             <p class="text-center text-[11px] text-slate-400 mt-2">
               <i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i>
-              Simulasi: Data langsung memperbarui Kartu Digital dan menyiapkan pesan WhatsApp pasien.
+              Data langsung memperbarui Kartu Digital dan menyiapkan pesan WhatsApp pasien.
             </p>
           </div>
         </div>
@@ -279,7 +273,7 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- TAB 2: PRATINJAU KARTU DIGITAL & SIMULASI WHATSAPP        -->
+    <!-- TAB 2: PRATINJAU KARTU DIGITAL & WHATSAPP                 -->
     <!-- ========================================================= -->
     <section id="tab-preview" class="tab-content hidden fade-in space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -468,17 +462,17 @@
             </button>
             <button onclick="openRealWhatsApp()" class="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm transition">
               <i class="fa-brands fa-whatsapp text-lg"></i>
-              <span>Tes Buka WhatsApp (wa.me)</span>
+              <span>Kirim ke WhatsApp</span>
             </button>
           </div>
         </div>
 
-        <!-- KOLOM KANAN: SIMULASI PESAN WHATSAPP OTOMATIS -->
+        <!-- KOLOM KANAN: PESAN WHATSAPP OTOMATIS -->
         <div class="lg:col-span-5 space-y-4">
           <div>
             <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
               <span class="w-2.5 h-6 bg-emerald-500 rounded-full inline-block"></span>
-              Simulasi Pesan WhatsApp Otomatis
+              Pesan WhatsApp Otomatis
             </h2>
             <p class="text-xs text-slate-500">Pilih jenis pesan otomatis yang diterima pasien di WhatsApp</p>
           </div>
@@ -569,7 +563,7 @@
             </div>
           </div>
           <button type="button" onclick="resetDemoData()" class="text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl transition">
-            Reset Demo
+            Reset Data
           </button>
         </div>
 
@@ -645,11 +639,11 @@
   </main>
 
   <footer class="bg-white border-t border-pink-100 py-4 px-4 text-center text-xs text-slate-400 mt-8">
-    e-Kartu KB Bidan (Purwarupa Interaktif) • Data simulasi tersimpan lokal di browser (`localStorage`).
+    e-Kartu KB Bidan • Data tersimpan lokal di browser (`localStorage`).
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_prototype_v6';
+    const STORAGE_KEY = 'ekartu_kb_app_v7';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -1108,7 +1102,7 @@
       if (state.waMessageTab === 'reminder') {
         btnReminder.className = 'py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
         btnResult.className = 'py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition';
-        badge.textContent = 'Simulasi Pengingat Otomatis H-1 Sebelum Kembali';
+        badge.textContent = 'Pengingat Otomatis H-1 Sebelum Kembali';
       } else {
         btnResult.className = 'py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600 text-white shadow-sm transition';
         btnReminder.className = 'py-2 px-2.5 rounded-xl text-[11px] sm:text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition';
@@ -1184,7 +1178,7 @@
       loadPatientPreset(state.activePreset);
       populateProfileForm();
       renderCardAndWa();
-      showToast('Data demo dikembalikan ke awal.');
+      showToast('Data dikembalikan ke awal.');
     }
 
     (function init() {
