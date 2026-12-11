@@ -3894,5 +3894,62 @@
     hideSuccessModals();
   })();
 </script>
+<!-- BLOK AMAN: SEMBUNYIKAN POPUP "BERHASIL DIPROSES!" TANPA LOOP -->
+<script>
+  (function hideSuccessModalSafely() {
+    let isHiding = false;
+
+    function hideMatchingModals() {
+      if (isHiding) return;
+      isHiding = true;
+
+      try {
+        const candidates = document.querySelectorAll('div, section, dialog');
+        candidates.forEach((el) => {
+          if (!(el instanceof HTMLElement) || el === document.body || el === document.documentElement) {
+            return;
+          }
+          const txt = el.textContent || '';
+          if (!/Berhasil Diproses!/i.test(txt)) return;
+          // Hindari mencocokkan pembungkus besar seluruh halaman
+          if (txt.length > 600) return;
+
+          let modalBox = el;
+          let parent = el.parentElement;
+          let hops = 0;
+          while (parent && parent !== document.body && hops < 4) {
+            const pos = window.getComputedStyle(parent).position;
+            if (pos === 'fixed' || pos === 'sticky') {
+              modalBox = parent;
+              break;
+            }
+            parent = parent.parentElement;
+            hops += 1;
+          }
+
+          if (modalBox !== document.body && modalBox.style.display !== 'none') {
+            modalBox.style.display = 'none';
+            modalBox.classList.add('hidden');
+          }
+        });
+      } finally {
+        isHiding = false;
+      }
+    }
+
+    const formEl = document.getElementById('examForm');
+    if (formEl && !formEl.dataset.safeModalHideBound) {
+      formEl.dataset.safeModalHideBound = 'true';
+      formEl.addEventListener('submit', () => {
+        hideMatchingModals();
+        setTimeout(hideMatchingModals, 30);
+        setTimeout(hideMatchingModals, 120);
+        setTimeout(hideMatchingModals, 300);
+      }, true);
+    }
+
+    hideMatchingModals();
+  })();
+</script>
 </body>
 </html>
