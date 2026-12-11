@@ -309,21 +309,20 @@
           <div id="digitalCardCapture" class="bg-kbMagenta p-3 sm:p-4 rounded-3xl shadow-xl border-4 border-pink-300/60 mx-auto transition-all duration-300">
             <div id="cardLayoutGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
 
-              <!-- SISI DEPAN KARTU: LOGO KIRI ATAS + IDENTITAS BIDAN + ILUSTRASI PROFESIONAL + BIODATA -->
+              <!-- SISI DEPAN KARTU -->
               <div id="cardFrontPanel" class="bg-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm order-1 md:order-2">
                 <!-- Kop / Identitas Bidan dengan Slot Logo di Kiri Atas (Lingkaran Merah) -->
-                <div class="p-4 bg-white relative">
-                  <div class="flex items-start gap-3">
-                    <!-- Slot Logo Bidan (Bisa Diganti di Tab Profil Bidan) -->
-                    <div id="cardLogoSlot" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                <div class="p-4 bg-white">
+                  <div class="flex items-start gap-2.5">
+                    <!-- Slot Logo Kiri Atas (Bisa Diganti di Tab 3) -->
+                    <div id="cardLogoSlot" class="w-12 h-12 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden shrink-0">
                       <img id="cardLogoImg" src="" alt="Logo Praktik Bidan" class="w-full h-full object-cover hidden" />
                       <div id="cardLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
-                        <i class="fa-solid fa-heart-circle-plus text-lg leading-none"></i>
-                        <span class="text-[7px] font-extrabold uppercase tracking-tight mt-0.5">Logo KB</span>
+                        <i class="fa-solid fa-hospital-user text-base leading-none"></i>
+                        <span class="text-[7px] font-extrabold uppercase mt-0.5">Logo</span>
                       </div>
                     </div>
 
-                    <!-- Teks Identitas Bidan -->
                     <div class="flex-1 text-center pr-2">
                       <div class="text-lg sm:text-xl font-black tracking-wider text-slate-900 leading-tight">BIDAN</div>
                       <div id="cardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 leading-snug">Bidan Rina Kusuma, S.Tr.Keb</div>
@@ -340,24 +339,54 @@
                   </div>
                 </div>
 
-                <!-- Bagian Tengah & Bawah Pink Lembut -->
-                <div class="bg-[#F6DCE4] p-3.5 flex-1 flex flex-col justify-between relative">
-                  <!-- Ilustrasi Kebidanan Modern & Bersih (Pengganti Lingkaran Hijau) -->
-                  <div class="bg-white/85 border border-pink-200/80 rounded-2xl px-3.5 py-2.5 mb-3 flex items-center justify-between gap-3 shadow-2xs">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-kbMagenta to-rose-400 text-white flex items-center justify-center shrink-0 shadow-xs">
-                        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current" aria-hidden="true">
-                          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                        </svg>
+                <!-- Bagian Tengah & Bawah Pink Lembut (Background Area Hijau Dipertahankan) -->
+                <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between relative">
+                  <!-- Baris Area Hijau: Background & Sosmed Tetap, Gambar Kiri & Kanan Diganti Ilustrasi Profesional -->
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <!-- Ilustrasi Kiri: Lencana Kesehatan Ibu & Anak (Profesional) -->
+                    <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shadow-2xs shrink-0">
+                      <svg viewBox="0 0 64 64" class="w-9 h-9" aria-hidden="true">
+                        <circle cx="32" cy="32" r="28" fill="#FCE7F3" />
+                        <path d="M32 47 C21 39.5 16 32.5 16 25.5 C16 20.5 20 17 24.5 17 C27.8 17 30.5 18.8 32 21.3 C33.5 18.8 36.2 17 39.5 17 C44 17 48 20.5 48 25.5 C48 32.5 43 39.5 32 47 Z" fill="#E64980" />
+                        <path d="M32 25 V37 M26 31 H38" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+                      </svg>
+                      <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">KIA & KB</span>
+                    </div>
+
+                    <!-- Kontak & Media Sosial -->
+                    <div class="flex-1 text-[10px] font-bold text-slate-800 space-y-1 min-w-0">
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                          <i class="fa-brands fa-instagram"></i>
+                        </span>
+                        <span id="cardBidanIg" class="truncate">@bidanrina.kb</span>
                       </div>
-                      <div class="min-w-0">
-                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">Layanan Kesehatan Ibu & KB</div>
-                        <div class="text-[11px] font-semibold text-slate-700 truncate">Catatan Jadwal & Riwayat Terpantau</div>
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                          <i class="fa-brands fa-facebook-f"></i>
+                        </span>
+                        <span id="cardBidanFb" class="truncate">Praktik Bidan Rina</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 truncate">
+                        <span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[9px] shrink-0">
+                          <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <span id="cardBidanEmail" class="truncate">bidanrina@gmail.com</span>
                       </div>
                     </div>
-                    <span class="text-[10px] font-bold bg-pink-100 text-kbPinkDark px-2 py-1 rounded-lg shrink-0">
-                      e-Card
-                    </span>
+
+                    <!-- Ilustrasi Kanan: Ilustrasi Medis/Kebidanan Minimalis & Profesional -->
+                    <div class="w-13 h-14 sm:w-14 sm:h-15 rounded-2xl bg-white/90 border border-pink-200/90 flex items-center justify-center p-1 shadow-2xs shrink-0">
+                      <svg viewBox="0 0 72 80" class="w-full h-full" aria-hidden="true">
+                        <circle cx="36" cy="40" r="28" fill="#FFF1F5" />
+                        <!-- Stetoskop / Perawatan Medis Modern -->
+                        <path d="M24 22 V34 C24 41.5 29 46 36 46 C43 46 48 41.5 48 34 V22" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
+                        <line x1="21" y1="22" x2="27" y2="22" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
+                        <line x1="45" y1="22" x2="51" y2="22" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
+                        <path d="M36 46 V55 C36 60 40 63 45 63 C49.5 63 53 60 53 55.5" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
+                        <circle cx="53" cy="52" r="5" fill="#E64980" />
+                      </svg>
+                    </div>
                   </div>
 
                   <!-- Badge Judul Kartu -->
@@ -490,7 +519,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">06:45</span>
+                  <span id="waTimeLabel">07:05</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -548,16 +577,16 @@
         <!-- Pengaturan Logo Praktik Bidan (Lingkaran Merah) -->
         <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden shrink-0">
               <img id="profLogoPreview" src="" alt="Preview Logo" class="w-full h-full object-cover hidden" />
               <div id="profLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
-                <i class="fa-solid fa-heart-circle-plus text-xl"></i>
+                <i class="fa-solid fa-hospital-user text-xl"></i>
                 <span class="text-[8px] font-extrabold uppercase mt-0.5">Default</span>
               </div>
             </div>
             <div>
               <div class="text-xs font-extrabold text-slate-800">Logo Praktik / Klinik (Kiri Atas Kartu)</div>
-              <p class="text-[11px] text-slate-500 mt-0.5">Unggah file PNG/JPG (disarankan rasio 1:1, maks. 500 KB) atau kembali ke logo bawaan.</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Unggah file PNG/JPG (maks. 500 KB) atau kembali ke logo bawaan.</p>
             </div>
           </div>
 
@@ -590,6 +619,21 @@
             <textarea id="profAlamat" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm"></textarea>
           </div>
 
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Instagram</label>
+              <input type="text" id="profIg" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Facebook</label>
+              <input type="text" id="profFb" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Email / Gmail</label>
+              <input type="text" id="profEmail" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+          </div>
+
           <div class="pt-2">
             <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-kbMagenta hover:bg-kbPinkDark text-white font-bold rounded-2xl shadow-md text-sm transition flex items-center justify-center gap-2">
               <i class="fa-solid fa-floppy-disk"></i>
@@ -607,7 +651,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_prototype_v2';
+    const STORAGE_KEY = 'ekartu_kb_prototype_v3';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -616,6 +660,9 @@
         nama: 'Bidan Rina Kusuma, S.Tr.Keb',
         alamat: 'Jl. Melati Indah RT 02/RW 05 Ds. Sukamaju\nKec. Ciputat, Kota Tangerang Selatan',
         wa: '0812-8899-7766',
+        ig: '@bidanrina.kb',
+        fb: 'Praktik Bidan Rina',
+        email: 'bidanrina@gmail.com',
         logoDataUrl: ''
       },
       activePreset: 'siti',
@@ -1020,6 +1067,9 @@
       document.getElementById('cardBidanNama').textContent = b.nama;
       document.getElementById('cardBidanAlamat').innerHTML = (b.alamat || '').replace(/\n/g, '<br />');
       document.getElementById('cardBidanWa').textContent = `WA/Telp: ${b.wa}`;
+      document.getElementById('cardBidanIg').textContent = b.ig || '-';
+      document.getElementById('cardBidanFb').textContent = b.fb || '-';
+      document.getElementById('cardBidanEmail').textContent = b.email || '-';
 
       document.getElementById('cardPasienNama').textContent = p.nama;
       document.getElementById('cardPasienTglLahir').textContent = formatDateId(p.tglLahir);
@@ -1097,6 +1147,9 @@
       document.getElementById('profNama').value = state.bidan.nama;
       document.getElementById('profWa').value = state.bidan.wa;
       document.getElementById('profAlamat').value = state.bidan.alamat;
+      document.getElementById('profIg').value = state.bidan.ig || '';
+      document.getElementById('profFb').value = state.bidan.fb || '';
+      document.getElementById('profEmail').value = state.bidan.email || '';
       renderLogoDisplay();
     }
 
@@ -1106,7 +1159,10 @@
         ...state.bidan,
         nama: document.getElementById('profNama').value.trim(),
         wa: document.getElementById('profWa').value.trim(),
-        alamat: document.getElementById('profAlamat').value.trim()
+        alamat: document.getElementById('profAlamat').value.trim(),
+        ig: document.getElementById('profIg').value.trim(),
+        fb: document.getElementById('profFb').value.trim(),
+        email: document.getElementById('profEmail').value.trim()
       };
       saveState();
       renderCardAndWa();
