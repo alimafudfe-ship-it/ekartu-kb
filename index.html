@@ -1623,6 +1623,25 @@
         mainHeader.style.color = cfg.pillText;
       }
 
+      // 6. Konsistensi tampilan semua tombol tab di header (aktif vs tidak aktif)
+      document.querySelectorAll('header nav .tab-btn').forEach((tabBtn) => {
+        const isActive = tabBtn.classList.contains('bg-white');
+        tabBtn.style.display = 'flex';
+        tabBtn.style.alignItems = 'center';
+        tabBtn.style.justifyContent = 'center';
+        tabBtn.style.minHeight = '40px';
+
+        if (isActive) {
+          tabBtn.style.backgroundColor = '#FFFFFF';
+          tabBtn.style.color = themeKey === 'yellow' ? '#0F172A' : cfg.highlightText;
+          tabBtn.style.boxShadow = '0 2px 6px rgba(15, 23, 42, 0.16)';
+        } else {
+          tabBtn.style.backgroundColor = 'rgba(15, 23, 42, 0.20)';
+          tabBtn.style.color = '#FFFFFF';
+          tabBtn.style.boxShadow = 'none';
+        }
+      });
+      
       document.querySelectorAll('header nav .tab-btn.bg-white').forEach((activeTabBtn) => {
         activeTabBtn.style.color = cfg.highlightText;
       });
