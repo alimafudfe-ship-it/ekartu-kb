@@ -1980,5 +1980,52 @@
     injectActionButtons();
   })();
 </script>
+<!-- BLOK SINKRONISASI KOTAK PUTIH TAB AKTIF -->
+<script>
+  (function syncActiveTabWhiteBox() {
+    function refreshTabVisuals(activeTabId) {
+      const currentId =
+        activeTabId ||
+        Array.from(document.querySelectorAll('.tab-content'))
+          .find((el) => !el.classList.contains('hidden'))?.id ||
+        'tab-input';
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isCurrent = btn.id === 'btn-' + currentId;
+        btn.classList.toggle('bg-white', isCurrent);
+        btn.classList.toggle('shadow-sm', isCurrent);
+        btn.classList.toggle('font-bold', isCurrent);
+        btn.classList.toggle('font-semibold', !isCurrent);
+
+        if (isCurrent) {
+          btn.style.backgroundColor = '#FFFFFF';
+          btn.style.color = '#D6336C';
+          btn.style.boxShadow = '0 2px 6px rgba(15, 23, 42, 0.16)';
+        } else {
+          btn.style.backgroundColor = 'rgba(15, 23, 42, 0.20)';
+          btn.style.color = '#FFFFFF';
+          btn.style.boxShadow = 'none';
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.id.replace(/^btn-/, '');
+        setTimeout(() => refreshTabVisuals(targetId), 0);
+      });
+    });
+
+    const prevSwitch = window.switchTab;
+    if (typeof prevSwitch === 'function') {
+      window.switchTab = function(tabId) {
+        prevSwitch(tabId);
+        refreshTabVisuals(tabId);
+      };
+    }
+
+    refreshTabVisuals();
+  })();
+</script>
 </body>
 </html>
