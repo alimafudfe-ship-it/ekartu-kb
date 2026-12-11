@@ -49,29 +49,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Animasi scroll berjalan khusus pada baris-baris riwayat (<tbody>) */
-    @keyframes scrollRowsUp {
-      0% {
-        transform: translateY(0%);
-      }
-      100% {
-        transform: translateY(-50%);
-      }
-    }
-
-    .rows-marquee-track {
-      display: block;
-      will-change: transform;
-    }
-
-    .rows-marquee-active {
-      animation: scrollRowsUp 12s linear infinite;
-    }
-
-    .rows-marquee-wrapper:hover .rows-marquee-active {
-      animation-play-state: paused;
-    }
-
     .wa-bg {
       background-color: #EFEAE2;
       background-image: radial-gradient(#d5cec4 0.8px, transparent 0.8px);
@@ -437,7 +414,7 @@
                 </div>
               </div>
 
-              <!-- SISI RIWAYAT KUNJUNGAN: HEADER TETAP, HANYA BARIS RIWAYAT (TBODY) YANG AUTO-SCROLL -->
+              <!-- SISI RIWAYAT KUNJUNGAN: HEADER DIAM, HANYA BARIS RIWAYAT YANG DI-SCROLL MANUAL -->
               <div id="cardBackPanel" class="bg-white rounded-2xl p-3 flex flex-col justify-between shadow-sm order-2 md:order-1">
                 <div>
                   <div class="flex items-center justify-between mb-2 px-1">
@@ -459,26 +436,21 @@
                     </table>
                   </div>
 
-                  <!-- Hanya Area Baris Riwayat (tbody) yang Berjalan / Scroll -->
-                  <div class="rows-marquee-wrapper h-[132px] overflow-hidden rounded-b-xl border-2 border-kbMagenta bg-white">
-                    <div id="rowsMarqueeTrack" class="rows-marquee-track">
-                      <table class="w-full text-center border-collapse text-[11px] table-fixed">
-                        <tbody id="cardHistoryBody" class="divide-y divide-pink-300 font-semibold text-slate-800"></tbody>
-                      </table>
-                      <table id="cardHistoryCloneTable" class="w-full text-center border-collapse text-[11px] table-fixed hidden" aria-hidden="true">
-                        <tbody id="cardHistoryBodyClone" class="divide-y divide-pink-300 font-semibold text-slate-800"></tbody>
-                      </table>
-                    </div>
+                  <!-- Hanya Baris Riwayat (tbody) yang Scroll Manual Saat Di-Scroll Mouse/Sentuh -->
+                  <div class="h-[132px] overflow-y-auto rounded-b-xl border-2 border-kbMagenta bg-white">
+                    <table class="w-full text-center border-collapse text-[11px] table-fixed">
+                      <tbody id="cardHistoryBody" class="divide-y divide-pink-300 font-semibold text-slate-800"></tbody>
+                    </table>
                   </div>
                   <div class="text-[10px] text-slate-400 text-right mt-1 pr-1">
-                    <i class="fa-solid fa-circle-play mr-1"></i>Baris riwayat berjalan otomatis (arahkan kursor untuk jeda)
+                    <i class="fa-solid fa-computer-mouse mr-1"></i>Scroll ke atas/bawah pada baris riwayat untuk melihat data lainnya
                   </div>
                 </div>
 
                 <div class="mt-2.5 bg-pink-50 border border-pink-200 rounded-xl p-2.5 flex items-center justify-between">
                   <div>
                     <div class="text-[10px] font-bold text-slate-500 uppercase">Jadwal Kembali Berikutnya:</div>
-                    <div id="cardNextDateHighlight" class="text-xs sm:text-sm font-extrabold text-kbPinkDark">05 Maret 2027</div>
+                    <div id="cardNextDateHighlight" class="text-xs sm:text-sm font-extrabold text-kbPinkDark">14 Februari 2027</div>
                   </div>
                   <div class="w-8 h-8 rounded-lg bg-kbMagenta text-white flex items-center justify-center text-sm">
                     <i class="fa-regular fa-calendar-check"></i>
@@ -546,7 +518,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">07:52</span>
+                  <span id="waTimeLabel">08:05</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -677,7 +649,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_prototype_v5';
+    const STORAGE_KEY = 'ekartu_kb_prototype_v6';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -1090,7 +1062,8 @@
     }
 
     function renderHistoryRows(rows) {
-      const htmlRows = rows.map(item => `
+      const tbody = document.getElementById('cardHistoryBody');
+      tbody.innerHTML = rows.map(item => `
         <tr class="even:bg-pink-50/50">
           <td class="py-2 px-1 border-r border-pink-200 w-[25%] truncate">${formatDateId(item.tanggal)}</td>
           <td class="py-2 px-1 border-r border-pink-200 w-[22%] truncate">${item.tensi}</td>
@@ -1098,23 +1071,6 @@
           <td class="py-2 px-1 font-bold text-kbPinkDark w-[33%] truncate">${formatDateId(item.kembali)}</td>
         </tr>
       `).join('');
-
-      const tbody = document.getElementById('cardHistoryBody');
-      const tbodyClone = document.getElementById('cardHistoryBodyClone');
-      const cloneTable = document.getElementById('cardHistoryCloneTable');
-      const track = document.getElementById('rowsMarqueeTrack');
-
-      tbody.innerHTML = htmlRows;
-
-      if (rows.length > 3) {
-        tbodyClone.innerHTML = htmlRows;
-        cloneTable.classList.remove('hidden');
-        track.classList.add('rows-marquee-active');
-      } else {
-        tbodyClone.innerHTML = '';
-        cloneTable.classList.add('hidden');
-        track.classList.remove('rows-marquee-active');
-      }
     }
 
     function renderCardAndWa() {
