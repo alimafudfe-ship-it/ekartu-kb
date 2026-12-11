@@ -49,6 +49,29 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Animasi scroll berjalan khusus pada baris-baris riwayat (<tbody>) */
+    @keyframes scrollRowsUp {
+      0% {
+        transform: translateY(0%);
+      }
+      100% {
+        transform: translateY(-50%);
+      }
+    }
+
+    .rows-marquee-track {
+      display: block;
+      will-change: transform;
+    }
+
+    .rows-marquee-active {
+      animation: scrollRowsUp 12s linear infinite;
+    }
+
+    .rows-marquee-wrapper:hover .rows-marquee-active {
+      animation-play-state: paused;
+    }
+
     .wa-bg {
       background-color: #EFEAE2;
       background-image: radial-gradient(#d5cec4 0.8px, transparent 0.8px);
@@ -414,7 +437,7 @@
                 </div>
               </div>
 
-              <!-- SISI RIWAYAT KUNJUNGAN (BISA DI-SCROLL AGAR TETAP 1 MUKA) -->
+              <!-- SISI RIWAYAT KUNJUNGAN: HEADER TETAP, HANYA BARIS RIWAYAT (TBODY) YANG AUTO-SCROLL -->
               <div id="cardBackPanel" class="bg-white rounded-2xl p-3 flex flex-col justify-between shadow-sm order-2 md:order-1">
                 <div>
                   <div class="flex items-center justify-between mb-2 px-1">
@@ -422,22 +445,33 @@
                     <span id="cardJenisKbBadge" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark px-2 py-0.5 rounded-full">Suntik KB 3 Bulan</span>
                   </div>
 
-                  <!-- Kontainer Tabel Scrollable -->
-                  <div class="max-h-[265px] overflow-y-auto rounded-xl border-2 border-kbMagenta">
-                    <table class="w-full text-center border-collapse text-[11px]">
-                      <thead class="sticky top-0 z-10">
-                        <tr class="bg-kbPinkSoft text-slate-900 font-extrabold border-b-2 border-kbMagenta">
-                          <th class="py-2 px-1.5 border-r border-kbMagenta bg-kbPinkSoft">Tanggal</th>
-                          <th class="py-2 px-1.5 border-r border-kbMagenta bg-kbPinkSoft">Tensi</th>
-                          <th class="py-2 px-1.5 border-r border-kbMagenta bg-kbPinkSoft">BB</th>
-                          <th class="py-2 px-1.5 bg-kbPinkSoft">Tanggal Kembali</th>
+                  <!-- Header Tabel Diam -->
+                  <div class="rounded-t-xl border-2 border-b-0 border-kbMagenta overflow-hidden">
+                    <table class="w-full text-center border-collapse text-[11px] table-fixed">
+                      <thead>
+                        <tr class="bg-kbPinkSoft text-slate-900 font-extrabold">
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[25%]">Tanggal</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[22%]">Tensi</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[20%]">BB</th>
+                          <th class="py-2 px-1 w-[33%]">Tanggal Kembali</th>
                         </tr>
                       </thead>
-                      <tbody id="cardHistoryBody" class="divide-y divide-pink-300 font-semibold text-slate-800"></tbody>
                     </table>
                   </div>
+
+                  <!-- Hanya Area Baris Riwayat (tbody) yang Berjalan / Scroll -->
+                  <div class="rows-marquee-wrapper h-[132px] overflow-hidden rounded-b-xl border-2 border-kbMagenta bg-white">
+                    <div id="rowsMarqueeTrack" class="rows-marquee-track">
+                      <table class="w-full text-center border-collapse text-[11px] table-fixed">
+                        <tbody id="cardHistoryBody" class="divide-y divide-pink-300 font-semibold text-slate-800"></tbody>
+                      </table>
+                      <table id="cardHistoryCloneTable" class="w-full text-center border-collapse text-[11px] table-fixed hidden" aria-hidden="true">
+                        <tbody id="cardHistoryBodyClone" class="divide-y divide-pink-300 font-semibold text-slate-800"></tbody>
+                      </table>
+                    </div>
+                  </div>
                   <div class="text-[10px] text-slate-400 text-right mt-1 pr-1">
-                    <i class="fa-solid fa-arrows-up-down mr-1"></i>Geser ke atas/bawah jika riwayat penuh
+                    <i class="fa-solid fa-circle-play mr-1"></i>Baris riwayat berjalan otomatis (arahkan kursor untuk jeda)
                   </div>
                 </div>
 
@@ -512,7 +546,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">07:42</span>
+                  <span id="waTimeLabel">07:52</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -643,7 +677,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_prototype_v4';
+    const STORAGE_KEY = 'ekartu_kb_prototype_v5';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -668,8 +702,10 @@
           jenisKb: 'Suntik KB 3 Bulan',
           catatan: 'Kondisi sehat, tensi normal. Kembali tepat waktu sesuai jadwal.',
           history: [
-            { tanggal: '2026-09-12', tensi: '110/70', bb: '55', kembali: '2026-12-05' },
-            { tanggal: '2026-12-11', tensi: '115/75', bb: '56', kembali: '2027-03-05' }
+            { tanggal: '2026-03-15', tensi: '110/70', bb: '54', kembali: '2026-06-07' },
+            { tanggal: '2026-06-07', tensi: '112/70', bb: '54.5', kembali: '2026-08-30' },
+            { tanggal: '2026-08-30', tensi: '110/70', bb: '55', kembali: '2026-11-22' },
+            { tanggal: '2026-11-22', tensi: '115/75', bb: '56', kembali: '2027-02-14' }
           ]
         },
         rina: {
@@ -681,6 +717,8 @@
           jenisKb: 'Suntik KB 1 Bulan',
           catatan: 'Tidak ada keluhan pusing atau flek. Jaga asupan cairan.',
           history: [
+            { tanggal: '2026-09-18', tensi: '120/80', bb: '59.5', kembali: '2026-10-16' },
+            { tanggal: '2026-10-16', tensi: '118/78', bb: '59', kembali: '2026-11-13' },
             { tanggal: '2026-11-13', tensi: '120/80', bb: '59', kembali: '2026-12-11' },
             { tanggal: '2026-12-11', tensi: '118/78', bb: '58.5', kembali: '2027-01-08' }
           ]
@@ -694,6 +732,8 @@
           jenisKb: 'Pil KB',
           catatan: 'Minum pil secara rutin di jam yang sama setiap hari.',
           history: [
+            { tanggal: '2026-09-12', tensi: '112/72', bb: '52.5', kembali: '2026-10-12' },
+            { tanggal: '2026-10-12', tensi: '110/70', bb: '52.8', kembali: '2026-11-11' },
             { tanggal: '2026-11-11', tensi: '112/72', bb: '53', kembali: '2026-12-11' },
             { tanggal: '2026-12-11', tensi: '114/74', bb: '53.2', kembali: '2027-01-10' }
           ]
@@ -1049,6 +1089,34 @@
       showToast('Logo dikembalikan ke bawaan.');
     }
 
+    function renderHistoryRows(rows) {
+      const htmlRows = rows.map(item => `
+        <tr class="even:bg-pink-50/50">
+          <td class="py-2 px-1 border-r border-pink-200 w-[25%] truncate">${formatDateId(item.tanggal)}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[22%] truncate">${item.tensi}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[20%] truncate">${item.bb} kg</td>
+          <td class="py-2 px-1 font-bold text-kbPinkDark w-[33%] truncate">${formatDateId(item.kembali)}</td>
+        </tr>
+      `).join('');
+
+      const tbody = document.getElementById('cardHistoryBody');
+      const tbodyClone = document.getElementById('cardHistoryBodyClone');
+      const cloneTable = document.getElementById('cardHistoryCloneTable');
+      const track = document.getElementById('rowsMarqueeTrack');
+
+      tbody.innerHTML = htmlRows;
+
+      if (rows.length > 3) {
+        tbodyClone.innerHTML = htmlRows;
+        cloneTable.classList.remove('hidden');
+        track.classList.add('rows-marquee-active');
+      } else {
+        tbodyClone.innerHTML = '';
+        cloneTable.classList.add('hidden');
+        track.classList.remove('rows-marquee-active');
+      }
+    }
+
     function renderCardAndWa() {
       const key = state.activePreset === 'baru' ? 'siti' : state.activePreset;
       const p = state.patients[key] || state.patients.siti;
@@ -1069,16 +1137,8 @@
       document.getElementById('cardPasienAlamat').textContent = p.alamat;
       document.getElementById('cardJenisKbBadge').textContent = p.jenisKb || 'KB';
 
-      const tbody = document.getElementById('cardHistoryBody');
       const rows = p.history || [];
-      tbody.innerHTML = rows.map(item => `
-        <tr class="even:bg-pink-50/50">
-          <td class="py-2 px-1.5 border-r border-pink-200">${formatDateId(item.tanggal)}</td>
-          <td class="py-2 px-1.5 border-r border-pink-200">${item.tensi}</td>
-          <td class="py-2 px-1.5 border-r border-pink-200">${item.bb} kg</td>
-          <td class="py-2 px-1.5 font-bold text-kbPinkDark">${formatDateId(item.kembali)}</td>
-        </tr>
-      `).join('');
+      renderHistoryRows(rows);
 
       const latest = rows[rows.length - 1] || {};
       document.getElementById('cardNextDateHighlight').textContent = formatDateLongId(latest.kembali);
