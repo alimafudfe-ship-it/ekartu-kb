@@ -2158,5 +2158,304 @@
     syncEditorVisibility();
   })();
 </script>
+<!-- BLOK JADWAL KEMBALI & LAPORAN (TAB KE-4) -->
+<script>
+  (function initScheduleAndReportTab() {
+    function parseIsoDateLocal(isoStr) {
+      if (!isoStr || typeof isoStr !== 'string') return null;
+      const parts = isoStr.split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function getDiffDaysFromToday(isoStr) {
+      const target = parseIsoDateLocal(isoStr);
+      if (!target) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const msPerDay = 1000 * 60 * 60 * 24;
+      return Math.round((target - today) / msPerDay);
+    }
+
+    function formatIndoShortDate(isoStr) {
+      const d = parseIsoDateLocal(isoStr);
+      if (!d) return '-';
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function normalizePhoneWa(rawPhone) {
+      let digits = (rawPhone || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function collectPatientScheduleRows() {
+      if (typeof state === 'undefined' || !state.patients) return [];
+
+      return Object.entries(state.patients).map(([key, p]) => {
+        const history = Array.isArray(p.history) ? p.history : [];
+        const latest = history[history.length - 1] || {};
+        const nextIso = latest.kembali || '';
+        const diffDays = getDiffDaysFromToday(nextIso);
+
+        let category = 'scheduled';
+        let badgeText = 'Terjadwal';
+        let badgeClass = 'bg-emerald-100 text-emerald-800';
+
+        if (!nextIso || diffDays === null) {
+          category = 'scheduled';
+          badgeText = 'Belum Ada Jadwal';
+          badgeClass = 'bg-slate-100 text-slate-600';
+        } else if (diffDays < 0) {
+          category = 'overdue';
+          badgeText = `Telat ${Math.abs(diffDays)} Hari`;
+          badgeClass = 'bg-rose-100 text-rose-700';
+        } else if (diffDays <= 1) {
+          category = 'due_soon';
+          badgeText = diffDays === 0 ? 'Hari Ini' : 'Besok (H-1)';
+          badgeClass = 'bg-amber-100 text-amber-800';
+        } else if (diffDays <= 7) {
+          category = 'due_soon';
+          badgeText = `H-${diffDays}`;
+          badgeClass = 'bg-sky-100 text-sky-800';
+        }
+
+        return {
+          key,
+          nama: p.nama || '-',
+          wa: p.wa || '-',
+          jenisKb: latest.jenisKb || p.jenisKb || 'KB',
+          lastVisit: latest.tanggal || '-',
+          nextIso,
+          nextLabel: formatIndoShortDate(nextIso),
+          diffDays: diffDays === null ? 99999 : diffDays,
+          category,
+          badgeText,
+          badgeClass
+        };
+      }).sort((a, b) => a.diffDays - b.diffDays);
+    }
+
+    function ensureReportTabUi() {
+      const navEl = document.querySelector('header nav');
+      const mainEl = document.querySelector('main');
+      if (!navEl || !mainEl) return;
+
+      if (!document.getElementById('btn-tab-laporan')) {
+        const tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.id = 'btn-tab-laporan';
+        tabBtn.className = 'tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white transition flex items-center justify-center gap-2';
+        tabBtn.innerHTML = `
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>4. Jadwal & Laporan</span>
+        `;
+        tabBtn.addEventListener('click', () => {
+          if (typeof switchTab === 'function') {
+            switchTab('tab-laporan');
+          } else {
+            document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
+            const sec = document.getElementById('tab-laporan');
+            if (sec) sec.classList.remove('hidden');
+          }
+          renderScheduleReport();
+        });
+        navEl.appendChild(tabBtn);
+      }
+
+      if (!document.getElementById('tab-laporan')) {
+        const sec = document.createElement('section');
+        sec.id = 'tab-laporan';
+        sec.className = 'tab-content hidden space-y-4 fade-in';
+        sec.innerHTML = `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-pink-100 pb-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                  <span class="w-2.5 h-6 rounded-full bg-kbMagenta inline-block"></span>
+                  <span>Laporan Jadwal Kembali Pasien KB</span>
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Pantau pasien yang jatuh tempo, mendekati jadwal, atau telat kembali dan kirim pengingat WA</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5" id="reportFilterButtons">
+                <button type="button" data-filter="all" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white">Semua</button>
+                <button type="button" data-filter="overdue" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Telat Kembali</button>
+                <button type="button" data-filter="due_soon" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Jatuh Tempo (≤7 Hari)</button>
+                <button type="button" data-filter="scheduled" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Terjadwal</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="reportSummaryCards"></div>
+
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-3"></i>
+              <input type="text" id="reportSearchInput" placeholder="Cari nama pasien, No. WA, atau jenis KB..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm" />
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                    <th class="py-3 px-3.5 font-extrabold">Nama Pasien</th>
+                    <th class="py-3 px-3.5 font-extrabold">Layanan KB</th>
+                    <th class="py-3 px-3.5 font-extrabold">Periksa Terakhir</th>
+                    <th class="py-3 px-3.5 font-extrabold">Jadwal Kembali</th>
+                    <th class="py-3 px-3.5 font-extrabold">Status</th>
+                    <th class="py-3 px-3.5 font-extrabold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        mainEl.appendChild(sec);
+
+        sec.querySelectorAll('.report-filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sec.dataset.activeFilter = btn.getAttribute('data-filter') || 'all';
+            renderScheduleReport();
+          });
+        });
+
+        document.getElementById('reportSearchInput').addEventListener('input', renderScheduleReport);
+      }
+    }
+
+    window.sendReminderWaForPatient = function(patientKey) {
+      if (typeof state === 'undefined' || !state.patients || !state.patients[patientKey]) return;
+      const p = state.patients[patientKey];
+      const history = Array.isArray(p.history) ? p.history : [];
+      const latest = history[history.length - 1] || {};
+      const bidanNama = (typeof state.profile === 'object' && state.profile.nama) || 'Bidan Praktik';
+      const klinik = (typeof state.profile === 'object' && state.profile.alamat) || '';
+      const tglKembali = formatIndoShortDate(latest.kembali);
+      const jenisKb = latest.jenisKb || p.jenisKb || 'KB';
+
+      const msg = [
+        `Halo *${p.nama || 'Ibu'}*,`,
+        `Mengingatkan jadwal kunjungan ulang *${jenisKb}* di *${bidanNama}* pada tanggal *${tglKembali}*.`,
+        klinik ? `Lokasi: ${klinik}` : '',
+        `Mohon membawa kartu akseptor KB saat kontrol. Terima kasih.`
+      ].filter(Boolean).join('\n');
+
+      const phone = normalizePhoneWa(p.wa);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
+    window.openPatientCardFromReport = function(patientKey) {
+      if (typeof state === 'undefined' || !state.patients || !state.patients[patientKey]) return;
+      state.activePreset = patientKey;
+      if (typeof saveState === 'function') saveState();
+      if (typeof loadPatientPreset === 'function') loadPatientPreset(patientKey);
+      if (typeof renderCardAndWa === 'function') renderCardAndWa();
+      if (typeof switchTab === 'function') switchTab('tab-preview');
+    };
+
+    function renderScheduleReport() {
+      ensureReportTabUi();
+      const sec = document.getElementById('tab-laporan');
+      const summaryEl = document.getElementById('reportSummaryCards');
+      const tbody = document.getElementById('reportTableBody');
+      if (!sec || !summaryEl || !tbody) return;
+
+      const allRows = collectPatientScheduleRows();
+      const overdueCount = allRows.filter((r) => r.category === 'overdue').length;
+      const dueSoonCount = allRows.filter((r) => r.category === 'due_soon').length;
+      const scheduledCount = allRows.filter((r) => r.category === 'scheduled').length;
+
+      summaryEl.innerHTML = `
+        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+          <div class="text-[11px] font-bold text-slate-500">Total Pasien Terdata</div>
+          <div class="text-xl font-extrabold text-slate-800 mt-0.5">${allRows.length}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-rose-200 bg-rose-50/70">
+          <div class="text-[11px] font-bold text-rose-700">Telat Kembali</div>
+          <div class="text-xl font-extrabold text-rose-700 mt-0.5">${overdueCount}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-amber-200 bg-amber-50/70">
+          <div class="text-[11px] font-bold text-amber-800">Jatuh Tempo ≤7 Hari</div>
+          <div class="text-xl font-extrabold text-amber-800 mt-0.5">${dueSoonCount}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70">
+          <div class="text-[11px] font-bold text-emerald-800">Terjadwal Aman</div>
+          <div class="text-xl font-extrabold text-emerald-800 mt-0.5">${scheduledCount}</div>
+        </div>
+      `;
+
+      const activeFilter = sec.dataset.activeFilter || 'all';
+      const query = (document.getElementById('reportSearchInput')?.value || '').trim().toLowerCase();
+
+      sec.querySelectorAll('.report-filter-btn').forEach((btn) => {
+        const isSel = (btn.getAttribute('data-filter') || 'all') === activeFilter;
+        btn.classList.toggle('ring-2', isSel);
+        btn.classList.toggle('ring-slate-800', isSel);
+      });
+
+      const filtered = allRows.filter((r) => {
+        const matchCat = activeFilter === 'all' || r.category === activeFilter;
+        const matchQ = !query || `${r.nama} ${r.wa} ${r.jenisKb}`.toLowerCase().includes(query);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Tidak ada data pasien pada filter ini.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => `
+        <tr class="hover:bg-pink-50/30 transition">
+          <td class="py-3 px-3.5">
+            <div class="font-extrabold text-slate-800">${r.nama}</div>
+            <div class="text-[11px] text-slate-400">WA: ${r.wa}</div>
+          </td>
+          <td class="py-3 px-3.5 text-xs font-bold text-slate-700">${r.jenisKb}</td>
+          <td class="py-3 px-3.5 text-xs text-slate-600">${formatIndoShortDate(r.lastVisit)}</td>
+          <td class="py-3 px-3.5 text-xs font-extrabold text-slate-800">${r.nextLabel}</td>
+          <td class="py-3 px-3.5">
+            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold ${r.badgeClass}">${r.badgeText}</span>
+          </td>
+          <td class="py-3 px-3.5 text-right whitespace-nowrap space-x-1.5">
+            <button type="button" onclick="openPatientCardFromReport('${r.key}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              Kartu
+            </button>
+            <button type="button" onclick="sendReminderWaForPatient('${r.key}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+              Kirim WA
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    const prevRender = window.renderCardAndWa;
+    if (typeof prevRender === 'function') {
+      window.renderCardAndWa = function() {
+        prevRender();
+        renderScheduleReport();
+      };
+    }
+
+    const prevTab = window.switchTab;
+    if (typeof prevTab === 'function') {
+      window.switchTab = function(tabId) {
+        prevTab(tabId);
+        if (tabId === 'tab-laporan') {
+          renderScheduleReport();
+        }
+      };
+    }
+
+    ensureReportTabUi();
+    renderScheduleReport();
+  })();
+</script>
 </body>
 </html>
