@@ -2457,5 +2457,163 @@
     renderScheduleReport();
   })();
 </script>
+<!-- BLOK GANTI FOTO / LOGO KARTU OLEH PENGGUNA -->
+<script>
+  (function initCustomCardPhotoUploader() {
+    const PHOTO_STORAGE_KEY = 'ekartu_kb_custom_card_photo_v1';
+    let savedPhotoDataUrl = localStorage.getItem(PHOTO_STORAGE_KEY) || '';
+
+    function applyPhotoToCard() {
+      const cardCapture = document.getElementById('digitalCardCapture');
+      if (!cardCapture) return;
+
+      // Cari slot "LOGO" pada sisi depan kartu
+      const logoSlot =
+        document.getElementById('cardLogoSlot') ||
+        Array.from(cardCapture.querySelectorAll('div, span')).find((el) => {
+          const txt = (el.textContent || '').trim().toUpperCase();
+          return txt === 'LOGO' && el.children.length === 0 && el.offsetWidth > 0 && el.offsetWidth <= 110;
+        });
+
+      if (!logoSlot) return;
+
+      if (savedPhotoDataUrl) {
+        logoSlot.innerHTML = '';
+        logoSlot.style.padding = '0';
+        logoSlot.style.overflow = 'hidden';
+
+        const img = document.createElement('img');
+        img.src = savedPhotoDataUrl;
+        img.alt = 'Logo / Foto Kartu';
+        img.className = 'w-full h-full object-cover rounded-xl';
+        logoSlot.appendChild(img);
+      }
+
+      // Izinkan klik langsung pada slot logo untuk ganti foto
+      if (!logoSlot.dataset.photoClickBound) {
+        logoSlot.dataset.photoClickBound = 'true';
+        logoSlot.style.cursor = 'pointer';
+        logoSlot.title = 'Klik untuk ganti foto / logo kartu';
+        logoSlot.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const picker = document.getElementById('customCardPhotoInput');
+          if (picker) picker.click();
+        });
+      }
+    }
+
+    function ensurePhotoUploadBar() {
+      const cardCapture = document.getElementById('digitalCardCapture');
+      if (!cardCapture || document.getElementById('customCardPhotoBar')) return;
+
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.id = 'customCardPhotoInput';
+      fileInput.accept = 'image/*';
+      fileInput.className = 'hidden';
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          savedPhotoDataUrl = String(reader.result || '');
+          try {
+            localStorage.setItem(PHOTO_STORAGE_KEY, savedPhotoDataUrl);
+          } catch (err) {
+            if (typeof showToast === 'function') {
+              showToast('Ukuran foto terlalu besar untuk disimpan permanen, tapi tetap tampil di sesi ini.', 'info');
+            }
+          }
+          applyPhotoToCard();
+          updatePhotoBarState();
+          if (typeof showToast === 'function') {
+            showToast('Foto / logo kartu berhasil diperbarui!');
+          }
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      const bar = document.createElement('div');
+      bar.id = 'customCardPhotoBar';
+      bar.className = 'bg-white border border-pink-200 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm';
+      bar.innerHTML = `
+        <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+          <i class="fa-solid fa-image text-kbMagenta"></i>
+          <span>Foto / Logo Kartu:</span>
+          <span id="customCardPhotoStatus" class="text-[11px] font-semibold text-slate-400">Bawaan</span>
+        </span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnPickCardPhoto" class="px-3 py-1.5 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs font-bold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-upload"></i>
+            <span>Ganti Foto / Logo</span>
+          </button>
+          <button type="button" id="btnResetCardPhoto" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition hidden">
+            Reset
+          </button>
+        </div>
+      `;
+
+      cardCapture.parentNode.insertBefore(fileInput, cardCapture);
+      cardCapture.parentNode.insertBefore(bar, cardCapture);
+
+      document.getElementById('btnPickCardPhoto').addEventListener('click', () => fileInput.click());
+      document.getElementById('btnResetCardPhoto').addEventListener('click', () => {
+        savedPhotoDataUrl = '';
+        localStorage.removeItem(PHOTO_STORAGE_KEY);
+        updatePhotoBarState();
+        if (typeof renderCardAndWa === 'function') {
+          renderCardAndWa();
+        } else {
+          location.reload();
+        }
+      });
+
+      updatePhotoBarState();
+    }
+
+    function updatePhotoBarState() {
+      const statusEl = document.getElementById('customCardPhotoStatus');
+      const resetBtn = document.getElementById('btnResetCardPhoto');
+      if (statusEl) {
+        statusEl.textContent = savedPhotoDataUrl ? 'Foto Kustom Aktif' : 'Bawaan';
+        statusEl.className = savedPhotoDataUrl
+          ? 'text-[11px] font-extrabold text-emerald-700'
+          : 'text-[11px] font-semibold text-slate-400';
+      }
+      if (resetBtn) {
+        resetBtn.classList.toggle('hidden', !savedPhotoDataUrl);
+      }
+    }
+
+    const prevRender = window.renderCardAndWa;
+    if (typeof prevRender === 'function') {
+      window.renderCardAndWa = function() {
+        prevRender();
+        ensurePhotoUploadBar();
+        applyPhotoToCard();
+        updatePhotoBarState();
+      };
+    }
+
+    const prevTab = window.switchTab;
+    if (typeof prevTab === 'function') {
+      window.switchTab = function(tabId) {
+        prevTab(tabId);
+        if (tabId === 'tab-preview') {
+          ensurePhotoUploadBar();
+          applyPhotoToCard();
+          updatePhotoBarState();
+        }
+      };
+    }
+
+    ensurePhotoUploadBar();
+    applyPhotoToCard();
+    updatePhotoBarState();
+  })();
+</script>
 </body>
 </html>
