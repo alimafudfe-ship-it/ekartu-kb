@@ -1615,6 +1615,18 @@
         td.style.color = cfg.highlightText;
       });
 
+      // 5. Header utama & tombol tab aktif mengikuti pilihan warna
+      const mainHeader = document.querySelector('header');
+      if (mainHeader) {
+        mainHeader.style.backgroundImage = 'none';
+        mainHeader.style.backgroundColor = cfg.primary;
+        mainHeader.style.color = cfg.pillText;
+      }
+
+      document.querySelectorAll('header nav .tab-btn.bg-white').forEach((activeTabBtn) => {
+        activeTabBtn.style.color = cfg.highlightText;
+      });
+
       // Update status aktif tombol pilihan warna
       document.querySelectorAll('#cardColorButtons [data-theme-key]').forEach((btn) => {
         const active = btn.getAttribute('data-theme-key') === themeKey;
