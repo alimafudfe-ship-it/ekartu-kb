@@ -308,19 +308,22 @@
               <!-- SISI DEPAN KARTU -->
               <div id="cardFrontPanel" class="bg-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm order-1 md:order-2">
                 <div class="p-3.5 bg-white">
-                  <div class="flex items-start gap-2.5">
-                    <div id="cardLogoSlot" class="w-12 h-12 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden shrink-0">
+                  <!-- Header 3 kolom simetris agar judul BIDAN & nama tepat di tengah -->
+                  <div class="grid grid-cols-[44px_1fr_44px] items-center gap-2">
+                    <div id="cardLogoSlot" class="w-11 h-11 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden">
                       <img id="cardLogoImg" src="" alt="Logo Praktik Bidan" class="w-full h-full object-cover hidden" />
-                      <div id="cardLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
-                        <i class="fa-solid fa-hospital-user text-base leading-none"></i>
-                        <span class="text-[7px] font-extrabold uppercase mt-0.5">Logo</span>
+                      <div id="cardLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center leading-none">
+                        <i class="fa-solid fa-hospital-user text-sm"></i>
+                        <span class="text-[6.5px] font-extrabold uppercase mt-0.5">Logo</span>
                       </div>
                     </div>
 
-                    <div class="flex-1 text-center pr-2">
+                    <div class="text-center">
                       <div class="text-lg sm:text-xl font-black tracking-wider text-slate-900 leading-tight">BIDAN</div>
-                      <div id="cardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 leading-snug">Bidan Rina Kusuma, S.Tr.Keb</div>
+                      <div id="cardBidanNama" class="text-xs sm:text-[13px] font-extrabold text-slate-800 mt-0.5 leading-snug">Bidan Rina Kusuma, S.Tr.Keb</div>
                     </div>
+
+                    <div class="w-11 h-11" aria-hidden="true"></div>
                   </div>
 
                   <div class="text-center mt-2">
@@ -344,28 +347,28 @@
                       <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">KIA & KB</span>
                     </div>
 
-                    <div class="flex-1 text-[10px] font-bold text-slate-800 space-y-1 min-w-0">
+                    <div class="flex-1 text-[10px] font-bold text-slate-800 space-y-1.5 min-w-0">
                       <div class="flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center text-[9px] shrink-0">
                           <i class="fa-brands fa-instagram"></i>
                         </span>
-                        <span id="cardBidanIg" class="break-all leading-tight">@bidanrina.kb</span>
+                        <span id="cardBidanIg" class="break-all leading-none">@bidanrina.kb</span>
                       </div>
                       <div class="flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0">
                           <i class="fa-brands fa-facebook-f"></i>
                         </span>
-                        <span id="cardBidanFb" class="leading-tight">Praktik Bidan Rina</span>
+                        <span id="cardBidanFb" class="leading-none">Praktik Bidan Rina</span>
                       </div>
                       <div class="flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[9px] shrink-0">
                           <i class="fa-solid fa-envelope"></i>
                         </span>
-                        <span id="cardBidanEmail" class="break-all leading-tight">bidanrina@gmail.com</span>
+                        <span id="cardBidanEmail" class="break-all leading-none">bidanrina@gmail.com</span>
                       </div>
                     </div>
 
-                    <div class="w-12 h-13 rounded-2xl bg-white/90 border border-pink-200/90 flex items-center justify-center p-1 shrink-0">
+                    <div class="w-12 h-12 rounded-2xl bg-white/90 border border-pink-200/90 flex items-center justify-center p-1 shrink-0">
                       <svg viewBox="0 0 72 80" class="w-8 h-9" aria-hidden="true">
                         <circle cx="36" cy="40" r="28" fill="#FFF1F5" />
                         <path d="M24 22 V34 C24 41.5 29 46 36 46 C43 46 48 41.5 48 34 V22" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
@@ -377,9 +380,11 @@
                     </div>
                   </div>
 
-                  <!-- Pita Judul Terpisah Tanpa Negative Margin Agar Tidak Tertumpuk -->
-                  <div class="bg-kbMagenta text-white text-center font-extrabold text-xs py-1.5 px-4 rounded-full mx-auto tracking-wide">
-                    KARTU AKSEPTOR KB
+                  <!-- Pita Judul dengan flex items-center justify-center agar benar-benar tengah saat dicapture -->
+                  <div class="flex justify-center">
+                    <div class="bg-kbMagenta text-white font-extrabold text-xs h-7 px-5 rounded-full flex items-center justify-center text-center tracking-wide leading-none">
+                      KARTU AKSEPTOR KB
+                    </div>
                   </div>
 
                   <div class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
@@ -405,7 +410,8 @@
                     </div>
                   </div>
 
-                  <div class="bg-kbMagenta text-white text-center font-bold text-[10px] py-1.5 px-3 rounded-full">
+                  <!-- Pita Footer dengan flex items-center justify-center agar rata tengah vertikal & horizontal -->
+                  <div class="bg-kbMagenta text-white font-bold text-[10px] min-h-[28px] py-1.5 px-3 rounded-full flex items-center justify-center text-center leading-tight">
                     Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
                   </div>
                 </div>
@@ -415,8 +421,8 @@
               <div id="cardBackPanel" class="bg-white rounded-2xl p-3 flex flex-col justify-between shadow-sm order-2 md:order-1">
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
-                    <span class="text-[11px] font-extrabold text-kbMagenta uppercase tracking-wider">Riwayat Kunjungan KB</span>
-                    <span id="cardJenisKbBadge" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark px-2 py-0.5 rounded-full shrink-0">Suntik KB 3 Bulan</span>
+                    <span class="text-[11px] font-extrabold text-kbMagenta uppercase tracking-wider leading-none">Riwayat Kunjungan KB</span>
+                    <span id="cardJenisKbBadge" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark h-5 px-2.5 rounded-full inline-flex items-center justify-center text-center leading-none shrink-0">Suntik KB 3 Bulan</span>
                   </div>
 
                   <!-- Header Tabel Diam -->
@@ -424,10 +430,10 @@
                     <table class="w-full text-center border-collapse text-[10.5px] table-fixed">
                       <thead>
                         <tr class="bg-kbPinkSoft text-slate-900 font-extrabold">
-                          <th class="py-2 px-1 border-r border-kbMagenta w-[29%]">Tanggal</th>
-                          <th class="py-2 px-1 border-r border-kbMagenta w-[20%]">Tensi</th>
-                          <th class="py-2 px-1 border-r border-kbMagenta w-[19%]">BB</th>
-                          <th class="py-2 px-1 w-[32%]">Tanggal Kembali</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[29%] align-middle">Tanggal</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[20%] align-middle">Tensi</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[19%] align-middle">BB</th>
+                          <th class="py-2 px-1 w-[32%] align-middle">Tanggal Kembali</th>
                         </tr>
                       </thead>
                     </table>
@@ -519,7 +525,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">10:15</span>
+                  <span id="waTimeLabel">10:28</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -650,7 +656,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_app_v9';
+    const STORAGE_KEY = 'ekartu_kb_app_v10';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -1066,10 +1072,10 @@
       const tbody = document.getElementById('cardHistoryBody');
       tbody.innerHTML = rows.map(item => `
         <tr class="even:bg-pink-50/50">
-          <td class="py-2 px-1 border-r border-pink-200 w-[29%] whitespace-nowrap">${formatDateId(item.tanggal)}</td>
-          <td class="py-2 px-1 border-r border-pink-200 w-[20%] whitespace-nowrap">${item.tensi}</td>
-          <td class="py-2 px-1 border-r border-pink-200 w-[19%] whitespace-nowrap">${item.bb} kg</td>
-          <td class="py-2 px-1 font-bold text-kbPinkDark w-[32%] whitespace-nowrap">${formatDateId(item.kembali)}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[29%] whitespace-nowrap align-middle">${formatDateId(item.tanggal)}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[20%] whitespace-nowrap align-middle">${item.tensi}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[19%] whitespace-nowrap align-middle">${item.bb} kg</td>
+          <td class="py-2 px-1 font-bold text-kbPinkDark w-[32%] whitespace-nowrap align-middle">${formatDateId(item.kembali)}</td>
         </tr>
       `).join('');
     }
