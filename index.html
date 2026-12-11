@@ -1641,7 +1641,7 @@
           tabBtn.style.boxShadow = 'none';
         }
       });
-      
+
       document.querySelectorAll('header nav .tab-btn.bg-white').forEach((activeTabBtn) => {
         activeTabBtn.style.color = cfg.highlightText;
       });
@@ -1677,6 +1677,307 @@
 
     injectColorPickerUi();
     applyColorTheme(currentTheme);
+  })();
+</script>
+<!-- BLOK TOMBOL "+ TAMBAH PASIEN" & "DATA PASIEN" -->
+<script>
+  (function initPatientActionButtons() {
+    const BUILTIN_KEYS = ['siti', 'rina', 'dewi'];
+    let isCreatingNewPatient = false;
+
+    function slugifyPatientKey(name, usedKeys) {
+      const base = (name || 'pasien')
+        .toLowerCase()
+        .replace(/^(ny\.?|tn\.?|sdr\.?|ibu|bapak)\s+/i, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'pasien';
+
+      let candidate = base;
+      let counter = 2;
+      while (usedKeys.has(candidate) || BUILTIN_KEYS.includes(candidate)) {
+        candidate = `${base}_${counter}`;
+        counter += 1;
+      }
+      return candidate;
+    }
+
+    function syncPresetDropdown() {
+      const selectEl = document.getElementById('patientPresetSelect');
+      if (!selectEl || typeof state === 'undefined' || !state.patients) return;
+
+      const currentVal = state.activePreset;
+      const optionsHtml = Object.entries(state.patients).map(([key, p]) => {
+        const label = `${p.nama || key} (${p.jenisKb || 'KB'})`;
+        return `<option value="${key}">${label}</option>`;
+      });
+      optionsHtml.push(`<option value="baru">+ Tambah Pasien Baru</option>`);
+
+      selectEl.innerHTML = optionsHtml.join('');
+      selectEl.value = isCreatingNewPatient ? 'baru' : (state.patients[currentVal] ? currentVal : 'siti');
+    }
+
+    function startNewPatientMode() {
+      isCreatingNewPatient = true;
+      if (typeof state !== 'undefined') {
+        state.activePreset = 'baru';
+      }
+
+      const selectEl = document.getElementById('patientPresetSelect');
+      if (selectEl) selectEl.value = 'baru';
+
+      if (typeof loadPatientPreset === 'function') {
+        loadPatientPreset('baru');
+      }
+
+      const namaInput = document.getElementById('inputNama');
+      if (namaInput) {
+        namaInput.value = '';
+        namaInput.focus();
+      }
+      const suamiInput = document.getElementById('inputSuami');
+      if (suamiInput) suamiInput.value = '';
+      const waInput = document.getElementById('inputWaPasien');
+      if (waInput) waInput.value = '08';
+      const alamatInput = document.getElementById('inputAlamat');
+      if (alamatInput) alamatInput.value = '';
+
+      if (typeof showToast === 'function') {
+        showToast('Mode Tambah Pasien Baru aktif. Silakan isi biodata pasien.', 'info');
+      }
+    }
+
+    function ensurePatientModal() {
+      let modal = document.getElementById('patientDirectoryModal');
+      if (modal) return modal;
+
+      modal = document.createElement('div');
+      modal.id = 'patientDirectoryModal';
+      modal.className = 'fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4';
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4 fade-in max-h-[85vh] flex flex-col">
+          <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center text-base">
+                <i class="fa-solid fa-address-book"></i>
+              </span>
+              <div>
+                <h3 class="font-extrabold text-slate-800 text-base">Daftar Data Pasien</h3>
+                <p class="text-xs text-slate-400">Klik pasien untuk memuat biodata & riwayat kunjungan</p>
+              </div>
+            </div>
+            <button type="button" id="btnClosePatientModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-3"></i>
+            <input type="text" id="patientSearchInput" placeholder="Cari nama pasien, suami, No. WA, atau jenis KB..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm" />
+          </div>
+
+          <div id="patientDirectoryList" class="overflow-y-auto space-y-2 pr-1 flex-1"></div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      document.getElementById('btnClosePatientModal').addEventListener('click', closePatientModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closePatientModal();
+      });
+      document.getElementById('patientSearchInput').addEventListener('input', renderPatientDirectoryList);
+
+      return modal;
+    }
+
+    function openPatientModal() {
+      const modal = ensurePatientModal();
+      const searchInput = document.getElementById('patientSearchInput');
+      if (searchInput) searchInput.value = '';
+      renderPatientDirectoryList();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (searchInput) searchInput.focus();
+    }
+
+    function closePatientModal() {
+      const modal = document.getElementById('patientDirectoryModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectPatientFromDirectory(key) {
+      if (typeof state === 'undefined' || !state.patients || !state.patients[key]) return;
+      isCreatingNewPatient = false;
+      state.activePreset = key;
+      if (typeof saveState === 'function') saveState();
+
+      const selectEl = document.getElementById('patientPresetSelect');
+      if (selectEl) selectEl.value = key;
+
+      if (typeof loadPatientPreset === 'function') {
+        loadPatientPreset(key);
+      }
+      if (typeof renderCardAndWa === 'function') {
+        renderCardAndWa();
+      }
+      closePatientModal();
+      if (typeof showToast === 'function') {
+        showToast(`Data pasien ${state.patients[key].nama} dimuat.`);
+      }
+    }
+
+    function deleteCustomPatient(key, event) {
+      event.stopPropagation();
+      if (BUILTIN_KEYS.includes(key) || !state.patients[key]) return;
+      const nama = state.patients[key].nama || key;
+      delete state.patients[key];
+
+      if (state.activePreset === key) {
+        state.activePreset = 'siti';
+        isCreatingNewPatient = false;
+        if (typeof loadPatientPreset === 'function') loadPatientPreset('siti');
+      }
+
+      if (typeof saveState === 'function') saveState();
+      syncPresetDropdown();
+      renderPatientDirectoryList();
+      if (typeof showToast === 'function') {
+        showToast(`Pasien ${nama} dihapus.`, 'info');
+      }
+    }
+
+    function renderPatientDirectoryList() {
+      const listEl = document.getElementById('patientDirectoryList');
+      if (!listEl || typeof state === 'undefined' || !state.patients) return;
+
+      const q = (document.getElementById('patientSearchInput')?.value || '').trim().toLowerCase();
+      const entries = Object.entries(state.patients).filter(([key, p]) => {
+        if (!q) return true;
+        const hay = `${p.nama || ''} ${p.suami || ''} ${p.wa || ''} ${p.jenisKb || ''} ${p.alamat || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Tidak ada data pasien yang cocok.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(([key, p]) => {
+        const latest = (p.history && p.history[p.history.length - 1]) || {};
+        const isCurrent = !isCreatingNewPatient && state.activePreset === key;
+        const canDelete = !BUILTIN_KEYS.includes(key);
+
+        return `
+          <div onclick="selectPatientFromDirectory('${key}')" class="cursor-pointer p-3 rounded-2xl border ${isCurrent ? 'border-kbMagenta bg-pink-50/70' : 'border-slate-200 hover:border-pink-300 bg-white'} transition flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-slate-800 truncate">${p.nama || '-'}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark shrink-0">${p.jenisKb || 'KB'}</span>
+              </div>
+              <div class="text-xs text-slate-500 truncate mt-0.5">
+                WA: ${p.wa || '-'} • Suami: ${p.suami || '-'}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                Kunjungan: ${(p.history || []).length}x${latest.kembali ? ` • Kembali: ${latest.kembali}` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${canDelete ? `
+                <button type="button" onclick="deleteCustomPatient('${key}', event)" title="Hapus pasien" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              ` : ''}
+              <span class="px-3 py-1.5 rounded-xl bg-kbMagenta text-white text-xs font-bold">Pilih</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectPatientFromDirectory = selectPatientFromDirectory;
+    window.deleteCustomPatient = deleteCustomPatient;
+
+    function injectActionButtons() {
+      const inputSection = document.getElementById('tab-input');
+      const presetSelect = document.getElementById('patientPresetSelect');
+      if (!inputSection || !presetSelect || document.getElementById('patientActionBar')) return;
+
+      const bannerCard = presetSelect.closest('div.bg-white.border');
+      if (!bannerCard) return;
+
+      const actionBar = document.createElement('div');
+      actionBar.id = 'patientActionBar';
+      actionBar.className = 'mt-3 pt-3 border-t border-pink-100 flex flex-wrap items-center gap-2.5';
+      actionBar.innerHTML = `
+        <button type="button" id="btnAddPatientMode" class="px-4 py-2 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>+ Tambah Pasien</span>
+        </button>
+        <button type="button" id="btnOpenPatientList" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+          <i class="fa-solid fa-users"></i>
+          <span>Data Pasien</span>
+        </button>
+        <span id="patientModeBadge" class="text-[11px] font-bold text-slate-500 ml-auto">Mode: Edit / Periksa Pasien Aktif</span>
+      `;
+
+      bannerCard.appendChild(actionBar);
+
+      document.getElementById('btnAddPatientMode').addEventListener('click', startNewPatientMode);
+      document.getElementById('btnOpenPatientList').addEventListener('click', openPatientModal);
+
+      presetSelect.addEventListener('change', () => {
+        isCreatingNewPatient = presetSelect.value === 'baru';
+        updateModeBadge();
+      });
+
+      updateModeBadge();
+    }
+
+    function updateModeBadge() {
+      const badge = document.getElementById('patientModeBadge');
+      if (!badge) return;
+      if (isCreatingNewPatient) {
+        badge.textContent = 'Mode: Tambah Pasien Baru (Siap Disimpan)';
+        badge.className = 'text-[11px] font-extrabold text-kbPinkDark ml-auto';
+      } else {
+        const nama = document.getElementById('inputNama')?.value || 'Pasien Aktif';
+        badge.textContent = `Mode: Periksa — ${nama}`;
+        badge.className = 'text-[11px] font-bold text-slate-500 ml-auto';
+      }
+    }
+
+    // Intercept submit form saat mode "+ Tambah Pasien" aktif agar membuat entri pasien baru
+    const formEl = document.getElementById('examForm');
+    if (formEl) {
+      formEl.addEventListener('submit', function() {
+        if (!isCreatingNewPatient || typeof state === 'undefined' || !state.patients) return;
+
+        const namaVal = (document.getElementById('inputNama')?.value || '').trim();
+        const usedKeys = new Set(Object.keys(state.patients));
+        const newKey = slugifyPatientKey(namaVal, usedKeys);
+
+        state.patients[newKey] = {
+          nama: namaVal || 'Pasien Baru',
+          tglLahir: document.getElementById('inputTglLahir')?.value || '1996-01-01',
+          suami: (document.getElementById('inputSuami')?.value || '').trim() || '-',
+          wa: (document.getElementById('inputWaPasien')?.value || '').trim() || '-',
+          alamat: (document.getElementById('inputAlamat')?.value || '').trim() || '-',
+          jenisKb: document.getElementById('inputJenisKb')?.value || 'Suntik KB 3 Bulan',
+          catatan: (document.getElementById('inputCatatan')?.value || '').trim() || 'Kondisi sehat, tensi normal.',
+          history: []
+        };
+
+        state.activePreset = newKey;
+        isCreatingNewPatient = false;
+        syncPresetDropdown();
+        updateModeBadge();
+      }, true); // capture=true agar jalan sebelum handleSaveAndSend(event)
+    }
+
+    syncPresetDropdown();
+    injectActionButtons();
   })();
 </script>
 </body>
