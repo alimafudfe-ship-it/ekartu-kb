@@ -3841,5 +3841,58 @@
     setTimeout(applyHideSaveOnlyOption, 600);
   })();
 </script>
+<!-- BLOK SEMBUNYIKAN POPUP "BERHASIL DIPROSES!" SAAT SIMPAN DATA -->
+<script>
+  (function suppressSuccessModalOnSave() {
+    function isSuccessModal(el) {
+      if (!el || !(el instanceof HTMLElement)) return false;
+      const txt = (el.textContent || '');
+      return /Berhasil Diproses!|Rekam pemeriksaan tersimpan|Lihat Kartu Digital & Pesan WA/i.test(txt);
+    }
+
+    function hideSuccessModals() {
+      document.querySelectorAll('div, section, dialog').forEach((el) => {
+        if (!isSuccessModal(el)) return;
+
+        // Naik ke wadah overlay modal paling luar jika ada backdrop fixed
+        let target = el;
+        let parent = el.parentElement;
+        while (parent && parent !== document.body) {
+          const style = window.getComputedStyle(parent);
+          if (style.position === 'fixed') {
+            target = parent;
+            break;
+          }
+          parent = parent.parentElement;
+        }
+
+        target.classList.add('hidden');
+        target.style.setProperty('display', 'none', 'important');
+      });
+    }
+
+    const observer = new MutationObserver(() => {
+      hideSuccessModals();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style']
+    });
+
+    const formEl = document.getElementById('examForm');
+    if (formEl) {
+      formEl.addEventListener('submit', () => {
+        hideSuccessModals();
+        setTimeout(hideSuccessModals, 50);
+        setTimeout(hideSuccessModals, 250);
+      }, true);
+    }
+
+    hideSuccessModals();
+  })();
+</script>
 </body>
 </html>
