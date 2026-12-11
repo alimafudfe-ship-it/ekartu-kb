@@ -391,8 +391,8 @@
 
                   <!-- Pita Judul -->
                   <div class="flex justify-center">
-                    <div data-capture-pill="true" class="bg-kbMagenta text-white font-extrabold text-xs h-7 px-5 rounded-full flex items-center justify-center text-center tracking-wide">
-                      KARTU AKSEPTOR KB
+                    <div data-capture-pill="true" class="bg-kbMagenta text-white font-extrabold text-xs py-1.5 px-5 rounded-full flex items-center justify-center text-center tracking-wide leading-none">
+                      <span data-capture-pill-text="true">KARTU AKSEPTOR KB</span>
                     </div>
                   </div>
 
@@ -421,8 +421,8 @@
                   </div>
 
                   <!-- Pita Footer -->
-                  <div data-capture-pill="true" class="bg-kbMagenta text-white font-bold text-[10px] min-h-[28px] py-1.5 px-3 rounded-full flex items-center justify-center text-center leading-tight">
-                    Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
+                  <div data-capture-pill="true" class="bg-kbMagenta text-white font-bold text-[10px] py-1.5 px-3 rounded-full flex items-center justify-center text-center leading-tight">
+                    <span data-capture-pill-text="true">Kartu Digital - Harap Disimpan / Dibawa Saat Periksa</span>
                   </div>
                 </div>
               </div>
@@ -432,7 +432,9 @@
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
                     <span class="text-[11px] font-extrabold text-kbMagenta uppercase tracking-wider leading-none">Riwayat Kunjungan KB</span>
-                    <span id="cardJenisKbBadge" data-capture-pill="true" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark h-5 px-2.5 rounded-full inline-flex items-center justify-center text-center shrink-0">Suntik KB 3 Bulan</span>
+                    <span id="cardJenisKbBadge" data-capture-pill="true" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark py-1 px-2.5 rounded-full inline-flex items-center justify-center text-center leading-none shrink-0">
+                      <span data-capture-pill-text="true">Suntik KB 3 Bulan</span>
+                    </span>
                   </div>
 
                   <!-- Header Tabel Diam -->
@@ -465,8 +467,10 @@
                     <div class="text-[10px] font-bold text-slate-500 uppercase">Jadwal Kembali Berikutnya:</div>
                     <div id="cardNextDateHighlight" class="text-xs sm:text-sm font-extrabold text-kbPinkDark">14 Februari 2027</div>
                   </div>
-                  <div class="w-8 h-8 rounded-lg bg-kbMagenta text-white flex items-center justify-center text-sm shrink-0">
-                    <i class="fa-regular fa-calendar-check"></i>
+                  <!-- Slot Logo/Ikon Jadwal Kembali (Bisa Diganti Bidan) -->
+                  <div class="w-9 h-9 rounded-lg bg-kbMagenta text-white flex items-center justify-center text-sm shrink-0 overflow-hidden">
+                    <img id="cardLogoCalendarImg" src="" alt="Ikon Jadwal" class="w-full h-full object-cover hidden" />
+                    <i id="cardLogoCalendarFallback" class="fa-regular fa-calendar-check"></i>
                   </div>
                 </div>
               </div>
@@ -535,7 +539,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">11:13</span>
+                  <span id="waTimeLabel">11:25</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -590,7 +594,7 @@
           </button>
         </div>
 
-        <!-- Pengaturan 3 Slot Logo Kartu -->
+        <!-- Pengaturan Slot Logo Kartu -->
         <div class="space-y-3">
           <!-- 1. Logo Utama Kiri Atas -->
           <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -672,6 +676,33 @@
               </button>
             </div>
           </div>
+
+          <!-- 4. Logo/Ikon Jadwal Kembali -->
+          <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="profLogoCalendarPreview" src="" alt="Preview Ikon Jadwal" class="w-full h-full object-cover hidden" />
+                <div id="profLogoCalendarFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
+                  <i class="fa-regular fa-calendar-check text-lg"></i>
+                  <span class="text-[7px] font-extrabold uppercase mt-0.5">Jadwal</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-800">Logo / Ikon Kotak Jadwal Kembali</div>
+                <p class="text-[11px] text-slate-500">Bisa diganti logo/stempel sendiri pada kotak jadwal.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-3 py-1.5 bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i>
+                <span>Ganti Logo</span>
+                <input type="file" id="profLogoCalendarFile" accept="image/png,image/jpeg,image/webp" onchange="handleLogoUpload(event, 'calendar')" class="hidden" />
+              </label>
+              <button type="button" onclick="removeCustomLogo('calendar')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+                Reset
+              </button>
+            </div>
+          </div>
         </div>
 
         <form id="profileForm" onsubmit="saveBidanProfile(event)" class="space-y-4">
@@ -723,7 +754,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_app_v12';
+    const STORAGE_KEY = 'ekartu_kb_app_v13';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -737,7 +768,8 @@
         email: 'bidanrina@gmail.com',
         logoDataUrl: '',
         logoLeftDataUrl: '',
-        logoRightDataUrl: ''
+        logoRightDataUrl: '',
+        logoCalendarDataUrl: ''
       },
       activePreset: 'siti',
       patients: {
@@ -1130,6 +1162,13 @@
         'profLogoRightPreview',
         'profLogoRightFallback'
       );
+      applySingleLogoSlot(
+        state.bidan.logoCalendarDataUrl || '',
+        'cardLogoCalendarImg',
+        'cardLogoCalendarFallback',
+        'profLogoCalendarPreview',
+        'profLogoCalendarFallback'
+      );
     }
 
     function handleLogoUpload(event, slot) {
@@ -1144,6 +1183,7 @@
       reader.onload = function(e) {
         if (slot === 'left') state.bidan.logoLeftDataUrl = e.target.result;
         else if (slot === 'right') state.bidan.logoRightDataUrl = e.target.result;
+        else if (slot === 'calendar') state.bidan.logoCalendarDataUrl = e.target.result;
         else state.bidan.logoDataUrl = e.target.result;
 
         saveState();
@@ -1162,6 +1202,10 @@
       } else if (slot === 'right') {
         state.bidan.logoRightDataUrl = '';
         const f = document.getElementById('profLogoRightFile');
+        if (f) f.value = '';
+      } else if (slot === 'calendar') {
+        state.bidan.logoCalendarDataUrl = '';
+        const f = document.getElementById('profLogoCalendarFile');
         if (f) f.value = '';
       } else {
         state.bidan.logoDataUrl = '';
@@ -1209,7 +1253,7 @@
       document.getElementById('cardPasienTglLahir').textContent = formatDateId(p.tglLahir);
       document.getElementById('cardPasienSuami').textContent = p.suami;
       document.getElementById('cardPasienAlamat').textContent = p.alamat;
-      document.getElementById('cardJenisKbBadge').textContent = p.jenisKb || 'KB';
+      document.getElementById('cardJenisKbBadge').querySelector('[data-capture-pill-text="true"]').textContent = p.jenisKb || 'KB';
 
       const rows = p.history || [];
       renderHistoryRows(rows);
@@ -1252,12 +1296,18 @@
           clonedDoc.querySelectorAll('[data-capture-hide="true"]').forEach(el => el.remove());
 
           clonedDoc.querySelectorAll('[data-capture-pill="true"]').forEach(pill => {
-            pill.style.display = 'flex';
+            pill.style.display = 'inline-flex';
             pill.style.alignItems = 'center';
             pill.style.justifyContent = 'center';
-            pill.style.lineHeight = '1';
-            pill.style.paddingTop = '0';
-            pill.style.paddingBottom = '2px';
+            pill.style.paddingTop = '4px';
+            pill.style.paddingBottom = '8px';
+          });
+
+          clonedDoc.querySelectorAll('[data-capture-pill-text="true"]').forEach(txt => {
+            txt.style.display = 'inline-block';
+            txt.style.position = 'relative';
+            txt.style.top = '-2px';
+            txt.style.lineHeight = '1.2';
           });
 
           clonedDoc.querySelectorAll('[data-capture-bio-row="true"]').forEach(row => {
@@ -1267,8 +1317,8 @@
             if (valueSpan) {
               valueSpan.style.display = 'flex';
               valueSpan.style.alignItems = 'center';
-              valueSpan.style.lineHeight = '1.25';
-              valueSpan.style.paddingBottom = '3px';
+              valueSpan.style.lineHeight = '1.2';
+              valueSpan.style.paddingBottom = '4px';
             }
           });
         }
