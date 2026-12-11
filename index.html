@@ -4397,5 +4397,162 @@
     setTimeout(mountCompactWaButton, 800);
   })();
 </script>
+<!-- BLOK PERBAIKAN: PASTIKAN PILIHAN WA LANGSUNG MEMBUKA NOMOR HP PASIEN -->
+<script>
+  (function fixWaChoiceOpenPatientNumber() {
+    // Ambil referensi window.open asli yang belum di-block oleh blok sebelumnya
+    const realWindowOpen = Object.getOwnPropertyDescriptor(window, 'open')?.value || window.open;
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoStr;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function normalizeWaNumber(raw) {
+      let digits = String(raw || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function collectPatientPayload() {
+      const key = (typeof state !== 'undefined' && state.activePreset && state.activePreset !== 'baru')
+        ? state.activePreset
+        : 'siti';
+      const patient = (typeof state !== 'undefined' && state.patients && state.patients[key]) || {};
+      const latest = (Array.isArray(patient.history) && patient.history[patient.history.length - 1]) || {};
+
+      const formNama = (document.getElementById('inputNama')?.value || '').trim();
+      const formWa = (document.getElementById('inputWaPasien')?.value || '').trim();
+      const formTgl = document.getElementById('inputTglPeriksa')?.value || '';
+      const formKb = document.getElementById('inputJenisKb')?.value || '';
+      const formTensi = (document.getElementById('inputTensi')?.value || '').trim();
+      const formBb = (document.getElementById('inputBb')?.value || '').trim();
+      const formKembali = document.getElementById('inputTglKembali')?.value || '';
+      const formCatatan = (document.getElementById('inputCatatan')?.value || '').trim();
+      const rawNominal = document.getElementById('inputNominalBayar')?.value || '0';
+      const formNominal = Math.max(0, Number(String(rawNominal).replace(/\D+/g, '')) || 0);
+
+      let savedNominal = formNominal;
+      if (!savedNominal) {
+        try {
+          const payMap = JSON.parse(localStorage.getItem('ekartu_kb_real_visit_payments_v1') || '{}');
+          const hist = Array.isArray(patient.history) ? patient.history : [];
+          const lastIdx = hist.length - 1;
+          if (lastIdx >= 0) {
+            const h = hist[lastIdx];
+            const vKey = `${key}::${lastIdx}::${h.tanggal || ''}::${h.tensi || ''}::${h.bb || ''}::${h.kembali || ''}`;
+            if (typeof payMap[vKey] === 'number') {
+              savedNominal = payMap[vKey];
+            }
+          }
+        } catch (e) {}
+      }
+
+      const bidan = (typeof state !== 'undefined' && state.bidan) || {};
+      return {
+        nama: formNama || patient.nama || 'Pasien',
+        wa: formWa || patient.wa || '',
+        tanggal: formTgl || latest.tanggal || new Date().toISOString().slice(0, 10),
+        jenisKb: formKb || patient.jenisKb || 'Layanan KB',
+        tensi: formTensi || latest.tensi || '-',
+        bb: formBb || latest.bb || '-',
+        kembali: formKembali || latest.kembali || '',
+        catatan: formCatatan || patient.catatan || '',
+        nominal: savedNominal,
+        bidanNama: bidan.nama || 'Bidan Praktik',
+        bidanAlamat: (bidan.alamat || '').replace(/\n+/g, ', '),
+        bidanWa: bidan.wa || ''
+      };
+    }
+
+    function buildMessage(choice, d) {
+      const examText = [
+        `Halo *${d.nama}*, terima kasih telah melakukan pemeriksaan KB di *${d.bidanNama}*.`,
+        '',
+        'Berikut ringkasan hasil pemeriksaan:',
+        `• Tanggal Periksa : *${formatIndoDate(d.tanggal)}*`,
+        `• Jenis Layanan KB : *${d.jenisKb}*`,
+        `• Tensi Darah : *${d.tensi} mmHg*`,
+        `• Berat Badan : *${d.bb} kg*`,
+        d.catatan ? `• Catatan Bidan : ${d.catatan}` : '',
+        '',
+        '*Jadwal Kembali Berikutnya:*',
+        `*${formatIndoDate(d.kembali)}*`,
+        d.bidanAlamat ? `\nLokasi: ${d.bidanAlamat}` : '',
+        d.bidanWa ? `Kontak: ${d.bidanWa}` : ''
+      ].filter(Boolean).join('\n');
+
+      const noStruk = 'STRK-' + String(Date.now()).slice(-6);
+      const receiptText = [
+        '==============================',
+        '*STRUK PEMBAYARAN LAYANAN KB*',
+        `*${d.bidanNama}*`,
+        d.bidanAlamat ? `${d.bidanAlamat}` : '',
+        d.bidanWa ? `Telp/WA: ${d.bidanWa}` : '',
+        '==============================',
+        `No. Struk : *${noStruk}*`,
+        `Tanggal   : ${formatIndoDate(d.tanggal)}`,
+        `Pasien    : *${d.nama}*`,
+        `Layanan   : *${d.jenisKb}*`,
+        `Nominal   : *${formatRupiah(d.nominal)}*`,
+        `Kembali   : ${formatIndoDate(d.kembali)}`,
+        '==============================',
+        'Terima kasih atas kepercayaan Anda.'
+      ].filter(Boolean).join('\n');
+
+      if (choice === 'receipt') return receiptText;
+      if (choice === 'both') return examText + '\n\n' + receiptText;
+      return examText;
+    }
+
+    function bindModalChoiceButtons() {
+      const modal = document.getElementById('waSendChoiceModal');
+      if (!modal || modal.dataset.directWaBound) return;
+      modal.dataset.directWaBound = 'true';
+
+      modal.querySelectorAll('.wa-pick-option').forEach((btn) => {
+        const freshBtn = btn.cloneNode(true);
+        btn.parentNode.replaceChild(freshBtn, btn);
+
+        freshBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const choice = freshBtn.getAttribute('data-wa-choice') || 'exam';
+          const data = collectPatientPayload();
+          const phone = normalizeWaNumber(data.wa);
+          const text = buildMessage(choice, data);
+          const targetUrl = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+            : `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+
+          const opened = realWindowOpen.call(window, targetUrl, '_blank', 'noopener,noreferrer');
+          if (!opened) {
+            window.location.href = targetUrl;
+          }
+        });
+      });
+    }
+
+    bindModalChoiceButtons();
+    setTimeout(bindModalChoiceButtons, 300);
+    setTimeout(bindModalChoiceButtons, 800);
+  })();
+</script>
 </body>
 </html>
