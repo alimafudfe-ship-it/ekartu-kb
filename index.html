@@ -1527,7 +1527,24 @@
       const cfg = COLOR_THEMES[themeKey] || COLOR_THEMES.pink;
       const cardCapture = document.getElementById('digitalCardCapture');
       if (!cardCapture) return;
+      
+// 1. Garis vertikal kecil di samping judul "Pratinjau Kartu Akseptor KB Digital"
+      const previewSection = document.getElementById('tab-preview');
+      const accentBar = previewSection?.querySelector('h2 span.w-2\\.5');
+      if (accentBar) {
+        accentBar.style.backgroundColor = cfg.primary;
+      }
 
+      // 2. Ikon palette di bar pilihan warna kartu
+      const paletteIcon = document.querySelector('#cardColorPickerBar i.fa-palette');
+      if (paletteIcon) {
+        paletteIcon.style.color = cfg.highlightText;
+      }
+
+      // 3. Kolom "Tanggal Kembali" di tabel riwayat kunjungan
+      document.querySelectorAll('#cardHistoryBody td.text-kbPinkDark').forEach((td) => {
+        td.style.color = cfg.highlightText;
+      });
       // Bingkai luar kartu
       cardCapture.style.backgroundColor = cfg.primary;
       cardCapture.style.borderColor = cfg.soft;
