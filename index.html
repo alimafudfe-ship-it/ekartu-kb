@@ -2906,5 +2906,281 @@
     renderRevenueAndServiceReport();
   })();
 </script>
+<!-- BLOK PENDAPATAN REAL PER KUNJUNGAN (MENGGANTIKAN ESTIMASI TARIF) -->
+<script>
+  (function initRealVisitRevenue() {
+    const REAL_REVENUE_STORAGE_KEY = 'ekartu_kb_real_visit_payments_v1';
+    let paymentMap = loadPaymentMap();
+
+    function loadPaymentMap() {
+      try {
+        const raw = localStorage.getItem(REAL_REVENUE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function savePaymentMap() {
+      try {
+        localStorage.setItem(REAL_REVENUE_STORAGE_KEY, JSON.stringify(paymentMap));
+      } catch (e) {
+        // Abaikan jika penyimpanan penuh
+      }
+    }
+
+    function buildVisitKey(patientKey, visitObj, idx) {
+      const tgl = (visitObj && visitObj.tanggal) || '';
+      const tensi = (visitObj && visitObj.tensi) || '';
+      const bb = (visitObj && visitObj.bb) || '';
+      const kembali = (visitObj && visitObj.kembali) || '';
+      return `${patientKey}::${idx}::${tgl}::${tensi}::${bb}::${kembali}`;
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym === 'Tanpa Tanggal') return 'Tanpa Tanggal';
+      const parts = ym.split('-').map(Number);
+      if (parts.length !== 2 || parts.some(Number.isNaN)) return ym;
+      const d = new Date(parts[0], parts[1] - 1, 1);
+      return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    }
+
+    function hideLegacyEstimatePanel() {
+      const legacy = document.getElementById('revenueAndServicePanel');
+      if (legacy) {
+        legacy.style.display = 'none';
+      }
+    }
+
+    function ensureNominalInputInExamForm() {
+      const formEl = document.getElementById('examForm');
+      if (!formEl || document.getElementById('inputNominalBayar')) return;
+
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      const fieldBox = document.createElement('div');
+      fieldBox.id = 'realNominalFieldBox';
+      fieldBox.className = 'mb-4';
+      fieldBox.innerHTML = `
+        <label for="inputNominalBayar" class="block text-xs font-bold text-slate-700 mb-1">
+          Nominal Pembayaran / Biaya Layanan (Rp) *
+        </label>
+        <div class="relative">
+          <span class="absolute left-3.5 top-2.5 text-xs font-extrabold text-slate-400">Rp</span>
+          <input
+            type="number"
+            id="inputNominalBayar"
+            min="0"
+            step="1000"
+            placeholder="Contoh: 25000"
+            class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-800"
+          />
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1">Diinput real sesuai pembayaran pasien hari ini untuk rekap laporan keuangan.</p>
+      `;
+
+      if (submitBtn && submitBtn.parentNode) {
+        submitBtn.parentNode.insertBefore(fieldBox, submitBtn);
+      } else {
+        formEl.appendChild(fieldBox);
+      }
+
+      formEl.addEventListener('submit', function() {
+        const rawVal = document.getElementById('inputNominalBayar')?.value || '0';
+        const nominal = Math.max(0, Number(String(rawVal).replace(/\D+/g, '')) || 0);
+        const pKey = (typeof state !== 'undefined' && state.activePreset && state.activePreset !== 'baru')
+          ? state.activePreset
+          : 'siti';
+
+        setTimeout(() => {
+          if (typeof state === 'undefined' || !state.patients || !state.patients[pKey]) return;
+          const hist = Array.isArray(state.patients[pKey].history) ? state.patients[pKey].history : [];
+          if (!hist.length) return;
+          const lastIdx = hist.length - 1;
+          const key = buildVisitKey(pKey, hist[lastIdx], lastIdx);
+          paymentMap[key] = nominal;
+          savePaymentMap();
+          renderRealRevenueReport();
+        }, 0);
+      }, true);
+    }
+
+    function collectRealRevenueMetrics(selectedMonth) {
+      let totalVisits = 0;
+      let totalRealRevenue = 0;
+      const byService = {};
+      const byMonth = {};
+
+      if (typeof state === 'undefined' || !state.patients) {
+        return { totalVisits, totalRealRevenue, byService, availableMonths: [] };
+      }
+
+      Object.entries(state.patients).forEach(([pKey, p]) => {
+        if (!p) return;
+        const defaultService = (p.jenisKb || 'Layanan KB').trim();
+        const hist = Array.isArray(p.history) ? p.history : [];
+
+        hist.forEach((h, idx) => {
+          const visitDate = (h && h.tanggal) || '';
+          const monthKey = /^\d{4}-\d{2}/.test(visitDate) ? visitDate.slice(0, 7) : 'Tanpa Tanggal';
+          const serviceName = ((h && h.jenisKb) || defaultService).trim();
+
+          const visitKey = buildVisitKey(pKey, h, idx);
+          const storedNominal = paymentMap[visitKey];
+          const historyNominal = h && typeof h.nominal !== 'undefined' ? Number(h.nominal) : NaN;
+          const amount = typeof storedNominal === 'number'
+            ? storedNominal
+            : (!Number.isNaN(historyNominal) ? Math.max(0, historyNominal) : 0);
+
+          if (!byMonth[monthKey]) byMonth[monthKey] = true;
+
+          if (!selectedMonth || selectedMonth === 'all' || selectedMonth === monthKey) {
+            totalVisits += 1;
+            totalRealRevenue += amount;
+
+            if (!byService[serviceName]) {
+              byService[serviceName] = { serviceName, count: 0, revenue: 0 };
+            }
+            byService[serviceName].count += 1;
+            byService[serviceName].revenue += amount;
+          }
+        });
+      });
+
+      const availableMonths = Object.keys(byMonth)
+        .filter((m) => m !== 'Tanpa Tanggal')
+        .sort()
+        .reverse();
+
+      return { totalVisits, totalRealRevenue, byService, availableMonths };
+    }
+
+    function ensureRealRevenueUi() {
+      hideLegacyEstimatePanel();
+      const reportSection = document.getElementById('tab-laporan');
+      if (!reportSection || document.getElementById('realRevenuePanel')) return;
+
+      const container = reportSection.querySelector('div.bg-white.rounded-3xl');
+      if (!container) return;
+
+      const panel = document.createElement('div');
+      panel.id = 'realRevenuePanel';
+      panel.className = 'mt-6 pt-6 border-t border-pink-100 space-y-5';
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-emerald-600 inline-block"></span>
+              <span>Rekap Pendapatan Real Kunjungan</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Akumulasi nominal pembayaran real yang diinput bidan pada setiap kunjungan pasien</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="realRevenueMonthFilter" class="text-xs font-bold text-slate-600">Periode:</label>
+            <select id="realRevenueMonthFilter" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-200">
+              <option value="all">Semua Periode</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="realRevenueCards"></div>
+
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Pendapatan Real per Jenis Layanan KB</span>
+            <span class="text-[11px] text-slate-400">Data Real Kunjungan</span>
+          </div>
+          <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3.5 font-extrabold">Jenis Layanan KB</th>
+                  <th class="py-2.5 px-3.5 font-extrabold text-center">Jumlah Kunjungan</th>
+                  <th class="py-2.5 px-3.5 font-extrabold text-right">Pendapatan Real</th>
+                </tr>
+              </thead>
+              <tbody id="realServiceBreakdownBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(panel);
+      document.getElementById('realRevenueMonthFilter').addEventListener('change', renderRealRevenueReport);
+    }
+
+    function renderRealRevenueReport() {
+      ensureRealRevenueUi();
+      const monthSelect = document.getElementById('realRevenueMonthFilter');
+      const cardsEl = document.getElementById('realRevenueCards');
+      const bodyEl = document.getElementById('realServiceBreakdownBody');
+      if (!monthSelect || !cardsEl || !bodyEl) return;
+
+      const base = collectRealRevenueMetrics('all');
+      const prevVal = monthSelect.value || 'all';
+      monthSelect.innerHTML =
+        `<option value="all">Semua Periode</option>` +
+        base.availableMonths.map((ym) => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join('');
+      monthSelect.value = Array.from(monthSelect.options).some((o) => o.value === prevVal) ? prevVal : 'all';
+
+      const metrics = collectRealRevenueMetrics(monthSelect.value);
+      const list = Object.values(metrics.byService).sort((a, b) => b.revenue - a.revenue || b.count - a.count);
+      const avgReal = metrics.totalVisits > 0 ? Math.round(metrics.totalRealRevenue / metrics.totalVisits) : 0;
+
+      cardsEl.innerHTML = `
+        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+          <div class="text-[11px] font-bold text-slate-500">Total Kunjungan Tercatat</div>
+          <div class="text-xl font-extrabold text-slate-800 mt-0.5">${metrics.totalVisits}x</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70">
+          <div class="text-[11px] font-bold text-emerald-800">Total Pendapatan Real</div>
+          <div class="text-xl font-extrabold text-emerald-800 mt-0.5">${formatRupiah(metrics.totalRealRevenue)}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-pink-200 bg-pink-50/60">
+          <div class="text-[11px] font-bold text-kbPinkDark">Rata-rata Real / Kunjungan</div>
+          <div class="text-xl font-extrabold text-slate-800 mt-0.5">${formatRupiah(avgReal)}</div>
+        </div>
+      `;
+
+      if (!list.length) {
+        bodyEl.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-xs text-slate-400">Belum ada kunjungan pada periode ini.</td></tr>`;
+        return;
+      }
+
+      bodyEl.innerHTML = list.map((row) => `
+        <tr>
+          <td class="py-2.5 px-3.5 font-bold text-slate-800">${row.serviceName}</td>
+          <td class="py-2.5 px-3.5 text-center font-extrabold text-slate-700">${row.count}x</td>
+          <td class="py-2.5 px-3.5 text-right font-extrabold text-emerald-700">${formatRupiah(row.revenue)}</td>
+        </tr>
+      `).join('');
+    }
+
+    const prevRender = window.renderCardAndWa;
+    if (typeof prevRender === 'function') {
+      window.renderCardAndWa = function() {
+        prevRender();
+        renderRealRevenueReport();
+      };
+    }
+
+    const prevTab = window.switchTab;
+    if (typeof prevTab === 'function') {
+      window.switchTab = function(tabId) {
+        prevTab(tabId);
+        if (tabId === 'tab-laporan') {
+          renderRealRevenueReport();
+        }
+      };
+    }
+
+    ensureNominalInputInExamForm();
+    renderRealRevenueReport();
+  })();
+</script>
 </body>
 </html>
