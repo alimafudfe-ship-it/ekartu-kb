@@ -3182,5 +3182,186 @@
     renderRealRevenueReport();
   })();
 </script>
+<!-- BLOK STRUK PEMBAYARAN & OPSI KIRIM KE WA PASIEN -->
+<script>
+  (function initPaymentReceiptWaOption() {
+    const RECEIPT_OPT_KEY = 'ekartu_kb_send_receipt_wa_v1';
+    let lastReceiptText = '';
+    let lastPatientWa = '';
+
+    function getSendReceiptPreference() {
+      const saved = localStorage.getItem(RECEIPT_OPT_KEY);
+      if (saved === 'no') return false;
+      return true;
+    }
+
+    function setSendReceiptPreference(sendIt) {
+      localStorage.setItem(RECEIPT_OPT_KEY, sendIt ? 'yes' : 'no');
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoStr;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function normalizeWaNumber(raw) {
+      let digits = (raw || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function buildPaymentReceiptText(payload) {
+      const bidanNama =
+        (typeof state !== 'undefined' && state.profile && state.profile.nama) ||
+        document.getElementById('inputBidanNama')?.value ||
+        'Bidan Praktik';
+      const bidanAlamat =
+        (typeof state !== 'undefined' && state.profile && state.profile.alamat) ||
+        document.getElementById('inputBidanAlamat')?.value ||
+        '';
+      const bidanTelp =
+        (typeof state !== 'undefined' && state.profile && state.profile.telp) ||
+        document.getElementById('inputBidanTelp')?.value ||
+        '';
+
+      const noStruk = 'STRK-' + String(Date.now()).slice(-6);
+
+      return [
+        '==============================',
+        '*STRUK PEMBAYARAN LAYANAN KB*',
+        `*${bidanNama}*`,
+        bidanAlamat ? `${bidanAlamat}` : '',
+        bidanTelp ? `Telp/WA: ${bidanTelp}` : '',
+        '==============================',
+        `No. Struk : *${noStruk}*`,
+        `Tanggal   : ${formatIndoDate(payload.tanggal)}`,
+        `Pasien    : *${payload.nama || '-'}*`,
+        `Layanan   : *${payload.jenisKb || 'Layanan KB'}*`,
+        `Nominal   : *${formatRupiah(payload.nominal)}*`,
+        `Kembali   : ${formatIndoDate(payload.kembali)}`,
+        payload.catatan ? `Catatan   : ${payload.catatan}` : '',
+        '==============================',
+        'Terima kasih atas kepercayaan Anda.',
+        'Simpan pesan ini sebagai bukti pembayaran.'
+      ].filter(Boolean).join('\n');
+    }
+
+    function openWaWithText(phoneRaw, text) {
+      const phone = normalizeWaNumber(phoneRaw);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function ensureReceiptOptionUi() {
+      const formEl = document.getElementById('examForm');
+      if (!formEl || document.getElementById('receiptWaChoiceBox')) return;
+
+      const nominalBox = document.getElementById('realNominalFieldBox');
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      const anchor = nominalBox ? nominalBox.nextSibling : submitBtn;
+
+      const box = document.createElement('div');
+      box.id = 'receiptWaChoiceBox';
+      box.className = 'mb-4 p-3.5 rounded-2xl border border-pink-200 bg-pink-50/50 space-y-2';
+
+      const defaultSend = getSendReceiptPreference();
+      box.innerHTML = `
+        <div class="text-xs font-extrabold text-slate-800">
+          Kirim struk pembayaran ke WA pasien?
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-700">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="sendReceiptWaRadio" id="optSendReceiptYes" value="yes" ${defaultSend ? 'checked' : ''} class="accent-kbMagenta" />
+            <span>Ya, kirim struk ke WA</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="sendReceiptWaRadio" id="optSendReceiptNo" value="no" ${!defaultSend ? 'checked' : ''} class="accent-kbMagenta" />
+            <span>Tidak (simpan rekap saja)</span>
+          </label>
+        </div>
+        <div id="receiptPreviewActionRow" class="pt-1 flex flex-wrap items-center justify-between gap-2 hidden">
+          <span class="text-[11px] text-emerald-700 font-bold">Struk terakhir siap dikirim ulang bila perlu.</span>
+          <button type="button" id="btnResendLastReceiptWa" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition">
+            Kirim Struk WA
+          </button>
+        </div>
+      `;
+
+      if (anchor && anchor.parentNode) {
+        anchor.parentNode.insertBefore(box, anchor);
+      } else {
+        formEl.appendChild(box);
+      }
+
+      box.querySelectorAll('input[name="sendReceiptWaRadio"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          setSendReceiptPreference(radio.value === 'yes');
+        });
+      });
+
+      document.getElementById('btnResendLastReceiptWa').addEventListener('click', () => {
+        if (!lastReceiptText) return;
+        openWaWithText(lastPatientWa, lastReceiptText);
+      });
+    }
+
+    function bindReceiptOnSubmit() {
+      const formEl = document.getElementById('examForm');
+      if (!formEl || formEl.dataset.receiptBound) return;
+      formEl.dataset.receiptBound = 'true';
+
+      formEl.addEventListener('submit', function() {
+        const nama = (document.getElementById('inputNama')?.value || '').trim();
+        const wa = (document.getElementById('inputWaPasien')?.value || '').trim();
+        const tanggal = document.getElementById('inputTglPeriksa')?.value || new Date().toISOString().slice(0, 10);
+        const jenisKb = document.getElementById('inputJenisKb')?.value || 'Layanan KB';
+        const kembali = document.getElementById('inputTglKembali')?.value || '';
+        const catatan = (document.getElementById('inputCatatan')?.value || '').trim();
+        const rawNominal = document.getElementById('inputNominalBayar')?.value || '0';
+        const nominal = Math.max(0, Number(String(rawNominal).replace(/\D+/g, '')) || 0);
+
+        const shouldSend = document.getElementById('optSendReceiptYes')?.checked ?? getSendReceiptPreference();
+        setSendReceiptPreference(shouldSend);
+
+        lastPatientWa = wa;
+        lastReceiptText = buildPaymentReceiptText({
+          nama,
+          wa,
+          tanggal,
+          jenisKb,
+          nominal,
+          kembali,
+          catatan
+        });
+
+        const actionRow = document.getElementById('receiptPreviewActionRow');
+        if (actionRow) actionRow.classList.remove('hidden');
+
+        if (shouldSend) {
+          setTimeout(() => {
+            openWaWithText(lastPatientWa, lastReceiptText);
+          }, 250);
+        }
+      }, true);
+    }
+
+    ensureReceiptOptionUi();
+    bindReceiptOnSubmit();
+  })();
+</script>
 </body>
 </html>
