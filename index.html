@@ -12,8 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Font Awesome untuk ikon -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <!-- html2canvas untuk fitur unduh kartu digital menjadi PNG -->
+  <!-- html2canvas untuk fitur unduh kartu digital menjadi JPEG -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- jsPDF untuk fitur unduh kartu digital menjadi PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -299,7 +301,7 @@
             </div>
           </div>
 
-          <!-- AREA YANG AKAN DI-CAPTURE MENJADI GAMBAR PNG -->
+          <!-- AREA YANG AKAN DI-CAPTURE MENJADI JPEG / PDF -->
           <div id="digitalCardCapture" class="bg-kbMagenta p-3 sm:p-4 rounded-3xl shadow-xl border-4 border-pink-300/60 mx-auto transition-all duration-300">
             <div id="cardLayoutGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
 
@@ -455,14 +457,18 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button onclick="downloadCardAsPng()" class="py-3 px-4 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm transition">
-              <i class="fa-solid fa-download"></i>
-              <span>Download / Simpan Kartu (PNG)</span>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button onclick="downloadCardAsPdf()" class="py-3 px-3.5 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs transition" title="Unduh format PDF untuk arsip atau cetak Bidan">
+              <i class="fa-solid fa-file-pdf text-rose-400 text-sm"></i>
+              <span>Unduh PDF (Bidan)</span>
             </button>
-            <button onclick="openRealWhatsApp()" class="py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm transition">
-              <i class="fa-brands fa-whatsapp text-lg"></i>
-              <span>Kirim ke WhatsApp</span>
+            <button onclick="downloadCardAsJpeg()" class="py-3 px-3.5 bg-kbMagenta hover:bg-kbPinkDark text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs transition" title="Unduh format JPEG untuk dikirim ke HP Pasien">
+              <i class="fa-solid fa-file-image text-sm"></i>
+              <span>Unduh JPEG (Pasien)</span>
+            </button>
+            <button onclick="openRealWhatsApp()" class="py-3 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-sm flex items-center justify-center gap-2 text-xs transition">
+              <i class="fa-brands fa-whatsapp text-base"></i>
+              <span>Kirim ke WA</span>
             </button>
           </div>
         </div>
@@ -512,7 +518,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">08:05</span>
+                  <span id="waTimeLabel">10:05</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -523,12 +529,12 @@
                     <i class="fa-solid fa-image"></i>
                   </div>
                   <div class="min-w-0">
-                    <div class="text-[11px] font-extrabold text-slate-800 truncate">Kartu_Akseptor_KB_Digital.png</div>
-                    <div class="text-[10px] text-slate-400">Lampiran otomatis • Siap disimpan</div>
+                    <div id="waAttachmentFileName" class="text-[11px] font-extrabold text-slate-800 truncate">Kartu_Akseptor_KB_Pasien.jpg</div>
+                    <div class="text-[10px] text-slate-400">Format JPEG untuk pasien • Siap dilampirkan</div>
                   </div>
                 </div>
-                <button type="button" onclick="downloadCardAsPng()" class="px-2.5 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-kbPinkDark text-[11px] font-bold shrink-0 transition">
-                  Unduh
+                <button type="button" onclick="downloadCardAsJpeg()" class="px-2.5 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-kbPinkDark text-[11px] font-bold shrink-0 transition">
+                  Unduh JPEG
                 </button>
               </div>
             </div>
@@ -643,7 +649,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_app_v7';
+    const STORAGE_KEY = 'ekartu_kb_app_v8';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -965,13 +971,13 @@
 
       if (type === 'reminder') {
         return [
-          'Pengingat Jadwal Kontrol KB 🌸',
+          'Pengingat Jadwal Kontrol KB',
           '',
           `Halo *${patient.nama}*, ini adalah pengingat bahwa jadwal kunjungan KB Anda di *${bidan.nama}* adalah:`,
           '',
-          `📅 Hari / Tanggal : *${tglKembali}*`,
-          `🩺 Layanan KB : ${patient.jenisKb || 'Kontrol KB'}`,
-          `📍 Lokasi : ${alamatSingkat}`,
+          `• Hari / Tanggal : *${tglKembali}*`,
+          `• Layanan KB : ${patient.jenisKb || 'Kontrol KB'}`,
+          `• Lokasi : ${alamatSingkat}`,
           '',
           `Mohon datang sesuai jadwal agar perlindungan KB tetap terjaga. Jika berhalangan hadir, silakan hubungi *${bidan.wa}*.`,
           '',
@@ -990,12 +996,12 @@
         `• Berat Badan : *${latest.bb || '-'} kg*`,
         `• Catatan Bidan : ${patient.catatan || 'Kondisi baik'}`,
         '',
-        '📅 *Jadwal Kembali Berikutnya:*',
+        '*Jadwal Kembali Berikutnya:*',
         `*${tglKembali}*`,
         '',
-        'Kartu akseptor digital Anda juga kami lampirkan agar mudah disimpan di HP.',
-        `📍 ${alamatSingkat}`,
-        `📞 ${bidan.wa}`,
+        'Kartu akseptor digital Anda juga kami siapkan dalam format JPEG agar mudah disimpan di HP.',
+        `• Lokasi : ${alamatSingkat}`,
+        `• Kontak : ${bidan.wa}`,
         '',
         'Salam sehat,',
         `*${bidan.nama}*`
@@ -1067,6 +1073,11 @@
       `).join('');
     }
 
+    function getSanitizedPatientFileName() {
+      const key = state.activePreset === 'baru' ? 'siti' : state.activePreset;
+      return (state.patients[key]?.nama || 'Kartu_KB').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    }
+
     function renderCardAndWa() {
       const key = state.activePreset === 'baru' ? 'siti' : state.activePreset;
       const p = state.patients[key] || state.patients.siti;
@@ -1109,29 +1120,75 @@
         badge.textContent = 'Terkirim Otomatis Setelah Simpan Periksa';
       }
 
+      document.getElementById('waAttachmentFileName').textContent = `Kartu_Akseptor_KB_${getSanitizedPatientFileName()}.jpg`;
       document.getElementById('waHeaderBidan').textContent = b.nama;
       document.getElementById('waRecipientLabel').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Tujuan: ${p.wa || '-'}`;
       document.getElementById('waMessageBubble').textContent = buildWhatsAppText(state.waMessageTab, p, b);
     }
 
-    async function downloadCardAsPng() {
+    async function captureCardCanvas() {
       const target = document.getElementById('digitalCardCapture');
       if (!target || typeof html2canvas !== 'function') {
-        showToast('Fitur unduh gambar belum siap.', 'info');
+        throw new Error('html2canvas belum siap');
+      }
+      return await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#FFF5F8' });
+    }
+
+    async function downloadCardAsJpeg() {
+      try {
+        showToast('Menyiapkan kartu JPEG untuk pasien...', 'info');
+        const canvas = await captureCardCanvas();
+        const link = document.createElement('a');
+        link.download = `Kartu_Akseptor_KB_${getSanitizedPatientFileName()}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.92);
+        link.click();
+        showToast('Kartu JPEG pasien berhasil diunduh!');
+      } catch (err) {
+        showToast('Gagal mengunduh kartu JPEG.', 'info');
+      }
+    }
+
+    async function downloadCardAsPdf() {
+      const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
+      if (!jsPdfLib) {
+        showToast('Fitur unduh PDF belum siap.', 'info');
         return;
       }
       try {
-        showToast('Menyiapkan gambar kartu PNG...', 'info');
-        const canvas = await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: null });
-        const link = document.createElement('a');
-        const key = state.activePreset === 'baru' ? 'siti' : state.activePreset;
-        const namaFile = (state.patients[key]?.nama || 'Kartu_KB').replace(/[^a-zA-Z0-9_-]+/g, '_');
-        link.download = `Kartu_Akseptor_KB_${namaFile}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast('Kartu digital berhasil diunduh!');
+        showToast('Menyiapkan arsip/cetak PDF untuk bidan...', 'info');
+        const canvas = await captureCardCanvas();
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+        const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
+        const pdf = new jsPdfLib({
+          orientation,
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 12;
+        const maxWidth = pageWidth - margin * 2;
+        const maxHeight = pageHeight - margin * 2;
+
+        const ratio = canvas.height / canvas.width;
+        let renderWidth = maxWidth;
+        let renderHeight = renderWidth * ratio;
+
+        if (renderHeight > maxHeight) {
+          renderHeight = maxHeight;
+          renderWidth = renderHeight / ratio;
+        }
+
+        const x = (pageWidth - renderWidth) / 2;
+        const y = (pageHeight - renderHeight) / 2;
+
+        pdf.addImage(imgData, 'JPEG', x, y, renderWidth, renderHeight);
+        pdf.save(`Arsip_Kartu_KB_${getSanitizedPatientFileName()}.pdf`);
+        showToast('Arsip PDF bidan berhasil diunduh!');
       } catch (err) {
-        showToast('Gagal mengunduh gambar kartu.', 'info');
+        showToast('Gagal mengunduh kartu PDF.', 'info');
       }
     }
 
