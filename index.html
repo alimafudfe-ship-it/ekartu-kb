@@ -3816,5 +3816,46 @@
     setTimeout(wireManualSendAndSaveBehavior, 350);
   })();
 </script>
+<!-- BLOK HAPUS KOTAK OPSI WA & SISAKAN TOMBOL SIMPAN DATA SAJA -->
+<script>
+  (function keepSaveButtonOnlyInExamForm() {
+    const WA_MODE_STORAGE_KEY = 'ekartu_kb_wa_send_mode_v1';
+
+    try {
+      localStorage.setItem(WA_MODE_STORAGE_KEY, 'none');
+    } catch (e) {}
+
+    // Blokir pembukaan otomatis link WhatsApp saat proses simpan berjalan
+    const nativeOpen = window.open.bind(window);
+    window.open = function(url, target, features) {
+      const urlStr = String(url || '');
+      if (/wa\.me|api\.whatsapp\.com|whatsapp\.com\/send/i.test(urlStr)) {
+        return null;
+      }
+      return nativeOpen(url, target, features);
+    };
+
+    function removeWaChoiceBoxes() {
+      ['waDeliveryModeToggleBox', 'receiptWaChoiceBox'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      });
+
+      const formEl = document.getElementById('examForm');
+      if (formEl) {
+        const submitBtn = formEl.querySelector('button[type="submit"]');
+        if (submitBtn) {
+          submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk mr-1.5"></i><span>Simpan Data</span>`;
+        }
+      }
+    }
+
+    removeWaChoiceBoxes();
+    setTimeout(removeWaChoiceBoxes, 200);
+    setTimeout(removeWaChoiceBoxes, 600);
+  })();
+</script>
 </body>
 </html>
