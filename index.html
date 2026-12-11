@@ -3816,5 +3816,30 @@
     setTimeout(wireManualSendAndSaveBehavior, 350);
   })();
 </script>
+<!-- BLOK SEMBUNYIKAN TOMBOL "SIMPAN SAJA (TANPA WA)" SAJA -->
+<script>
+  (function hideOnlySaveWithoutWaButton() {
+    const WA_MODE_STORAGE_KEY = 'ekartu_kb_wa_send_mode_v1';
+
+    function applyHideSaveOnlyOption() {
+      const saveOnlyBtn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="none"]');
+      if (saveOnlyBtn) {
+        saveOnlyBtn.style.display = 'none';
+      }
+
+      if (localStorage.getItem(WA_MODE_STORAGE_KEY) === 'none') {
+        localStorage.setItem(WA_MODE_STORAGE_KEY, 'exam');
+        const examBtn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="exam"]');
+        if (examBtn) {
+          examBtn.click();
+        }
+      }
+    }
+
+    applyHideSaveOnlyOption();
+    setTimeout(applyHideSaveOnlyOption, 200);
+    setTimeout(applyHideSaveOnlyOption, 600);
+  })();
+</script>
 </body>
 </html>
