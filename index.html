@@ -1435,6 +1435,190 @@
       populateProfileForm();
       renderCardAndWa();
     })();
+
+    <!-- BLOK PILIHAN WARNA KARTU (BIRU, KUNING, HIJAU, PINK) -->
+<script>
+  (function initCardColorThemes() {
+    const COLOR_THEMES = {
+      pink: {
+        label: 'Pink',
+        primary: '#E64980',
+        soft: '#F8BBD0',
+        panelBg: '#E8BDBD',
+        highlightBg: '#FDF2F8',
+        highlightText: '#D6336C',
+        pillText: '#FFFFFF',
+        headerText: '#0F172A'
+      },
+      blue: {
+        label: 'Biru',
+        primary: '#2B4C9B',
+        soft: '#A5B8E0',
+        panelBg: '#B8C7E5',
+        highlightBg: '#EEF2FF',
+        highlightText: '#1E3A8A',
+        pillText: '#FFFFFF',
+        headerText: '#0F172A'
+      },
+      yellow: {
+        label: 'Kuning',
+        primary: '#FFF200',
+        soft: '#FFF980',
+        panelBg: '#F6F49C',
+        highlightBg: '#FEFCE8',
+        highlightText: '#0F172A',
+        pillText: '#0F172A',
+        headerText: '#0F172A'
+      },
+      green: {
+        label: 'Hijau',
+        primary: '#8CC63F',
+        soft: '#C8E69B',
+        panelBg: '#C5E19E',
+        highlightBg: '#F7FEE7',
+        highlightText: '#3F6212',
+        pillText: '#FFFFFF',
+        headerText: '#0F172A'
+      }
+    };
+
+    const THEME_STORAGE_KEY = 'ekartu_kb_card_theme_v1';
+    let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'pink';
+    if (!COLOR_THEMES[currentTheme]) currentTheme = 'pink';
+
+    function injectColorPickerUi() {
+      const cardCapture = document.getElementById('digitalCardCapture');
+      if (!cardCapture || document.getElementById('cardColorPickerBar')) return;
+
+      const bar = document.createElement('div');
+      bar.id = 'cardColorPickerBar';
+      bar.className = 'bg-white border border-pink-200 rounded-2xl p-3 mb-3 flex flex-wrap items-center justify-between gap-2 shadow-sm';
+      bar.innerHTML = `
+        <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+          <i class="fa-solid fa-palette text-kbMagenta"></i>
+          <span>Warna Media Cetak / Kartu:</span>
+        </span>
+        <div class="flex flex-wrap items-center gap-1.5" id="cardColorButtons">
+          ${Object.entries(COLOR_THEMES).map(([key, cfg]) => `
+            <button
+              type="button"
+              data-theme-key="${key}"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5"
+            >
+              <span class="w-3.5 h-3.5 rounded-full border border-black/20 inline-block" style="background:${cfg.primary}"></span>
+              <span>${cfg.label}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      cardCapture.parentNode.insertBefore(bar, cardCapture);
+
+      bar.querySelectorAll('[data-theme-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTheme = btn.getAttribute('data-theme-key');
+          localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+          applyColorTheme(currentTheme);
+        });
+      });
+    }
+
+    function applyColorTheme(themeKey) {
+      const cfg = COLOR_THEMES[themeKey] || COLOR_THEMES.pink;
+      const cardCapture = document.getElementById('digitalCardCapture');
+      if (!cardCapture) return;
+
+      // Bingkai luar kartu
+      cardCapture.style.backgroundColor = cfg.primary;
+      cardCapture.style.borderColor = cfg.soft;
+
+      // Panel pink/pastel di sisi depan kartu
+      const frontPanel = document.getElementById('cardFrontPanel');
+      if (frontPanel) {
+        const pastelBox = frontPanel.querySelector('div.bg-\\[\\#E8BDBD\\], div[data-theme-pastel="true"]');
+        if (pastelBox) {
+          pastelBox.setAttribute('data-theme-pastel', 'true');
+          pastelBox.style.backgroundColor = cfg.panelBg;
+        }
+      }
+
+      // Pita utama (KARTU AKSEPTOR KB & footer)
+      cardCapture.querySelectorAll('[data-capture-pill="true"]').forEach((pill) => {
+        if (pill.id === 'cardJenisKbBadge') {
+          pill.style.backgroundColor = cfg.soft;
+          pill.style.color = cfg.highlightText;
+        } else {
+          pill.style.backgroundColor = cfg.primary;
+          pill.style.color = cfg.pillText;
+        }
+      });
+
+      // Judul & tabel riwayat kunjungan
+      const backPanel = document.getElementById('cardBackPanel');
+      if (backPanel) {
+        const titleEl = backPanel.querySelector('span.uppercase');
+        if (titleEl) titleEl.style.color = cfg.highlightText;
+
+        const headerTableBox = backPanel.querySelector('div.rounded-t-xl');
+        if (headerTableBox) {
+          headerTableBox.style.borderColor = cfg.primary;
+          const thRow = headerTableBox.querySelector('thead tr');
+          if (thRow) {
+            thRow.style.backgroundColor = cfg.soft;
+            thRow.style.color = cfg.headerText;
+          }
+          headerTableBox.querySelectorAll('th').forEach((th) => {
+            th.style.borderColor = cfg.primary;
+          });
+        }
+
+        const scrollBox = document.getElementById('historyScrollBox');
+        if (scrollBox) {
+          scrollBox.style.borderColor = cfg.primary;
+        }
+
+        const nextBox = document.getElementById('cardNextDateHighlight')?.closest('div.mt-2\\.5, div.rounded-xl');
+        if (nextBox) {
+          nextBox.style.backgroundColor = cfg.highlightBg;
+          nextBox.style.borderColor = cfg.soft;
+        }
+
+        const nextDateEl = document.getElementById('cardNextDateHighlight');
+        if (nextDateEl) nextDateEl.style.color = cfg.highlightText;
+
+        const calIconBox = backPanel.querySelector('div.w-9.h-9.rounded-lg');
+        if (calIconBox) {
+          calIconBox.style.backgroundColor = cfg.primary;
+          calIconBox.style.color = cfg.pillText;
+        }
+      }
+
+      // Update status aktif tombol pilihan warna
+      document.querySelectorAll('#cardColorButtons [data-theme-key]').forEach((btn) => {
+        const active = btn.getAttribute('data-theme-key') === themeKey;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 border-slate-800 bg-slate-800 text-white shadow-sm transition flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5';
+      });
+    }
+
+    // Pastikan tombol warna muncul juga saat user pindah ke tab 2 (Kartu Digital & WA)
+    const originalSwitchTab = window.switchTab;
+    if (typeof originalSwitchTab === 'function') {
+      window.switchTab = function(tabId) {
+        originalSwitchTab(tabId);
+        if (tabId === 'tab-preview') {
+          injectColorPickerUi();
+          applyColorTheme(currentTheme);
+        }
+      };
+    }
+
+    injectColorPickerUi();
+    applyColorTheme(currentTheme);
+  })();
+</script>
   </script>
 </body>
 </html>
+
