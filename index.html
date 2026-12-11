@@ -4170,5 +4170,232 @@
     setTimeout(cleanFormActionArea, 700);
   })();
 </script>
+<!-- BLOK TOMBOL RINGKAS "KIRIM KE WA" + POPUP 3 PILIHAN -->
+<script>
+  (function addCompactWaButtonAndModal() {
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoStr;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function normalizeWa(raw) {
+      let digits = (raw || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function getActiveData() {
+      const key = (typeof state !== 'undefined' && state.activePreset && state.activePreset !== 'baru')
+        ? state.activePreset
+        : 'siti';
+      const patient = (typeof state !== 'undefined' && state.patients && state.patients[key]) || {};
+      const latest = (Array.isArray(patient.history) && patient.history[patient.history.length - 1]) || {};
+
+      const formNama = (document.getElementById('inputNama')?.value || '').trim();
+      const formWa = (document.getElementById('inputWaPasien')?.value || '').trim();
+      const formTgl = document.getElementById('inputTglPeriksa')?.value || '';
+      const formKb = document.getElementById('inputJenisKb')?.value || '';
+      const formTensi = (document.getElementById('inputTensi')?.value || '').trim();
+      const formBb = (document.getElementById('inputBb')?.value || '').trim();
+      const formKembali = document.getElementById('inputTglKembali')?.value || '';
+      const formCatatan = (document.getElementById('inputCatatan')?.value || '').trim();
+      const rawNominal = document.getElementById('inputNominalBayar')?.value || '0';
+      const formNominal = Math.max(0, Number(String(rawNominal).replace(/\D+/g, '')) || 0);
+
+      let savedNominal = formNominal;
+      if (!savedNominal) {
+        try {
+          const payMap = JSON.parse(localStorage.getItem('ekartu_kb_real_visit_payments_v1') || '{}');
+          const hist = Array.isArray(patient.history) ? patient.history : [];
+          const lastIdx = hist.length - 1;
+          if (lastIdx >= 0) {
+            const h = hist[lastIdx];
+            const vKey = `${key}::${lastIdx}::${h.tanggal || ''}::${h.tensi || ''}::${h.bb || ''}::${h.kembali || ''}`;
+            if (typeof payMap[vKey] === 'number') {
+              savedNominal = payMap[vKey];
+            }
+          }
+        } catch (e) {}
+      }
+
+      const bidan = (typeof state !== 'undefined' && state.bidan) || {};
+      return {
+        nama: formNama || patient.nama || 'Pasien',
+        wa: formWa || patient.wa || '',
+        tanggal: formTgl || latest.tanggal || new Date().toISOString().slice(0, 10),
+        jenisKb: formKb || patient.jenisKb || 'Layanan KB',
+        tensi: formTensi || latest.tensi || '-',
+        bb: formBb || latest.bb || '-',
+        kembali: formKembali || latest.kembali || '',
+        catatan: formCatatan || patient.catatan || '',
+        nominal: savedNominal,
+        bidanNama: bidan.nama || 'Bidan Praktik',
+        bidanAlamat: (bidan.alamat || '').replace(/\n+/g, ', '),
+        bidanWa: bidan.wa || ''
+      };
+    }
+
+    function buildWaText(choice, d) {
+      const examMsg = [
+        `Halo *${d.nama}*, terima kasih telah melakukan pemeriksaan KB di *${d.bidanNama}*.`,
+        '',
+        'Berikut ringkasan hasil pemeriksaan:',
+        `• Tanggal Periksa : *${formatIndoDate(d.tanggal)}*`,
+        `• Jenis Layanan KB : *${d.jenisKb}*`,
+        `• Tensi Darah : *${d.tensi} mmHg*`,
+        `• Berat Badan : *${d.bb} kg*`,
+        d.catatan ? `• Catatan Bidan : ${d.catatan}` : '',
+        '',
+        '*Jadwal Kembali Berikutnya:*',
+        `*${formatIndoDate(d.kembali)}*`,
+        d.bidanAlamat ? `\nLokasi: ${d.bidanAlamat}` : '',
+        d.bidanWa ? `Kontak: ${d.bidanWa}` : ''
+      ].filter(Boolean).join('\n');
+
+      const noStruk = 'STRK-' + String(Date.now()).slice(-6);
+      const receiptMsg = [
+        '==============================',
+        '*STRUK PEMBAYARAN LAYANAN KB*',
+        `*${d.bidanNama}*`,
+        d.bidanAlamat ? `${d.bidanAlamat}` : '',
+        d.bidanWa ? `Telp/WA: ${d.bidanWa}` : '',
+        '==============================',
+        `No. Struk : *${noStruk}*`,
+        `Tanggal   : ${formatIndoDate(d.tanggal)}`,
+        `Pasien    : *${d.nama}*`,
+        `Layanan   : *${d.jenisKb}*`,
+        `Nominal   : *${formatRupiah(d.nominal)}*`,
+        `Kembali   : ${formatIndoDate(d.kembali)}`,
+        '==============================',
+        'Terima kasih atas kepercayaan Anda.'
+      ].filter(Boolean).join('\n');
+
+      if (choice === 'receipt') return receiptMsg;
+      if (choice === 'both') return examMsg + '\n\n' + receiptMsg;
+      return examMsg;
+    }
+
+    function ensureWaChoiceModal() {
+      let modal = document.getElementById('waSendChoiceModal');
+      if (modal) return modal;
+
+      modal = document.createElement('div');
+      modal.id = 'waSendChoiceModal';
+      modal.className = 'fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4';
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border border-pink-100 space-y-3 fade-in">
+          <div class="flex items-center justify-between border-b border-pink-100 pb-2.5">
+            <div>
+              <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">Pilih Pesan WhatsApp</h3>
+              <p class="text-[11px] text-slate-500">Pilih pesan yang ingin dikirim ke WA pasien</p>
+            </div>
+            <button type="button" id="btnCloseWaChoiceModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" data-wa-choice="exam" class="wa-pick-option w-full py-3 px-4 rounded-2xl border border-pink-200 bg-pink-50/60 hover:bg-pink-100 text-slate-800 font-bold text-xs sm:text-sm text-left flex items-center justify-between transition">
+              <span>Hasil Pemeriksaan</span>
+              <i class="fa-solid fa-chevron-right text-kbMagenta text-xs"></i>
+            </button>
+            <button type="button" data-wa-choice="receipt" class="wa-pick-option w-full py-3 px-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-100 text-slate-800 font-bold text-xs sm:text-sm text-left flex items-center justify-between transition">
+              <span>Struk Pembayaran</span>
+              <i class="fa-solid fa-chevron-right text-emerald-600 text-xs"></i>
+            </button>
+            <button type="button" data-wa-choice="both" class="wa-pick-option w-full py-3 px-4 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold text-xs sm:text-sm text-left flex items-center justify-between transition">
+              <span>Hasil Pemeriksaan &amp; Struk Pembayaran</span>
+              <i class="fa-solid fa-chevron-right text-slate-600 text-xs"></i>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      document.getElementById('btnCloseWaChoiceModal').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+
+      modal.querySelectorAll('.wa-pick-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const choice = btn.getAttribute('data-wa-choice') || 'exam';
+          const data = getActiveData();
+          const text = buildWaText(choice, data);
+          const phone = normalizeWa(data.wa);
+          const url = phone
+            ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+            : `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          window.open(url, '_blank', 'noopener,noreferrer');
+        });
+      });
+
+      return modal;
+    }
+
+    function openWaChoiceModal() {
+      const modal = ensureWaChoiceModal();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function mountCompactWaButton() {
+      const formEl = document.getElementById('examForm');
+      if (!formEl) return;
+
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      if (!submitBtn) return;
+
+      submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i><span>Simpan Data</span>';
+
+      if (document.getElementById('btnOpenWaChoiceFromForm')) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.id = 'compactActionButtonsRow';
+      wrapper.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+      submitBtn.parentNode.insertBefore(wrapper, submitBtn);
+      wrapper.appendChild(submitBtn);
+
+      const waBtn = document.createElement('button');
+      waBtn.type = 'button';
+      waBtn.id = 'btnOpenWaChoiceFromForm';
+      waBtn.className = 'w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-100 flex items-center justify-center gap-2 text-sm sm:text-base transition transform active:scale-[0.99]';
+      waBtn.innerHTML = '<i class="fa-brands fa-whatsapp text-xl"></i><span>Kirim ke WA</span>';
+      waBtn.addEventListener('click', openWaChoiceModal);
+
+      wrapper.appendChild(waBtn);
+    }
+
+    window.openRealWhatsApp = openWaChoiceModal;
+
+    mountCompactWaButton();
+    setTimeout(mountCompactWaButton, 300);
+    setTimeout(mountCompactWaButton, 800);
+  })();
+</script>
 </body>
 </html>
