@@ -3363,5 +3363,268 @@
     bindReceiptOnSubmit();
   })();
 </script>
+<!-- BLOK TOGGLE PILIHAN WA (HASIL / STRUK / KEDUANYA / SIMPAN SAJA) -->
+<script>
+  (function initWaModeToggleAndSaveOnly() {
+    const WA_MODE_STORAGE_KEY = 'ekartu_kb_wa_send_mode_v1';
+    let lastPreparedPayload = null;
+
+    function getWaMode() {
+      const m = localStorage.getItem(WA_MODE_STORAGE_KEY);
+      if (['none', 'exam', 'receipt', 'both'].includes(m)) return m;
+      return 'exam';
+    }
+
+    function setWaMode(mode) {
+      localStorage.setItem(WA_MODE_STORAGE_KEY, mode);
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function formatIndoDate(isoStr) {
+      if (!isoStr) return '-';
+      const parts = String(isoStr).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoStr;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return d.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function normalizeWa(raw) {
+      let digits = (raw || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      return digits;
+    }
+
+    function getBidanInfo() {
+      return {
+        nama: (typeof state !== 'undefined' && state.profile && state.profile.nama) ||
+              document.getElementById('inputBidanNama')?.value ||
+              'Bidan Praktik',
+        alamat: (typeof state !== 'undefined' && state.profile && state.profile.alamat) ||
+                document.getElementById('inputBidanAlamat')?.value ||
+                '',
+        telp: (typeof state !== 'undefined' && state.profile && state.profile.telp) ||
+              document.getElementById('inputBidanTelp')?.value ||
+              ''
+      };
+    }
+
+    function buildExamMessage(p) {
+      const bidan = getBidanInfo();
+      return [
+        `Halo *${p.nama || 'Ibu'}*, terima kasih telah melakukan pemeriksaan KB di *${bidan.nama}*.`,
+        '',
+        'Berikut ringkasan hasil pemeriksaan hari ini:',
+        `• Tanggal Periksa : *${formatIndoDate(p.tanggal)}*`,
+        `• Jenis Layanan KB : *${p.jenisKb || 'KB'}*`,
+        p.tensi ? `• Tensi Darah : *${p.tensi} mmHg*` : '',
+        p.bb ? `• Berat Badan : *${p.bb} kg*` : '',
+        p.catatan ? `• Catatan Bidan : ${p.catatan}` : '',
+        '',
+        '*Jadwal Kembali Berikutnya:*',
+        `*${formatIndoDate(p.kembali)}*`,
+        bidan.alamat ? `\nLokasi: ${bidan.alamat}` : '',
+        bidan.telp ? `Kontak: ${bidan.telp}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function buildReceiptMessage(p) {
+      const bidan = getBidanInfo();
+      const noStruk = 'STRK-' + String(Date.now()).slice(-6);
+      return [
+        '==============================',
+        '*STRUK PEMBAYARAN LAYANAN KB*',
+        `*${bidan.nama}*`,
+        bidan.alamat ? `${bidan.alamat}` : '',
+        bidan.telp ? `Telp/WA: ${bidan.telp}` : '',
+        '==============================',
+        `No. Struk : *${noStruk}*`,
+        `Tanggal   : ${formatIndoDate(p.tanggal)}`,
+        `Pasien    : *${p.nama || '-'}*`,
+        `Layanan   : *${p.jenisKb || 'Layanan KB'}*`,
+        `Nominal   : *${formatRupiah(p.nominal)}*`,
+        `Kembali   : ${formatIndoDate(p.kembali)}`,
+        '==============================',
+        'Terima kasih atas kepercayaan Anda.'
+      ].filter(Boolean).join('\n');
+    }
+
+    function buildCombinedMessage(p) {
+      return buildExamMessage(p) + '\n\n' + buildReceiptMessage(p);
+    }
+
+    function openWa(waRaw, text) {
+      const phone = normalizeWa(waRaw);
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+        : `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function convertSubmitButtonToSaveOnly(formEl) {
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      if (!submitBtn) return;
+      submitBtn.innerHTML = `<i class="fa-solid fa-floppy-disk mr-1.5"></i><span>Simpan Data</span>`;
+    }
+
+    function hideOldReceiptBox() {
+      const oldBox = document.getElementById('receiptWaChoiceBox');
+      if (oldBox) oldBox.style.display = 'none';
+    }
+
+    function ensureWaToggleUi(formEl) {
+      hideOldReceiptBox();
+      if (document.getElementById('waDeliveryModeToggleBox')) return;
+
+      const submitBtn = formEl.querySelector('button[type="submit"]');
+      const currentMode = getWaMode();
+
+      const box = document.createElement('div');
+      box.id = 'waDeliveryModeToggleBox';
+      box.className = 'mb-4 p-3.5 rounded-2xl border border-slate-200 bg-slate-50 space-y-2.5';
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-slate-800">Opsi Kirim WhatsApp Saat Simpan</span>
+          <span id="waModeActiveLabel" class="text-[11px] font-bold text-kbPinkDark"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="waModeButtonsGroup">
+          <button type="button" data-wa-mode="none" class="wa-mode-btn px-3 py-2 rounded-xl border text-xs font-bold text-left transition">
+            Simpan Saja (Tanpa WA)
+          </button>
+          <button type="button" data-wa-mode="exam" class="wa-mode-btn px-3 py-2 rounded-xl border text-xs font-bold text-left transition">
+            Hasil Pemeriksaan
+          </button>
+          <button type="button" data-wa-mode="receipt" class="wa-mode-btn px-3 py-2 rounded-xl border text-xs font-bold text-left transition">
+            Struk Pembayaran
+          </button>
+          <button type="button" data-wa-mode="both" class="wa-mode-btn px-3 py-2 rounded-xl border text-xs font-bold text-left transition">
+            Hasil Pemeriksaan & Struk Pembayaran
+          </button>
+        </div>
+
+        <div id="waManualSendBar" class="pt-1 flex flex-wrap items-center justify-between gap-2 hidden">
+          <span id="waManualSendHint" class="text-[11px] text-slate-500 font-semibold"></span>
+          <button type="button" id="btnTriggerWaByToggle" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            Kirim via WA Sekarang
+          </button>
+        </div>
+      `;
+
+      if (submitBtn && submitBtn.parentNode) {
+        submitBtn.parentNode.insertBefore(box, submitBtn);
+      } else {
+        formEl.appendChild(box);
+      }
+
+      function syncToggleStyles() {
+        const active = getWaMode();
+        const labels = {
+          none: 'Simpan Saja',
+          exam: 'Hasil Pemeriksaan',
+          receipt: 'Struk Pembayaran',
+          both: 'Hasil Pemeriksaan & Struk Pembayaran'
+        };
+        const labelEl = document.getElementById('waModeActiveLabel');
+        if (labelEl) labelEl.textContent = `Aktif: ${labels[active]}`;
+
+        box.querySelectorAll('.wa-mode-btn').forEach((btn) => {
+          const mode = btn.getAttribute('data-wa-mode');
+          const isSel = mode === active;
+          btn.className = isSel
+            ? 'wa-mode-btn px-3 py-2 rounded-xl border border-kbMagenta bg-white text-kbPinkDark text-xs font-extrabold text-left shadow-2xs ring-2 ring-pink-200 transition'
+            : 'wa-mode-btn px-3 py-2 rounded-xl border border-slate-200 bg-white/80 hover:bg-white text-slate-700 text-xs font-bold text-left transition';
+        });
+      }
+
+      box.querySelectorAll('.wa-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = btn.getAttribute('data-wa-mode') || 'none';
+          setWaMode(picked);
+          syncToggleStyles();
+        });
+      });
+
+      document.getElementById('btnTriggerWaByToggle').addEventListener('click', () => {
+        const payload = lastPreparedPayload || collectCurrentFormPayload();
+        const mode = getWaMode();
+        if (mode === 'none') return;
+        const text =
+          mode === 'receipt' ? buildReceiptMessage(payload) :
+          mode === 'both' ? buildCombinedMessage(payload) :
+          buildExamMessage(payload);
+        openWa(payload.wa, text);
+      });
+
+      syncToggleStyles();
+    }
+
+    function collectCurrentFormPayload() {
+      return {
+        nama: (document.getElementById('inputNama')?.value || '').trim(),
+        wa: (document.getElementById('inputWaPasien')?.value || '').trim(),
+        tanggal: document.getElementById('inputTglPeriksa')?.value || new Date().toISOString().slice(0, 10),
+        jenisKb: document.getElementById('inputJenisKb')?.value || 'Layanan KB',
+        tensi: (document.getElementById('inputTensi')?.value || '').trim(),
+        bb: (document.getElementById('inputBb')?.value || '').trim(),
+        kembali: document.getElementById('inputTglKembali')?.value || '',
+        catatan: (document.getElementById('inputCatatan')?.value || '').trim(),
+        nominal: Math.max(0, Number(String(document.getElementById('inputNominalBayar')?.value || '0').replace(/\D+/g, '')) || 0)
+      };
+    }
+
+    function bindFormSaveAndToggle() {
+      const formEl = document.getElementById('examForm');
+      if (!formEl) return;
+
+      convertSubmitButtonToSaveOnly(formEl);
+      ensureWaToggleUi(formEl);
+
+      if (formEl.dataset.waToggleBound) return;
+      formEl.dataset.waToggleBound = 'true';
+
+      formEl.addEventListener('submit', function() {
+        const payload = collectCurrentFormPayload();
+        lastPreparedPayload = payload;
+        const mode = getWaMode();
+
+        const manualBar = document.getElementById('waManualSendBar');
+        const hintEl = document.getElementById('waManualSendHint');
+
+        if (mode === 'none') {
+          if (manualBar) manualBar.classList.add('hidden');
+          return;
+        }
+
+        const text =
+          mode === 'receipt' ? buildReceiptMessage(payload) :
+          mode === 'both' ? buildCombinedMessage(payload) :
+          buildExamMessage(payload);
+
+        if (manualBar) manualBar.classList.remove('hidden');
+        if (hintEl) {
+          hintEl.textContent =
+            mode === 'both' ? 'Siap kirim: Hasil Pemeriksaan & Struk Pembayaran' :
+            mode === 'receipt' ? 'Siap kirim: Struk Pembayaran' :
+            'Siap kirim: Hasil Pemeriksaan';
+        }
+
+        setTimeout(() => {
+          openWa(payload.wa, text);
+        }, 250);
+      }, true);
+    }
+
+    bindFormSaveAndToggle();
+    setTimeout(bindFormSaveAndToggle, 300);
+  })();
+</script>
 </body>
 </html>
