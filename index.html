@@ -1527,7 +1527,7 @@
       const cfg = COLOR_THEMES[themeKey] || COLOR_THEMES.pink;
       const cardCapture = document.getElementById('digitalCardCapture');
       if (!cardCapture) return;
-      
+
 // 1. Garis vertikal kecil di samping judul "Pratinjau Kartu Akseptor KB Digital"
       const previewSection = document.getElementById('tab-preview');
       const accentBar = previewSection?.querySelector('h2 span.w-2\\.5');
@@ -1610,6 +1610,11 @@
         }
       }
 
+// 4. Pastikan kolom "Tanggal Kembali" ikut terwarnai walau baru di-render
+      document.querySelectorAll('#cardHistoryBody td.text-kbPinkDark').forEach((td) => {
+        td.style.color = cfg.highlightText;
+      });
+
       // Update status aktif tombol pilihan warna
       document.querySelectorAll('#cardColorButtons [data-theme-key]').forEach((btn) => {
         const active = btn.getAttribute('data-theme-key') === themeKey;
@@ -1619,7 +1624,6 @@
       });
     }
 
-    // Pastikan tombol warna muncul juga saat user pindah ke tab 2 (Kartu Digital & WA)
     const originalSwitchTab = window.switchTab;
     if (typeof originalSwitchTab === 'function') {
       window.switchTab = function(tabId) {
@@ -1631,10 +1635,18 @@
       };
     }
 
+    const originalRenderCardAndWa = window.renderCardAndWa;
+    if (typeof originalRenderCardAndWa === 'function') {
+      window.renderCardAndWa = function() {
+        originalRenderCardAndWa();
+        injectColorPickerUi();
+        applyColorTheme(currentTheme);
+      };
+    }
+
     injectColorPickerUi();
     applyColorTheme(currentTheme);
   })();
 </script>
 </body>
 </html>
-
