@@ -302,12 +302,12 @@
           </div>
 
           <!-- AREA YANG AKAN DI-CAPTURE MENJADI JPEG / PDF -->
-          <div id="digitalCardCapture" class="bg-kbMagenta p-3 sm:p-4 rounded-3xl shadow-xl border-4 border-pink-300/60 mx-auto transition-all duration-300">
+          <div id="digitalCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-xl border-4 border-pink-300/60 mx-auto transition-all duration-300">
             <div id="cardLayoutGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
 
               <!-- SISI DEPAN KARTU -->
               <div id="cardFrontPanel" class="bg-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm order-1 md:order-2">
-                <div class="p-4 bg-white">
+                <div class="p-3.5 bg-white">
                   <div class="flex items-start gap-2.5">
                     <div id="cardLogoSlot" class="w-12 h-12 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden shrink-0">
                       <img id="cardLogoImg" src="" alt="Logo Praktik Bidan" class="w-full h-full object-cover hidden" />
@@ -333,10 +333,10 @@
                   </div>
                 </div>
 
-                <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between relative">
-                  <div class="flex items-center justify-between gap-2 mb-3">
-                    <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shadow-2xs shrink-0">
-                      <svg viewBox="0 0 64 64" class="w-9 h-9" aria-hidden="true">
+                <div class="bg-[#E8BDBD] p-3 flex-1 flex flex-col justify-between gap-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="w-12 h-12 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0">
+                      <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
                         <circle cx="32" cy="32" r="28" fill="#FCE7F3" />
                         <path d="M32 47 C21 39.5 16 32.5 16 25.5 C16 20.5 20 17 24.5 17 C27.8 17 30.5 18.8 32 21.3 C33.5 18.8 36.2 17 39.5 17 C44 17 48 20.5 48 25.5 C48 32.5 43 39.5 32 47 Z" fill="#E64980" />
                         <path d="M32 25 V37 M26 31 H38" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
@@ -345,28 +345,28 @@
                     </div>
 
                     <div class="flex-1 text-[10px] font-bold text-slate-800 space-y-1 min-w-0">
-                      <div class="flex items-center gap-1.5 truncate">
+                      <div class="flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center text-[9px] shrink-0">
                           <i class="fa-brands fa-instagram"></i>
                         </span>
-                        <span id="cardBidanIg" class="truncate">@bidanrina.kb</span>
+                        <span id="cardBidanIg" class="break-all leading-tight">@bidanrina.kb</span>
                       </div>
-                      <div class="flex items-center gap-1.5 truncate">
+                      <div class="flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0">
                           <i class="fa-brands fa-facebook-f"></i>
                         </span>
-                        <span id="cardBidanFb" class="truncate">Praktik Bidan Rina</span>
+                        <span id="cardBidanFb" class="leading-tight">Praktik Bidan Rina</span>
                       </div>
-                      <div class="flex items-center gap-1.5 truncate">
+                      <div class="flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[9px] shrink-0">
                           <i class="fa-solid fa-envelope"></i>
                         </span>
-                        <span id="cardBidanEmail" class="truncate">bidanrina@gmail.com</span>
+                        <span id="cardBidanEmail" class="break-all leading-tight">bidanrina@gmail.com</span>
                       </div>
                     </div>
 
-                    <div class="w-13 h-14 sm:w-14 sm:h-15 rounded-2xl bg-white/90 border border-pink-200/90 flex items-center justify-center p-1 shadow-2xs shrink-0">
-                      <svg viewBox="0 0 72 80" class="w-full h-full" aria-hidden="true">
+                    <div class="w-12 h-13 rounded-2xl bg-white/90 border border-pink-200/90 flex items-center justify-center p-1 shrink-0">
+                      <svg viewBox="0 0 72 80" class="w-8 h-9" aria-hidden="true">
                         <circle cx="36" cy="40" r="28" fill="#FFF1F5" />
                         <path d="M24 22 V34 C24 41.5 29 46 36 46 C43 46 48 41.5 48 34 V22" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
                         <line x1="21" y1="22" x2="27" y2="22" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
@@ -377,34 +377,35 @@
                     </div>
                   </div>
 
-                  <div class="bg-kbMagenta text-white text-center font-extrabold text-xs sm:text-sm py-1.5 px-4 rounded-full shadow-sm mx-auto -mb-3 z-10 tracking-wide">
+                  <!-- Pita Judul Terpisah Tanpa Negative Margin Agar Tidak Tertumpuk -->
+                  <div class="bg-kbMagenta text-white text-center font-extrabold text-xs py-1.5 px-4 rounded-full mx-auto tracking-wide">
                     KARTU AKSEPTOR KB
                   </div>
 
-                  <div class="bg-white rounded-3xl pt-5 pb-3.5 px-4 shadow-sm text-[11px] sm:text-xs space-y-2">
-                    <div class="flex items-start">
-                      <span class="w-24 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
-                      <span class="mr-1.5 font-bold">:</span>
+                  <div class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
+                    <div class="flex items-start gap-1">
+                      <span class="w-22 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
+                      <span class="font-bold">:</span>
                       <span id="cardPasienNama" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1">Ny. Siti Aminah</span>
                     </div>
-                    <div class="flex items-start">
-                      <span class="w-24 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
-                      <span class="mr-1.5 font-bold">:</span>
+                    <div class="flex items-start gap-1">
+                      <span class="w-22 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
+                      <span class="font-bold">:</span>
                       <span id="cardPasienTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1">14 Mei 1995</span>
                     </div>
-                    <div class="flex items-start">
-                      <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
-                      <span class="mr-1.5 font-bold">:</span>
+                    <div class="flex items-start gap-1">
+                      <span class="w-22 font-bold text-slate-700 shrink-0">Nama Suami</span>
+                      <span class="font-bold">:</span>
                       <span id="cardPasienSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1">Tn. Budi Santoso</span>
                     </div>
-                    <div class="flex items-start">
-                      <span class="w-24 font-bold text-slate-700 shrink-0">Alamat</span>
-                      <span class="mr-1.5 font-bold">:</span>
+                    <div class="flex items-start gap-1">
+                      <span class="w-22 font-bold text-slate-700 shrink-0">Alamat</span>
+                      <span class="font-bold">:</span>
                       <span id="cardPasienAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 leading-snug">Kp. Sawah RT 03/04, Ciputat</span>
                     </div>
                   </div>
 
-                  <div class="bg-kbMagenta text-white text-center font-bold text-[10px] sm:text-[11px] py-1.5 px-3 rounded-full mt-3 shadow-sm">
+                  <div class="bg-kbMagenta text-white text-center font-bold text-[10px] py-1.5 px-3 rounded-full">
                     Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
                   </div>
                 </div>
@@ -413,42 +414,42 @@
               <!-- SISI RIWAYAT KUNJUNGAN: HEADER DIAM, HANYA BARIS RIWAYAT YANG DI-SCROLL MANUAL -->
               <div id="cardBackPanel" class="bg-white rounded-2xl p-3 flex flex-col justify-between shadow-sm order-2 md:order-1">
                 <div>
-                  <div class="flex items-center justify-between mb-2 px-1">
+                  <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
                     <span class="text-[11px] font-extrabold text-kbMagenta uppercase tracking-wider">Riwayat Kunjungan KB</span>
-                    <span id="cardJenisKbBadge" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark px-2 py-0.5 rounded-full">Suntik KB 3 Bulan</span>
+                    <span id="cardJenisKbBadge" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark px-2 py-0.5 rounded-full shrink-0">Suntik KB 3 Bulan</span>
                   </div>
 
                   <!-- Header Tabel Diam -->
                   <div class="rounded-t-xl border-2 border-b-0 border-kbMagenta overflow-hidden">
-                    <table class="w-full text-center border-collapse text-[11px] table-fixed">
+                    <table class="w-full text-center border-collapse text-[10.5px] table-fixed">
                       <thead>
                         <tr class="bg-kbPinkSoft text-slate-900 font-extrabold">
-                          <th class="py-2 px-1 border-r border-kbMagenta w-[25%]">Tanggal</th>
-                          <th class="py-2 px-1 border-r border-kbMagenta w-[22%]">Tensi</th>
-                          <th class="py-2 px-1 border-r border-kbMagenta w-[20%]">BB</th>
-                          <th class="py-2 px-1 w-[33%]">Tanggal Kembali</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[29%]">Tanggal</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[20%]">Tensi</th>
+                          <th class="py-2 px-1 border-r border-kbMagenta w-[19%]">BB</th>
+                          <th class="py-2 px-1 w-[32%]">Tanggal Kembali</th>
                         </tr>
                       </thead>
                     </table>
                   </div>
 
                   <!-- Hanya Baris Riwayat (tbody) yang Scroll Manual Saat Di-Scroll Mouse/Sentuh -->
-                  <div class="h-[132px] overflow-y-auto rounded-b-xl border-2 border-kbMagenta bg-white">
-                    <table class="w-full text-center border-collapse text-[11px] table-fixed">
+                  <div id="historyScrollBox" class="h-[136px] overflow-y-auto rounded-b-xl border-2 border-kbMagenta bg-white">
+                    <table class="w-full text-center border-collapse text-[10.5px] table-fixed">
                       <tbody id="cardHistoryBody" class="divide-y divide-pink-300 font-semibold text-slate-800"></tbody>
                     </table>
                   </div>
-                  <div class="text-[10px] text-slate-400 text-right mt-1 pr-1">
+                  <div data-capture-hide="true" class="text-[10px] text-slate-400 text-right mt-1 pr-1">
                     <i class="fa-solid fa-computer-mouse mr-1"></i>Scroll ke atas/bawah pada baris riwayat untuk melihat data lainnya
                   </div>
                 </div>
 
-                <div class="mt-2.5 bg-pink-50 border border-pink-200 rounded-xl p-2.5 flex items-center justify-between">
+                <div class="mt-2.5 bg-pink-50 border border-pink-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
                   <div>
                     <div class="text-[10px] font-bold text-slate-500 uppercase">Jadwal Kembali Berikutnya:</div>
                     <div id="cardNextDateHighlight" class="text-xs sm:text-sm font-extrabold text-kbPinkDark">14 Februari 2027</div>
                   </div>
-                  <div class="w-8 h-8 rounded-lg bg-kbMagenta text-white flex items-center justify-center text-sm">
+                  <div class="w-8 h-8 rounded-lg bg-kbMagenta text-white flex items-center justify-center text-sm shrink-0">
                     <i class="fa-regular fa-calendar-check"></i>
                   </div>
                 </div>
@@ -518,7 +519,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">10:05</span>
+                  <span id="waTimeLabel">10:15</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -649,7 +650,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_app_v8';
+    const STORAGE_KEY = 'ekartu_kb_app_v9';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -1065,10 +1066,10 @@
       const tbody = document.getElementById('cardHistoryBody');
       tbody.innerHTML = rows.map(item => `
         <tr class="even:bg-pink-50/50">
-          <td class="py-2 px-1 border-r border-pink-200 w-[25%] truncate">${formatDateId(item.tanggal)}</td>
-          <td class="py-2 px-1 border-r border-pink-200 w-[22%] truncate">${item.tensi}</td>
-          <td class="py-2 px-1 border-r border-pink-200 w-[20%] truncate">${item.bb} kg</td>
-          <td class="py-2 px-1 font-bold text-kbPinkDark w-[33%] truncate">${formatDateId(item.kembali)}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[29%] whitespace-nowrap">${formatDateId(item.tanggal)}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[20%] whitespace-nowrap">${item.tensi}</td>
+          <td class="py-2 px-1 border-r border-pink-200 w-[19%] whitespace-nowrap">${item.bb} kg</td>
+          <td class="py-2 px-1 font-bold text-kbPinkDark w-[32%] whitespace-nowrap">${formatDateId(item.kembali)}</td>
         </tr>
       `).join('');
     }
@@ -1131,7 +1132,14 @@
       if (!target || typeof html2canvas !== 'function') {
         throw new Error('html2canvas belum siap');
       }
-      return await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#FFF5F8' });
+      return await html2canvas(target, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#FFF5F8',
+        onclone: (clonedDoc) => {
+          clonedDoc.querySelectorAll('[data-capture-hide="true"]').forEach(el => el.remove());
+        }
+      });
     }
 
     async function downloadCardAsJpeg() {
