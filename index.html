@@ -3881,5 +3881,75 @@
     }
   })();
 </script>
+<!-- BLOK OTOMATIS TUTUP POPUP "BERHASIL DIPROSES!" SETELAH SELESAI -->
+<script>
+  (function autoCloseSendingModalAfterDone() {
+    const modalEl = document.getElementById('sendingModal');
+    const titleEl = document.getElementById('sendingTitle');
+    const btnCloseEl = document.getElementById('btnCloseModal');
+    if (!modalEl) return;
+
+    let autoCloseTimer = null;
+
+    function hideModalCleanly() {
+      if (autoCloseTimer) {
+        clearTimeout(autoCloseTimer);
+        autoCloseTimer = null;
+      }
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex');
+      modalEl.style.removeProperty('display');
+      if (btnCloseEl) {
+        btnCloseEl.classList.add('hidden');
+      }
+    }
+
+    function scheduleAutoCloseIfDone() {
+      const isVisible =
+        !modalEl.classList.contains('hidden') &&
+        getComputedStyle(modalEl).display !== 'none';
+      const isDone =
+        (titleEl && /berhasil diproses/i.test(titleEl.textContent || '')) ||
+        (btnCloseEl && !btnCloseEl.classList.contains('hidden'));
+
+      if (isVisible && isDone && !autoCloseTimer) {
+        autoCloseTimer = setTimeout(() => {
+          hideModalCleanly();
+        }, 700);
+      }
+    }
+
+    const observer = new MutationObserver(() => {
+      scheduleAutoCloseIfDone();
+    });
+
+    observer.observe(modalEl, {
+      attributes: true,
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+
+    const formEl = document.getElementById('examForm');
+    if (formEl) {
+      formEl.addEventListener('submit', () => {
+        if (autoCloseTimer) {
+          clearTimeout(autoCloseTimer);
+          autoCloseTimer = null;
+        }
+        // Pantau hingga siklus simulasi selesai (~1650ms) lalu tutup otomatis
+        setTimeout(scheduleAutoCloseIfDone, 1750);
+        setTimeout(scheduleAutoCloseIfDone, 2200);
+      }, true);
+    }
+
+    if (btnCloseEl) {
+      btnCloseEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        hideModalCleanly();
+      });
+    }
+  })();
+</script>
 </body>
 </html>
