@@ -3951,5 +3951,43 @@
     hideMatchingModals();
   })();
 </script>
+<!-- BLOK RINGAN: SEMBUNYIKAN POPUP BERHASIL & TOMBOL SIMPAN SAJA -->
+<script>
+  (function cleanFormUiLight() {
+    function hideTargetModal() {
+      const nodes = document.querySelectorAll('div, section, dialog');
+      for (let i = 0; i < nodes.length; i++) {
+        const el = nodes[i];
+        if (!el || el === document.body || el === document.documentElement) continue;
+        const t = el.textContent || '';
+        if (t.indexOf('Berhasil Diproses!') !== -1 && t.length < 500) {
+          let box = el;
+          if (el.parentElement && el.parentElement !== document.body) {
+            const pStyle = window.getComputedStyle(el.parentElement);
+            if (pStyle.position === 'fixed') box = el.parentElement;
+          }
+          box.style.display = 'none';
+        }
+      }
+    }
+
+    function hideSaveWithoutWaBtn() {
+      const btn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="none"]');
+      if (btn) btn.style.display = 'none';
+    }
+
+    hideSaveWithoutWaBtn();
+    hideTargetModal();
+
+    const form = document.getElementById('examForm');
+    if (form && !form.dataset.lightHideBound) {
+      form.dataset.lightHideBound = 'true';
+      form.addEventListener('submit', function() {
+        setTimeout(hideTargetModal, 40);
+        setTimeout(hideTargetModal, 200);
+      }, true);
+    }
+  })();
+</script>
 </body>
 </html>
