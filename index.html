@@ -3989,5 +3989,58 @@
     }
   })();
 </script>
+<!-- BLOK BERSIH: SEMBUNYIKAN TOMBOL SIMPAN SAJA & POPUP BERHASIL DIPROSES -->
+<script>
+  (function cleanSaveFlowOnce() {
+    const WA_MODE_STORAGE_KEY = 'ekartu_kb_wa_send_mode_v1';
+
+    function hideSaveOnlyOption() {
+      const saveOnlyBtn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="none"]');
+      if (saveOnlyBtn) saveOnlyBtn.style.display = 'none';
+
+      if (localStorage.getItem(WA_MODE_STORAGE_KEY) === 'none') {
+        localStorage.setItem(WA_MODE_STORAGE_KEY, 'exam');
+        const examBtn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="exam"]');
+        if (examBtn) examBtn.click();
+      }
+    }
+
+    function hideSuccessPopup() {
+      const els = document.querySelectorAll('div, section, dialog');
+      for (let i = 0; i < els.length; i++) {
+        const el = els[i];
+        if (!el || el === document.body || el === document.documentElement) continue;
+        const txt = el.textContent || '';
+        if (txt.indexOf('Berhasil Diproses!') !== -1 && txt.length < 500) {
+          let target = el;
+          if (el.parentElement && el.parentElement !== document.body) {
+            const pos = window.getComputedStyle(el.parentElement).position;
+            if (pos === 'fixed') target = el.parentElement;
+          }
+          target.style.display = 'none';
+        }
+      }
+    }
+
+    function runOnce() {
+      hideSaveOnlyOption();
+      hideSuccessPopup();
+    }
+
+    runOnce();
+    setTimeout(runOnce, 250);
+
+    const form = document.getElementById('examForm');
+    if (form && !form.dataset.cleanFlowBound) {
+      form.dataset.cleanFlowBound = 'true';
+      form.addEventListener('submit', function() {
+        setTimeout(hideSuccessPopup, 50);
+        setTimeout(hideSuccessPopup, 250);
+      }, true);
+    }
+  })();
+</script>
+</body>
+</html>
 </body>
 </html>
