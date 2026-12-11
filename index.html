@@ -2027,5 +2027,136 @@
     refreshTabVisuals();
   })();
 </script>
+<!-- BLOK EDIT JADWAL KEMBALI BERIKUTNYA -->
+<script>
+  (function initEditableReturnDate() {
+    let isEditingReturnDate = false;
+
+    function getActivePatient() {
+      if (typeof state === 'undefined' || !state.patients) return null;
+      const key = state.activePreset === 'baru' ? 'siti' : state.activePreset;
+      return state.patients[key] || state.patients.siti || null;
+    }
+
+    function ensureReturnDateEditorUi() {
+      const nextDateEl = document.getElementById('cardNextDateHighlight');
+      if (!nextDateEl || document.getElementById('returnDateEditorWrap')) return;
+
+      const cardRow = nextDateEl.parentElement?.parentElement;
+      if (!cardRow) return;
+
+      const wrap = document.createElement('div');
+      wrap.id = 'returnDateEditorWrap';
+      wrap.setAttribute('data-capture-hide', 'true');
+      wrap.className = 'mt-1.5 flex flex-wrap items-center gap-1.5';
+      wrap.innerHTML = `
+        <button type="button" id="btnToggleReturnDateEdit" class="px-2.5 py-1 rounded-lg bg-white hover:bg-pink-100 border border-pink-300 text-[10px] font-extrabold text-slate-700 transition flex items-center gap-1 shadow-2xs">
+          <i class="fa-solid fa-pen-to-square text-kbMagenta"></i>
+          <span>Ubah Jadwal</span>
+        </button>
+        <div id="returnDateEditForm" class="hidden items-center gap-1.5 flex-wrap">
+          <input type="date" id="inlineReturnDateInput" class="px-2 py-1 rounded-lg border border-pink-300 bg-white text-[11px] font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-kbMagenta" />
+          <button type="button" id="btnSaveReturnDate" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
+            Simpan
+          </button>
+          <button type="button" id="btnCancelReturnDate" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition">
+            Batal
+          </button>
+        </div>
+      `;
+
+      nextDateEl.parentElement.appendChild(wrap);
+
+      document.getElementById('btnToggleReturnDateEdit').addEventListener('click', () => {
+        const patient = getActivePatient();
+        if (!patient) return;
+        const latest = (patient.history && patient.history[patient.history.length - 1]) || {};
+        const inputEl = document.getElementById('inlineReturnDateInput');
+        if (inputEl) {
+          inputEl.value = latest.kembali || new Date().toISOString().slice(0, 10);
+        }
+        isEditingReturnDate = true;
+        syncEditorVisibility();
+      });
+
+      document.getElementById('btnCancelReturnDate').addEventListener('click', () => {
+        isEditingReturnDate = false;
+        syncEditorVisibility();
+      });
+
+      document.getElementById('btnSaveReturnDate').addEventListener('click', () => {
+        const inputEl = document.getElementById('inlineReturnDateInput');
+        const newIsoDate = inputEl?.value;
+        if (!newIsoDate) return;
+
+        const patient = getActivePatient();
+        if (!patient) return;
+
+        if (!Array.isArray(patient.history) || patient.history.length === 0) {
+          patient.history = [{
+            tanggal: new Date().toISOString().slice(0, 10),
+            tensi: '110/70',
+            bb: '55',
+            kembali: newIsoDate
+          }];
+        } else {
+          patient.history[patient.history.length - 1].kembali = newIsoDate;
+        }
+
+        const formKembali = document.getElementById('inputTglKembali');
+        if (formKembali) formKembali.value = newIsoDate;
+
+        if (typeof saveState === 'function') saveState();
+        isEditingReturnDate = false;
+        if (typeof renderCardAndWa === 'function') {
+          renderCardAndWa();
+        }
+        syncEditorVisibility();
+        if (typeof showToast === 'function') {
+          showToast('Jadwal kembali pasien berhasil diperbarui!');
+        }
+      });
+    }
+
+    function syncEditorVisibility() {
+      const btnToggle = document.getElementById('btnToggleReturnDateEdit');
+      const editForm = document.getElementById('returnDateEditForm');
+      if (!btnToggle || !editForm) return;
+
+      if (isEditingReturnDate) {
+        btnToggle.classList.add('hidden');
+        editForm.classList.remove('hidden');
+        editForm.classList.add('flex');
+      } else {
+        btnToggle.classList.remove('hidden');
+        editForm.classList.add('hidden');
+        editForm.classList.remove('flex');
+      }
+    }
+
+    const prevRender = window.renderCardAndWa;
+    if (typeof prevRender === 'function') {
+      window.renderCardAndWa = function() {
+        prevRender();
+        ensureReturnDateEditorUi();
+        syncEditorVisibility();
+      };
+    }
+
+    const prevTab = window.switchTab;
+    if (typeof prevTab === 'function') {
+      window.switchTab = function(tabId) {
+        prevTab(tabId);
+        if (tabId === 'tab-preview') {
+          ensureReturnDateEditorUi();
+          syncEditorVisibility();
+        }
+      };
+    }
+
+    ensureReturnDateEditorUi();
+    syncEditorVisibility();
+  })();
+</script>
 </body>
 </html>
