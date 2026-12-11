@@ -3841,206 +3841,45 @@
     setTimeout(applyHideSaveOnlyOption, 600);
   })();
 </script>
-<!-- BLOK SEMBUNYIKAN POPUP "BERHASIL DIPROSES!" SAAT SIMPAN DATA -->
+<!-- BLOK FINAL RINGAN: SEMBUNYIKAN SIMPAN SAJA & POPUP BERHASIL DIPROSES -->
 <script>
-  (function suppressSuccessModalOnSave() {
-    function isSuccessModal(el) {
-      if (!el || !(el instanceof HTMLElement)) return false;
-      const txt = (el.textContent || '');
-      return /Berhasil Diproses!|Rekam pemeriksaan tersimpan|Lihat Kartu Digital & Pesan WA/i.test(txt);
-    }
-
-    function hideSuccessModals() {
-      document.querySelectorAll('div, section, dialog').forEach((el) => {
-        if (!isSuccessModal(el)) return;
-
-        // Naik ke wadah overlay modal paling luar jika ada backdrop fixed
-        let target = el;
-        let parent = el.parentElement;
-        while (parent && parent !== document.body) {
-          const style = window.getComputedStyle(parent);
-          if (style.position === 'fixed') {
-            target = parent;
-            break;
-          }
-          parent = parent.parentElement;
-        }
-
-        target.classList.add('hidden');
-        target.style.setProperty('display', 'none', 'important');
-      });
-    }
-
-    const observer = new MutationObserver(() => {
-      hideSuccessModals();
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class', 'style']
-    });
-
-    const formEl = document.getElementById('examForm');
-    if (formEl) {
-      formEl.addEventListener('submit', () => {
-        hideSuccessModals();
-        setTimeout(hideSuccessModals, 50);
-        setTimeout(hideSuccessModals, 250);
-      }, true);
-    }
-
-    hideSuccessModals();
-  })();
-</script>
-<!-- BLOK AMAN: SEMBUNYIKAN POPUP "BERHASIL DIPROSES!" TANPA LOOP -->
-<script>
-  (function hideSuccessModalSafely() {
-    let isHiding = false;
-
-    function hideMatchingModals() {
-      if (isHiding) return;
-      isHiding = true;
-
-      try {
-        const candidates = document.querySelectorAll('div, section, dialog');
-        candidates.forEach((el) => {
-          if (!(el instanceof HTMLElement) || el === document.body || el === document.documentElement) {
-            return;
-          }
-          const txt = el.textContent || '';
-          if (!/Berhasil Diproses!/i.test(txt)) return;
-          // Hindari mencocokkan pembungkus besar seluruh halaman
-          if (txt.length > 600) return;
-
-          let modalBox = el;
-          let parent = el.parentElement;
-          let hops = 0;
-          while (parent && parent !== document.body && hops < 4) {
-            const pos = window.getComputedStyle(parent).position;
-            if (pos === 'fixed' || pos === 'sticky') {
-              modalBox = parent;
-              break;
-            }
-            parent = parent.parentElement;
-            hops += 1;
-          }
-
-          if (modalBox !== document.body && modalBox.style.display !== 'none') {
-            modalBox.style.display = 'none';
-            modalBox.classList.add('hidden');
-          }
-        });
-      } finally {
-        isHiding = false;
-      }
-    }
-
-    const formEl = document.getElementById('examForm');
-    if (formEl && !formEl.dataset.safeModalHideBound) {
-      formEl.dataset.safeModalHideBound = 'true';
-      formEl.addEventListener('submit', () => {
-        hideMatchingModals();
-        setTimeout(hideMatchingModals, 30);
-        setTimeout(hideMatchingModals, 120);
-        setTimeout(hideMatchingModals, 300);
-      }, true);
-    }
-
-    hideMatchingModals();
-  })();
-</script>
-<!-- BLOK RINGAN: SEMBUNYIKAN POPUP BERHASIL & TOMBOL SIMPAN SAJA -->
-<script>
-  (function cleanFormUiLight() {
-    function hideTargetModal() {
-      const nodes = document.querySelectorAll('div, section, dialog');
-      for (let i = 0; i < nodes.length; i++) {
-        const el = nodes[i];
-        if (!el || el === document.body || el === document.documentElement) continue;
-        const t = el.textContent || '';
-        if (t.indexOf('Berhasil Diproses!') !== -1 && t.length < 500) {
-          let box = el;
-          if (el.parentElement && el.parentElement !== document.body) {
-            const pStyle = window.getComputedStyle(el.parentElement);
-            if (pStyle.position === 'fixed') box = el.parentElement;
-          }
-          box.style.display = 'none';
-        }
-      }
-    }
-
-    function hideSaveWithoutWaBtn() {
-      const btn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="none"]');
+  (function finalCleanUi() {
+    function hideSaveOnly() {
+      var btn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="none"]');
       if (btn) btn.style.display = 'none';
-    }
-
-    hideSaveWithoutWaBtn();
-    hideTargetModal();
-
-    const form = document.getElementById('examForm');
-    if (form && !form.dataset.lightHideBound) {
-      form.dataset.lightHideBound = 'true';
-      form.addEventListener('submit', function() {
-        setTimeout(hideTargetModal, 40);
-        setTimeout(hideTargetModal, 200);
-      }, true);
-    }
-  })();
-</script>
-<!-- BLOK BERSIH: SEMBUNYIKAN TOMBOL SIMPAN SAJA & POPUP BERHASIL DIPROSES -->
-<script>
-  (function cleanSaveFlowOnce() {
-    const WA_MODE_STORAGE_KEY = 'ekartu_kb_wa_send_mode_v1';
-
-    function hideSaveOnlyOption() {
-      const saveOnlyBtn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="none"]');
-      if (saveOnlyBtn) saveOnlyBtn.style.display = 'none';
-
-      if (localStorage.getItem(WA_MODE_STORAGE_KEY) === 'none') {
-        localStorage.setItem(WA_MODE_STORAGE_KEY, 'exam');
-        const examBtn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="exam"]');
+      if (localStorage.getItem('ekartu_kb_wa_send_mode_v1') === 'none') {
+        localStorage.setItem('ekartu_kb_wa_send_mode_v1', 'exam');
+        var examBtn = document.querySelector('#waModeButtonsGroup .wa-mode-btn[data-wa-mode="exam"]');
         if (examBtn) examBtn.click();
       }
     }
 
-    function hideSuccessPopup() {
-      const els = document.querySelectorAll('div, section, dialog');
-      for (let i = 0; i < els.length; i++) {
-        const el = els[i];
-        if (!el || el === document.body || el === document.documentElement) continue;
-        const txt = el.textContent || '';
-        if (txt.indexOf('Berhasil Diproses!') !== -1 && txt.length < 500) {
-          let target = el;
-          if (el.parentElement && el.parentElement !== document.body) {
-            const pos = window.getComputedStyle(el.parentElement).position;
-            if (pos === 'fixed') target = el.parentElement;
+    function hideSuccessModalOnce() {
+      var headings = document.querySelectorAll('h1, h2, h3, h4, p, div');
+      for (var i = 0; i < headings.length; i++) {
+        var el = headings[i];
+        if (el.children.length === 0 && (el.textContent || '').trim() === 'Berhasil Diproses!') {
+          var box = el.closest('.fixed, [role="dialog"], dialog') || el.parentElement;
+          if (box && box !== document.body) {
+            box.style.setProperty('display', 'none', 'important');
           }
-          target.style.display = 'none';
+          break;
         }
       }
     }
 
-    function runOnce() {
-      hideSaveOnlyOption();
-      hideSuccessPopup();
-    }
+    hideSaveOnly();
+    setTimeout(hideSaveOnly, 200);
 
-    runOnce();
-    setTimeout(runOnce, 250);
-
-    const form = document.getElementById('examForm');
-    if (form && !form.dataset.cleanFlowBound) {
-      form.dataset.cleanFlowBound = 'true';
+    var form = document.getElementById('examForm');
+    if (form && !form.dataset.finalCleanBound) {
+      form.dataset.finalCleanBound = 'true';
       form.addEventListener('submit', function() {
-        setTimeout(hideSuccessPopup, 50);
-        setTimeout(hideSuccessPopup, 250);
+        setTimeout(hideSuccessModalOnce, 30);
+        setTimeout(hideSuccessModalOnce, 150);
       }, true);
     }
   })();
 </script>
-</body>
-</html>
 </body>
 </html>
