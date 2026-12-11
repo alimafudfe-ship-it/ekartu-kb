@@ -2615,5 +2615,296 @@
     updatePhotoBarState();
   })();
 </script>
+<!-- BLOK REKAP ESTIMASI PENDAPATAN & LAYANAN KB (TAB 4) -->
+<script>
+  (function initRevenueAndServiceReport() {
+    const TARIFF_STORAGE_KEY = 'ekartu_kb_service_tariffs_v1';
+    const DEFAULT_TARIFFS = {
+      'Suntik KB 3 Bulan': 25000,
+      'Suntik KB 1 Bulan': 20000,
+      'Pil KB': 15000,
+      'Implan / KB Susuk': 150000,
+      'IUD / Spiral': 200000
+    };
+
+    let tariffs = loadTariffs();
+
+    function loadTariffs() {
+      try {
+        const raw = localStorage.getItem(TARIFF_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_TARIFFS };
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_TARIFFS, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+      } catch (e) {
+        return { ...DEFAULT_TARIFFS };
+      }
+    }
+
+    function saveTariffs() {
+      try {
+        localStorage.setItem(TARIFF_STORAGE_KEY, JSON.stringify(tariffs));
+      } catch (e) {
+        // Abaikan jika penyimpanan penuh
+      }
+    }
+
+    function formatRupiah(amount) {
+      const num = Number(amount) || 0;
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function collectServiceTypes() {
+      const set = new Set(Object.keys(tariffs));
+      if (typeof state !== 'undefined' && state.patients) {
+        Object.values(state.patients).forEach((p) => {
+          if (p && p.jenisKb) set.add(String(p.jenisKb).trim());
+          if (p && Array.isArray(p.history)) {
+            p.history.forEach((h) => {
+              if (h && h.jenisKb) set.add(String(h.jenisKb).trim());
+              else if (p.jenisKb) set.add(String(p.jenisKb).trim());
+            });
+          }
+        });
+      }
+      return Array.from(set).filter(Boolean);
+    }
+
+    function collectVisitMetrics(selectedMonth) {
+      const byService = {};
+      const byMonth = {};
+      let totalVisits = 0;
+      let totalEstimatedRevenue = 0;
+
+      if (typeof state === 'undefined' || !state.patients) {
+        return { totalVisits, totalEstimatedRevenue, byService, byMonth, availableMonths: [] };
+      }
+
+      Object.values(state.patients).forEach((p) => {
+        if (!p) return;
+        const defaultService = (p.jenisKb || 'Layanan KB').trim();
+        const history = Array.isArray(p.history) ? p.history : [];
+
+        history.forEach((h) => {
+          const visitDate = (h && h.tanggal) || '';
+          const monthKey = /^\d{4}-\d{2}/.test(visitDate) ? visitDate.slice(0, 7) : 'Tanpa Tanggal';
+
+          if (!byMonth[monthKey]) {
+            byMonth[monthKey] = { visits: 0, revenue: 0 };
+          }
+          byMonth[monthKey].visits += 1;
+
+          const serviceName = ((h && h.jenisKb) || defaultService).trim();
+          const unitPrice = Number(tariffs[serviceName]) || 0;
+          byMonth[monthKey].revenue += unitPrice;
+
+          if (!selectedMonth || selectedMonth === 'all' || selectedMonth === monthKey) {
+            totalVisits += 1;
+            totalEstimatedRevenue += unitPrice;
+
+            if (!byService[serviceName]) {
+              byService[serviceName] = { serviceName, count: 0, tariff: unitPrice, revenue: 0 };
+            }
+            byService[serviceName].count += 1;
+            byService[serviceName].tariff = unitPrice;
+            byService[serviceName].revenue += unitPrice;
+          }
+        });
+      });
+
+      const availableMonths = Object.keys(byMonth)
+        .filter((m) => m !== 'Tanpa Tanggal')
+        .sort()
+        .reverse();
+
+      return { totalVisits, totalEstimatedRevenue, byService, byMonth, availableMonths };
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym === 'Tanpa Tanggal') return 'Tanpa Tanggal';
+      const parts = ym.split('-').map(Number);
+      if (parts.length !== 2 || parts.some(Number.isNaN)) return ym;
+      const d = new Date(parts[0], parts[1] - 1, 1);
+      return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    }
+
+    function ensureRevenueUiInReportTab() {
+      const reportSection = document.getElementById('tab-laporan');
+      if (!reportSection || document.getElementById('revenueAndServicePanel')) return;
+
+      const container = reportSection.querySelector('div.bg-white.rounded-3xl');
+      if (!container) return;
+
+      const panel = document.createElement('div');
+      panel.id = 'revenueAndServicePanel';
+      panel.className = 'mt-6 pt-6 border-t border-pink-100 space-y-5';
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-5 rounded-full bg-emerald-600 inline-block"></span>
+              <span>Rekap Estimasi Pendapatan & Layanan KB</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Perhitungan otomatis dari riwayat kunjungan pasien dikalikan tarif layanan KB</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="revenueMonthFilter" class="text-xs font-bold text-slate-600">Periode:</label>
+            <select id="revenueMonthFilter" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-200">
+              <option value="all">Semua Periode</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="revenueSummaryCards"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Rincian per Layanan KB</span>
+              <span class="text-[11px] text-slate-400">Estimasi Kunjungan × Tarif</span>
+            </div>
+            <div class="overflow-x-auto bg-white rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                    <th class="py-2.5 px-3 font-extrabold">Jenis Layanan KB</th>
+                    <th class="py-2.5 px-3 font-extrabold text-center">Kunjungan</th>
+                    <th class="py-2.5 px-3 font-extrabold text-right">Estimasi</th>
+                  </tr>
+                </thead>
+                <tbody id="serviceBreakdownBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Pengaturan Tarif Layanan (Rp)</span>
+              <button type="button" id="btnSaveServiceTariffs" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                Simpan Tarif
+              </button>
+            </div>
+            <div id="serviceTariffInputs" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(panel);
+
+      document.getElementById('revenueMonthFilter').addEventListener('change', renderRevenueAndServiceReport);
+      document.getElementById('btnSaveServiceTariffs').addEventListener('click', () => {
+        panel.querySelectorAll('[data-tariff-service]').forEach((input) => {
+          const svc = input.getAttribute('data-tariff-service');
+          const cleanNum = Math.max(0, Number(String(input.value || '0').replace(/\D+/g, '')) || 0);
+          tariffs[svc] = cleanNum;
+        });
+        saveTariffs();
+        renderRevenueAndServiceReport();
+        if (typeof showToast === 'function') {
+          showToast('Tarif layanan KB berhasil disimpan!');
+        }
+      });
+    }
+
+    function renderTariffInputs() {
+      const wrap = document.getElementById('serviceTariffInputs');
+      if (!wrap) return;
+
+      const services = collectServiceTypes();
+      wrap.innerHTML = services.map((svc) => {
+        const val = Number(tariffs[svc]) || 0;
+        const safeId = 'tariff_' + encodeURIComponent(svc);
+        return `
+          <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200">
+            <label for="${safeId}" class="text-xs font-bold text-slate-700 truncate">${svc}</label>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="text-[11px] font-bold text-slate-400">Rp</span>
+              <input
+                id="${safeId}"
+                type="number"
+                min="0"
+                step="5000"
+                data-tariff-service="${svc.replace(/"/g, '&quot;')}"
+                value="${val}"
+                class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-right text-xs font-extrabold text-slate-800 focus:outline-none focus:border-emerald-600"
+              />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRevenueAndServiceReport() {
+      ensureRevenueUiInReportTab();
+      const monthSelect = document.getElementById('revenueMonthFilter');
+      const summaryCards = document.getElementById('revenueSummaryCards');
+      const breakdownBody = document.getElementById('serviceBreakdownBody');
+      if (!monthSelect || !summaryCards || !breakdownBody) return;
+
+      const baseMetrics = collectVisitMetrics('all');
+      const prevMonthVal = monthSelect.value || 'all';
+      monthSelect.innerHTML =
+        `<option value="all">Semua Periode</option>` +
+        baseMetrics.availableMonths.map((ym) => `<option value="${ym}">${formatMonthLabel(ym)}</option>`).join('');
+      monthSelect.value = Array.from(monthSelect.options).some((o) => o.value === prevMonthVal) ? prevMonthVal : 'all';
+
+      const activeMonth = monthSelect.value;
+      const metrics = collectVisitMetrics(activeMonth);
+      const serviceList = Object.values(metrics.byService).sort((a, b) => b.revenue - a.revenue || b.count - a.count);
+      const avgPerVisit = metrics.totalVisits > 0 ? Math.round(metrics.totalEstimatedRevenue / metrics.totalVisits) : 0;
+
+      summaryCards.innerHTML = `
+        <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+          <div class="text-[11px] font-bold text-slate-500">Total Kunjungan Tercatat</div>
+          <div class="text-xl font-extrabold text-slate-800 mt-0.5">${metrics.totalVisits}x</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70">
+          <div class="text-[11px] font-bold text-emerald-800">Estimasi Pendapatan</div>
+          <div class="text-xl font-extrabold text-emerald-800 mt-0.5">${formatRupiah(metrics.totalEstimatedRevenue)}</div>
+        </div>
+        <div class="p-3.5 rounded-2xl border border-pink-200 bg-pink-50/60">
+          <div class="text-[11px] font-bold text-kbPinkDark">Rata-rata / Kunjungan</div>
+          <div class="text-xl font-extrabold text-slate-800 mt-0.5">${formatRupiah(avgPerVisit)}</div>
+        </div>
+      `;
+
+      if (!serviceList.length) {
+        breakdownBody.innerHTML = `<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada riwayat kunjungan pada periode ini.</td></tr>`;
+      } else {
+        breakdownBody.innerHTML = serviceList.map((item) => `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-800">
+              <div>${item.serviceName}</div>
+              <div class="text-[10px] text-slate-400 font-normal">Tarif: ${formatRupiah(item.tariff)}</div>
+            </td>
+            <td class="py-2.5 px-3 text-center font-extrabold text-slate-700">${item.count}x</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-emerald-700">${formatRupiah(item.revenue)}</td>
+          </tr>
+        `).join('');
+      }
+
+      renderTariffInputs();
+    }
+
+    const prevRender = window.renderCardAndWa;
+    if (typeof prevRender === 'function') {
+      window.renderCardAndWa = function() {
+        prevRender();
+        renderRevenueAndServiceReport();
+      };
+    }
+
+    const prevTab = window.switchTab;
+    if (typeof prevTab === 'function') {
+      window.switchTab = function(tabId) {
+        prevTab(tabId);
+        if (tabId === 'tab-laporan') {
+          renderRevenueAndServiceReport();
+        }
+      };
+    }
+
+    renderRevenueAndServiceReport();
+  })();
+</script>
 </body>
 </html>
