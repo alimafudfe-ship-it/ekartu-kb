@@ -308,7 +308,6 @@
               <!-- SISI DEPAN KARTU -->
               <div id="cardFrontPanel" class="bg-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm order-1 md:order-2">
                 <div class="p-3.5 bg-white">
-                  <!-- Header 3 kolom simetris agar judul BIDAN & nama tepat di tengah -->
                   <div class="grid grid-cols-[44px_1fr_44px] items-center gap-2">
                     <div id="cardLogoSlot" class="w-11 h-11 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden">
                       <img id="cardLogoImg" src="" alt="Logo Praktik Bidan" class="w-full h-full object-cover hidden" />
@@ -338,13 +337,20 @@
 
                 <div class="bg-[#E8BDBD] p-3 flex-1 flex flex-col justify-between gap-2.5">
                   <div class="flex items-center justify-between gap-2">
-                    <div class="w-12 h-12 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0">
-                      <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
-                        <circle cx="32" cy="32" r="28" fill="#FCE7F3" />
-                        <path d="M32 47 C21 39.5 16 32.5 16 25.5 C16 20.5 20 17 24.5 17 C27.8 17 30.5 18.8 32 21.3 C33.5 18.8 36.2 17 39.5 17 C44 17 48 20.5 48 25.5 C48 32.5 43 39.5 32 47 Z" fill="#E64980" />
-                        <path d="M32 25 V37 M26 31 H38" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
-                      </svg>
-                      <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">KIA & KB</span>
+                    <!-- Slot Logo Kiri Tengah (Bisa Diganti Bidan) -->
+                    <div class="w-12 h-13 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0 overflow-hidden">
+                      <img id="cardLogoLeftImg" src="" alt="Logo Kiri Kartu" class="w-full h-full object-cover rounded-xl hidden" />
+                      <div id="cardLogoLeftFallback" class="flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
+                          <circle cx="32" cy="32" r="28" fill="#FCE7F3" />
+                          <circle cx="24" cy="21" r="5" fill="#E64980" />
+                          <circle cx="40" cy="22" r="4.5" fill="#DB2777" />
+                          <path d="M16 37 C16 31.5 20.5 28.5 25 28.5 C29.5 28.5 33 31.5 33 37 Z" fill="#E64980" />
+                          <path d="M33 37 C33.5 32.5 37 30 40.5 30 C44.5 30 48 32.5 48 37 Z" fill="#DB2777" />
+                          <path d="M32 52 C24.5 46.5 21 42.5 21 39 C21 36.5 23 34.5 25.5 34.5 C27.5 34.5 29.2 35.6 30 37.2 C30.8 35.6 32.5 34.5 34.5 34.5 C37 34.5 39 36.5 39 39 C39 42.5 35.5 46.5 32 52 Z" fill="#BE185D" />
+                        </svg>
+                        <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">KIA & KB</span>
+                      </div>
                     </div>
 
                     <div class="flex-1 text-[10px] font-bold text-slate-800 space-y-1.5 min-w-0">
@@ -368,50 +374,54 @@
                       </div>
                     </div>
 
-                    <div class="w-12 h-12 rounded-2xl bg-white/90 border border-pink-200/90 flex items-center justify-center p-1 shrink-0">
-                      <svg viewBox="0 0 72 80" class="w-8 h-9" aria-hidden="true">
-                        <circle cx="36" cy="40" r="28" fill="#FFF1F5" />
-                        <path d="M24 22 V34 C24 41.5 29 46 36 46 C43 46 48 41.5 48 34 V22" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
-                        <line x1="21" y1="22" x2="27" y2="22" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
-                        <line x1="45" y1="22" x2="51" y2="22" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
-                        <path d="M36 46 V55 C36 60 40 63 45 63 C49.5 63 53 60 53 55.5" fill="none" stroke="#DB2777" stroke-width="3.5" stroke-linecap="round" />
-                        <circle cx="53" cy="52" r="5" fill="#E64980" />
-                      </svg>
+                    <!-- Slot Logo Kanan Tengah (Bisa Diganti Bidan) -->
+                    <div class="w-12 h-13 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0 overflow-hidden">
+                      <img id="cardLogoRightImg" src="" alt="Logo Kanan Kartu" class="w-full h-full object-cover rounded-xl hidden" />
+                      <div id="cardLogoRightFallback" class="flex flex-col items-center justify-center">
+                        <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
+                          <circle cx="32" cy="32" r="27" fill="#FFF1F5" stroke="#F472B6" stroke-width="2" />
+                          <rect x="27" y="17" width="10" height="30" rx="3" fill="#E64980" />
+                          <rect x="17" y="27" width="30" height="10" rx="3" fill="#E64980" />
+                          <circle cx="32" cy="32" r="4" fill="#FFF1F5" />
+                        </svg>
+                        <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">BIDAN</span>
+                      </div>
                     </div>
                   </div>
 
-                  <!-- Pita Judul dengan flex items-center justify-center agar benar-benar tengah saat dicapture -->
+                  <!-- Pita Judul -->
                   <div class="flex justify-center">
-                    <div class="bg-kbMagenta text-white font-extrabold text-xs h-7 px-5 rounded-full flex items-center justify-center text-center tracking-wide leading-none">
+                    <div data-capture-pill="true" class="bg-kbMagenta text-white font-extrabold text-xs h-7 px-5 rounded-full flex items-center justify-center text-center tracking-wide">
                       KARTU AKSEPTOR KB
                     </div>
                   </div>
 
-                  <div class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
-                    <div class="flex items-start gap-1">
+                  <!-- Kotak Biodata -->
+                  <div class="bg-white rounded-2xl p-3 text-[11px] space-y-2">
+                    <div data-capture-bio-row="true" class="flex items-center gap-1">
                       <span class="w-22 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
                       <span class="font-bold">:</span>
-                      <span id="cardPasienNama" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1">Ny. Siti Aminah</span>
+                      <span id="cardPasienNama" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">Ny. Siti Aminah</span>
                     </div>
-                    <div class="flex items-start gap-1">
+                    <div data-capture-bio-row="true" class="flex items-center gap-1">
                       <span class="w-22 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
                       <span class="font-bold">:</span>
-                      <span id="cardPasienTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1">14 Mei 1995</span>
+                      <span id="cardPasienTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">14 Mei 1995</span>
                     </div>
-                    <div class="flex items-start gap-1">
+                    <div data-capture-bio-row="true" class="flex items-center gap-1">
                       <span class="w-22 font-bold text-slate-700 shrink-0">Nama Suami</span>
                       <span class="font-bold">:</span>
-                      <span id="cardPasienSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1">Tn. Budi Santoso</span>
+                      <span id="cardPasienSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">Tn. Budi Santoso</span>
                     </div>
-                    <div class="flex items-start gap-1">
+                    <div data-capture-bio-row="true" class="flex items-center gap-1">
                       <span class="w-22 font-bold text-slate-700 shrink-0">Alamat</span>
                       <span class="font-bold">:</span>
-                      <span id="cardPasienAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 leading-snug">Kp. Sawah RT 03/04, Ciputat</span>
+                      <span id="cardPasienAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5 leading-snug">Kp. Sawah RT 03/04, Ciputat</span>
                     </div>
                   </div>
 
-                  <!-- Pita Footer dengan flex items-center justify-center agar rata tengah vertikal & horizontal -->
-                  <div class="bg-kbMagenta text-white font-bold text-[10px] min-h-[28px] py-1.5 px-3 rounded-full flex items-center justify-center text-center leading-tight">
+                  <!-- Pita Footer -->
+                  <div data-capture-pill="true" class="bg-kbMagenta text-white font-bold text-[10px] min-h-[28px] py-1.5 px-3 rounded-full flex items-center justify-center text-center leading-tight">
                     Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
                   </div>
                 </div>
@@ -422,7 +432,7 @@
                 <div>
                   <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
                     <span class="text-[11px] font-extrabold text-kbMagenta uppercase tracking-wider leading-none">Riwayat Kunjungan KB</span>
-                    <span id="cardJenisKbBadge" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark h-5 px-2.5 rounded-full inline-flex items-center justify-center text-center leading-none shrink-0">Suntik KB 3 Bulan</span>
+                    <span id="cardJenisKbBadge" data-capture-pill="true" class="text-[10px] font-bold bg-pink-100 text-kbPinkDark h-5 px-2.5 rounded-full inline-flex items-center justify-center text-center shrink-0">Suntik KB 3 Bulan</span>
                   </div>
 
                   <!-- Header Tabel Diam -->
@@ -525,7 +535,7 @@
               <div class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3.5 shadow-sm text-xs leading-relaxed whitespace-pre-line relative">
                 <div id="waMessageBubble"></div>
                 <div class="text-[10px] text-slate-500 text-right mt-2 flex items-center justify-end gap-1">
-                  <span id="waTimeLabel">10:28</span>
+                  <span id="waTimeLabel">11:13</span>
                   <i class="fa-solid fa-check-double text-sky-500"></i>
                 </div>
               </div>
@@ -572,7 +582,7 @@
             </div>
             <div>
               <h2 class="font-extrabold text-slate-800 text-base sm:text-lg">Profil, Logo & Identitas Praktik Bidan</h2>
-              <p class="text-xs text-slate-500">Logo kiri atas dan identitas praktik akan tampil otomatis pada Kartu Akseptor KB Digital</p>
+              <p class="text-xs text-slate-500">Bidan/user dapat mengunggah atau mengganti sendiri logo pada kartu</p>
             </div>
           </div>
           <button type="button" onclick="resetDemoData()" class="text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 px-3 py-1.5 rounded-xl transition">
@@ -580,30 +590,87 @@
           </button>
         </div>
 
-        <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden shrink-0">
-              <img id="profLogoPreview" src="" alt="Preview Logo" class="w-full h-full object-cover hidden" />
-              <div id="profLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
-                <i class="fa-solid fa-hospital-user text-xl"></i>
-                <span class="text-[8px] font-extrabold uppercase mt-0.5">Default</span>
+        <!-- Pengaturan 3 Slot Logo Kartu -->
+        <div class="space-y-3">
+          <!-- 1. Logo Utama Kiri Atas -->
+          <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="profLogoPreview" src="" alt="Preview Logo Utama" class="w-full h-full object-cover hidden" />
+                <div id="profLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
+                  <i class="fa-solid fa-hospital-user text-lg"></i>
+                  <span class="text-[7px] font-extrabold uppercase mt-0.5">Default</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-800">Logo Utama Praktik (Kiri Atas Kartu)</div>
+                <p class="text-[11px] text-slate-500">PNG/JPG/WEBP (maks. 500 KB).</p>
               </div>
             </div>
-            <div>
-              <div class="text-xs font-extrabold text-slate-800">Logo Praktik / Klinik (Kiri Atas Kartu)</div>
-              <p class="text-[11px] text-slate-500 mt-0.5">Unggah file PNG/JPG (maks. 500 KB) atau kembali ke logo bawaan.</p>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-3 py-1.5 bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i>
+                <span>Ganti Logo</span>
+                <input type="file" id="profLogoFile" accept="image/png,image/jpeg,image/webp" onchange="handleLogoUpload(event, 'main')" class="hidden" />
+              </label>
+              <button type="button" onclick="removeCustomLogo('main')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+                Reset
+              </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <label class="cursor-pointer px-3.5 py-2 bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
-              <i class="fa-solid fa-upload"></i>
-              <span>Ganti Logo</span>
-              <input type="file" id="profLogoFile" accept="image/png,image/jpeg,image/webp" onchange="handleLogoUpload(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="removeCustomLogo()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
-              Reset Logo
-            </button>
+          <!-- 2. Logo Kiri Tengah -->
+          <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="profLogoLeftPreview" src="" alt="Preview Logo Kiri" class="w-full h-full object-cover hidden" />
+                <div id="profLogoLeftFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
+                  <i class="fa-solid fa-people-roof text-base"></i>
+                  <span class="text-[7px] font-extrabold uppercase mt-0.5">KIA & KB</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-800">Logo Kiri Tengah (Lingkaran Hijau Kiri)</div>
+                <p class="text-[11px] text-slate-500">Bisa diganti logo instansi/KB/keluarga pilihan bidan.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-3 py-1.5 bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i>
+                <span>Ganti Logo</span>
+                <input type="file" id="profLogoLeftFile" accept="image/png,image/jpeg,image/webp" onchange="handleLogoUpload(event, 'left')" class="hidden" />
+              </label>
+              <button type="button" onclick="removeCustomLogo('left')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Logo Kanan Tengah -->
+          <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 rounded-2xl bg-white border-2 border-pink-300 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="profLogoRightPreview" src="" alt="Preview Logo Kanan" class="w-full h-full object-cover hidden" />
+                <div id="profLogoRightFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center px-1">
+                  <i class="fa-solid fa-square-plus text-base"></i>
+                  <span class="text-[7px] font-extrabold uppercase mt-0.5">BIDAN</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-800">Logo Kanan Tengah (Lingkaran Hijau Kanan)</div>
+                <p class="text-[11px] text-slate-500">Bisa diganti logo klinik/organisasi bidan sendiri.</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="cursor-pointer px-3 py-1.5 bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold rounded-xl text-xs transition flex items-center gap-1.5">
+                <i class="fa-solid fa-upload"></i>
+                <span>Ganti Logo</span>
+                <input type="file" id="profLogoRightFile" accept="image/png,image/jpeg,image/webp" onchange="handleLogoUpload(event, 'right')" class="hidden" />
+              </label>
+              <button type="button" onclick="removeCustomLogo('right')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition">
+                Reset
+              </button>
+            </div>
           </div>
         </div>
 
@@ -656,7 +723,7 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'ekartu_kb_app_v10';
+    const STORAGE_KEY = 'ekartu_kb_app_v12';
 
     const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
@@ -668,7 +735,9 @@
         ig: '@bidanrina.kb',
         fb: 'Praktik Bidan Rina',
         email: 'bidanrina@gmail.com',
-        logoDataUrl: ''
+        logoDataUrl: '',
+        logoLeftDataUrl: '',
+        logoRightDataUrl: ''
       },
       activePreset: 'siti',
       patients: {
@@ -1015,31 +1084,55 @@
       ].join('\n');
     }
 
-    function renderLogoDisplay() {
-      const logoUrl = state.bidan.logoDataUrl || '';
-      const cardImg = document.getElementById('cardLogoImg');
-      const cardFallback = document.getElementById('cardLogoFallback');
-      const profImg = document.getElementById('profLogoPreview');
-      const profFallback = document.getElementById('profLogoFallback');
+    function applySingleLogoSlot(url, cardImgId, cardFallbackId, profImgId, profFallbackId) {
+      const cardImg = document.getElementById(cardImgId);
+      const cardFallback = document.getElementById(cardFallbackId);
+      const profImg = document.getElementById(profImgId);
+      const profFallback = document.getElementById(profFallbackId);
 
-      if (logoUrl) {
-        cardImg.src = logoUrl;
-        cardImg.classList.remove('hidden');
-        cardFallback.classList.add('hidden');
-        profImg.src = logoUrl;
-        profImg.classList.remove('hidden');
-        profFallback.classList.add('hidden');
-      } else {
-        cardImg.src = '';
-        cardImg.classList.add('hidden');
-        cardFallback.classList.remove('hidden');
-        profImg.src = '';
-        profImg.classList.add('hidden');
-        profFallback.classList.remove('hidden');
-      }
+      const hasLogo = Boolean(url);
+      [
+        [cardImg, cardFallback],
+        [profImg, profFallback]
+      ].forEach(([imgEl, fbEl]) => {
+        if (!imgEl || !fbEl) return;
+        if (hasLogo) {
+          imgEl.src = url;
+          imgEl.classList.remove('hidden');
+          fbEl.classList.add('hidden');
+        } else {
+          imgEl.src = '';
+          imgEl.classList.add('hidden');
+          fbEl.classList.remove('hidden');
+        }
+      });
     }
 
-    function handleLogoUpload(event) {
+    function renderLogoDisplay() {
+      applySingleLogoSlot(
+        state.bidan.logoDataUrl || '',
+        'cardLogoImg',
+        'cardLogoFallback',
+        'profLogoPreview',
+        'profLogoFallback'
+      );
+      applySingleLogoSlot(
+        state.bidan.logoLeftDataUrl || '',
+        'cardLogoLeftImg',
+        'cardLogoLeftFallback',
+        'profLogoLeftPreview',
+        'profLogoLeftFallback'
+      );
+      applySingleLogoSlot(
+        state.bidan.logoRightDataUrl || '',
+        'cardLogoRightImg',
+        'cardLogoRightFallback',
+        'profLogoRightPreview',
+        'profLogoRightFallback'
+      );
+    }
+
+    function handleLogoUpload(event, slot) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (file.size > 512000) {
@@ -1049,7 +1142,10 @@
       }
       const reader = new FileReader();
       reader.onload = function(e) {
-        state.bidan.logoDataUrl = e.target.result;
+        if (slot === 'left') state.bidan.logoLeftDataUrl = e.target.result;
+        else if (slot === 'right') state.bidan.logoRightDataUrl = e.target.result;
+        else state.bidan.logoDataUrl = e.target.result;
+
         saveState();
         renderLogoDisplay();
         renderCardAndWa();
@@ -1058,10 +1154,20 @@
       reader.readAsDataURL(file);
     }
 
-    function removeCustomLogo() {
-      state.bidan.logoDataUrl = '';
-      const inputFile = document.getElementById('profLogoFile');
-      if (inputFile) inputFile.value = '';
+    function removeCustomLogo(slot) {
+      if (slot === 'left') {
+        state.bidan.logoLeftDataUrl = '';
+        const f = document.getElementById('profLogoLeftFile');
+        if (f) f.value = '';
+      } else if (slot === 'right') {
+        state.bidan.logoRightDataUrl = '';
+        const f = document.getElementById('profLogoRightFile');
+        if (f) f.value = '';
+      } else {
+        state.bidan.logoDataUrl = '';
+        const f = document.getElementById('profLogoFile');
+        if (f) f.value = '';
+      }
       saveState();
       renderLogoDisplay();
       renderCardAndWa();
@@ -1144,6 +1250,27 @@
         backgroundColor: '#FFF5F8',
         onclone: (clonedDoc) => {
           clonedDoc.querySelectorAll('[data-capture-hide="true"]').forEach(el => el.remove());
+
+          clonedDoc.querySelectorAll('[data-capture-pill="true"]').forEach(pill => {
+            pill.style.display = 'flex';
+            pill.style.alignItems = 'center';
+            pill.style.justifyContent = 'center';
+            pill.style.lineHeight = '1';
+            pill.style.paddingTop = '0';
+            pill.style.paddingBottom = '2px';
+          });
+
+          clonedDoc.querySelectorAll('[data-capture-bio-row="true"]').forEach(row => {
+            row.style.display = 'flex';
+            row.style.alignItems = 'center';
+            const valueSpan = row.children[2];
+            if (valueSpan) {
+              valueSpan.style.display = 'flex';
+              valueSpan.style.alignItems = 'center';
+              valueSpan.style.lineHeight = '1.25';
+              valueSpan.style.paddingBottom = '3px';
+            }
+          });
         }
       });
     }
