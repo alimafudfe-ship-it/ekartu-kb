@@ -5613,10 +5613,11 @@
       });
     });
 
-    const waBtn = document.getElementById('btnConfirmOrderWa');
+const waBtn = document.getElementById('btnConfirmOrderWa');
     if (waBtn && !waBtn.dataset.waBound) {
       waBtn.dataset.waBound = 'true';
-      waBtn.addEventListener('click', () => {
+      waBtn.addEventListener('click', (e) => {
+        e.preventDefault();
         const pkg = PACKAGES[selectedPlanId] || PACKAGES.yearly;
         const namaBidan =
           (typeof state !== 'undefined' && state.bidan && state.bidan.nama) || 'Bidan Praktik';
@@ -5637,7 +5638,10 @@
         ].join('\n');
 
         const url = `https://wa.me/${WA_OWNER}?text=${encodeURIComponent(msg)}`;
-        window.open(url, '_blank', 'noopener,noreferrer');
+        const opened = window.open(url, '_blank', 'noopener,noreferrer');
+        if (!opened) {
+          window.location.href = url;
+        }
       });
     }
 
