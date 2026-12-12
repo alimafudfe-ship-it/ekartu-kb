@@ -5826,5 +5826,291 @@
     setTimeout(renderDeviceIdBoxInModal, 300);
   })();
 </script>
+<!-- BLOK GENERATOR KODE AKTIVASI PEMILIK & VERIFIKASI KODE PER ID PERANGKAT -->
+<script>
+  (function initOwnerActivationCodeGeneratorAndVerifier() {
+    const DEVICE_ID_KEY = 'ekartu_kb_device_id_v1';
+    const ACTIVATION_KEY = 'ekartu_kb_license_state_v1';
+    const OWNER_PIN = '1234'; // Silakan ganti PIN pemilik sesuai keinginan Anda
+    const SECRET_SALT = 'EKARTU_KB_BIDAN_2026_SALT';
+
+    const PLAN_CODES = {
+      monthly: 'BLN',
+      yearly: 'THN',
+      lifetime: 'PRM'
+    };
+
+    const PLAN_LABELS = {
+      monthly: 'Bulanan (Rp 29.000 / bulan)',
+      yearly: 'Tahunan (Rp 199.000 / tahun)',
+      lifetime: 'Permanen (Rp 399.000 / permanen)'
+    };
+
+    function getDeviceId() {
+      try {
+        return localStorage.getItem(DEVICE_ID_KEY) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function simpleHash(str) {
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch + i;
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(-6);
+      const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+      return `${part1}-${part2}`;
+    }
+
+    function generateActivationCodeForDevice(deviceId, planId) {
+      const cleanDev = String(deviceId || '').trim().toUpperCase();
+      const validPlan = PLAN_CODES[planId] ? planId : 'yearly';
+      if (!cleanDev) return '';
+      const prefix = PLAN_CODES[validPlan];
+      const digest = simpleHash(`${cleanDev}|${validPlan}|${SECRET_SALT}`);
+      return `KB-${prefix}-${digest}`;
+    }
+
+    function detectPlanFromCode(codeStr) {
+      const normalized = String(codeStr || '').trim().toUpperCase();
+      const match = normalized.match(/^KB-(BLN|THN|PRM)-([A-Z0-9]{6}-[A-Z0-9]{4})$/);
+      if (!match) return null;
+      const codePrefix = match[1];
+      const entry = Object.entries(PLAN_CODES).find(([, pfx]) => pfx === codePrefix);
+      return entry ? entry[0] : null;
+    }
+
+    function isValidCodeForDevice(codeStr, deviceId) {
+      const normalized = String(codeStr || '').trim().toUpperCase();
+      const planId = detectPlanFromCode(normalized);
+      if (!planId || !deviceId) return null;
+      const expected = generateActivationCodeForDevice(deviceId, planId);
+      return normalized === expected ? planId : null;
+    }
+
+    function saveActivatedLicense(planId, deviceId, codeStr) {
+      const now = new Date();
+      let expiresAt = null;
+      if (planId === 'monthly') {
+        const d = new Date(now);
+        d.setDate(d.getDate() + 30);
+        expiresAt = d.toISOString();
+      } else if (planId === 'yearly') {
+        const d = new Date(now);
+        d.setDate(d.getDate() + 365);
+        expiresAt = d.toISOString();
+      }
+
+      const payload = {
+        active: true,
+        plan: planId,
+        deviceId: String(deviceId || '').trim().toUpperCase(),
+        code: String(codeStr || '').trim().toUpperCase(),
+        activatedAt: now.toISOString(),
+        expiresAt
+      };
+      localStorage.setItem(ACTIVATION_KEY, JSON.stringify(payload));
+    }
+
+    function enhancePurchaseModalWithCodeInputAndOwnerGenerator() {
+      const modal = document.getElementById('buyAppSubscriptionModal');
+      if (!modal) return;
+
+      const currentDevId = getDeviceId();
+
+      // 1. Tambahkan kolom input Kode Aktivasi pembeli jika belum ada
+      if (!document.getElementById('buyerActivationCodeSection')) {
+        const activateBtn = document.getElementById('btnActivateSelectedPlan');
+        const codeBox = document.createElement('div');
+        codeBox.id = 'buyerActivationCodeSection';
+        codeBox.className = 'bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2';
+        codeBox.innerHTML = `
+          <label for="inputBuyerActivationCode" class="block text-xs font-extrabold text-slate-800">
+            Masukkan Kode Aktivasi dari Pemilik Aplikasi
+          </label>
+          <input
+            type="text"
+            id="inputBuyerActivationCode"
+            placeholder="Contoh: KB-THN-XXXXXX-XXXX"
+            class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-300 text-xs font-extrabold uppercase tracking-wider text-slate-800"
+          />
+          <div id="buyerCodeFeedback" class="text-[11px] font-bold text-slate-500">
+            Kirim ID Perangkat ke WA 085697834766 setelah transfer untuk menerima kode aktivasi.
+          </div>
+        `;
+
+        if (activateBtn && activateBtn.parentNode) {
+          activateBtn.parentNode.insertBefore(codeBox, activateBtn);
+        } else {
+          modal.firstElementChild?.appendChild(codeBox);
+        }
+
+        // Ganti listener tombol aktivasi agar memverifikasi kode sesuai ID perangkat
+        if (activateBtn) {
+          const cleanBtn = activateBtn.cloneNode(true);
+          cleanBtn.textContent = 'Verifikasi & Aktifkan Kode';
+          activateBtn.parentNode.replaceChild(cleanBtn, activateBtn);
+
+          cleanBtn.addEventListener('click', () => {
+            const codeInput = document.getElementById('inputBuyerActivationCode');
+            const feedback = document.getElementById('buyerCodeFeedback');
+            const devId = getDeviceId();
+            const enteredCode = (codeInput?.value || '').trim().toUpperCase();
+
+            const matchedPlan = isValidCodeForDevice(enteredCode, devId);
+            if (!matchedPlan) {
+              if (feedback) {
+                feedback.textContent = 'Kode aktivasi tidak valid atau tidak sesuai dengan ID Perangkat ini.';
+                feedback.className = 'text-[11px] font-extrabold text-rose-600';
+              }
+              if (typeof showToast === 'function') {
+                showToast('Kode aktivasi tidak cocok dengan ID perangkat ini.', 'info');
+              }
+              return;
+            }
+
+            saveActivatedLicense(matchedPlan, devId, enteredCode);
+            if (feedback) {
+              feedback.textContent = `Aktif! Paket ${PLAN_LABELS[matchedPlan]} terikat ke ${devId}.`;
+              feedback.className = 'text-[11px] font-extrabold text-emerald-700';
+            }
+
+            const trialText = document.getElementById('trialQuotaText');
+            if (trialText) {
+              trialText.innerHTML = `<span class="text-emerald-700 font-extrabold"><i class="fa-solid fa-circle-check mr-1"></i>Lisensi Aktif: ${PLAN_LABELS[matchedPlan]}</span>`;
+            }
+
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (typeof showToast === 'function') {
+              showToast(`Aplikasi aktif untuk paket ${PLAN_LABELS[matchedPlan]}!`);
+            }
+          });
+        }
+      }
+
+      // 2. Tambahkan Panel Generator Pemilik (tersembunyi, muncul setelah klik 5x label ID Perangkat)
+      if (!document.getElementById('ownerCodeGeneratorPanel')) {
+        const ownerPanel = document.createElement('div');
+        ownerPanel.id = 'ownerCodeGeneratorPanel';
+        ownerPanel.className = 'bg-slate-900 text-white rounded-2xl p-3.5 space-y-2.5 hidden border border-slate-700';
+        ownerPanel.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+              Mode Pemilik: Generator Kode Aktivasi
+            </span>
+            <button type="button" id="btnCloseOwnerPanel" class="text-[11px] text-slate-300 hover:text-white font-bold">
+              Tutup
+            </button>
+          </div>
+          <div>
+            <label for="ownerTargetDeviceId" class="block text-[11px] font-bold text-slate-300 mb-1">
+              ID Perangkat Pembeli (HP / PC)
+            </label>
+            <input
+              type="text"
+              id="ownerTargetDeviceId"
+              value="${currentDevId}"
+              placeholder="Tempel ID perangkat pembeli, misal: PC-XXXX-XXXX"
+              class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-extrabold uppercase text-white focus:outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label for="ownerTargetPlan" class="block text-[11px] font-bold text-slate-300 mb-1">
+              Paket yang Dibeli
+            </label>
+            <select
+              id="ownerTargetPlan"
+              class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-white focus:outline-none focus:border-amber-400"
+            >
+              <option value="monthly">Bulanan — Rp 29.000 / bulan</option>
+              <option value="yearly" selected>Tahunan — Rp 199.000 / tahun</option>
+              <option value="lifetime">Permanen — Rp 399.000 / permanen</option>
+            </select>
+          </div>
+          <button type="button" id="btnGenerateOwnerCode" class="w-full py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
+            Buat Kode Aktivasi
+          </button>
+          <div id="ownerGeneratedCodeBox" class="hidden bg-slate-800 border border-amber-400/50 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <code id="ownerGeneratedCodeText" class="text-xs font-extrabold text-amber-300 select-all"></code>
+            <button type="button" id="btnCopyGeneratedCode" class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-extrabold shrink-0">
+              Salin Kode
+            </button>
+          </div>
+        `;
+
+        modal.firstElementChild?.appendChild(ownerPanel);
+
+        document.getElementById('btnCloseOwnerPanel').addEventListener('click', () => {
+          ownerPanel.classList.add('hidden');
+        });
+
+        document.getElementById('btnGenerateOwnerCode').addEventListener('click', () => {
+          const targetDev = (document.getElementById('ownerTargetDeviceId')?.value || '').trim().toUpperCase();
+          const targetPlan = document.getElementById('ownerTargetPlan')?.value || 'yearly';
+          const outBox = document.getElementById('ownerGeneratedCodeBox');
+          const outText = document.getElementById('ownerGeneratedCodeText');
+
+          if (!targetDev) {
+            if (typeof showToast === 'function') showToast('Masukkan ID perangkat pembeli terlebih dahulu.', 'info');
+            return;
+          }
+
+          const generated = generateActivationCodeForDevice(targetDev, targetPlan);
+          if (outText) outText.textContent = generated;
+          if (outBox) outBox.classList.remove('hidden');
+        });
+
+        document.getElementById('btnCopyGeneratedCode').addEventListener('click', () => {
+          const codeStr = document.getElementById('ownerGeneratedCodeText')?.textContent || '';
+          if (!codeStr) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codeStr).catch(() => {});
+          }
+          if (typeof showToast === 'function') showToast(`Kode ${codeStr} disalin!`);
+        });
+      }
+
+      // 3. Pemicu rahasia pemilik: klik 5x pada kartu ID Perangkat di modal
+      const devCard = document.getElementById('deviceIdInfoCard');
+      if (devCard && !devCard.dataset.ownerTriggerBound) {
+        devCard.dataset.ownerTriggerBound = 'true';
+        let tapCount = 0;
+        let lastTapTime = 0;
+
+        devCard.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'btnCopyDeviceId') return;
+          const now = Date.now();
+          if (now - lastTapTime > 1500) tapCount = 0;
+          lastTapTime = now;
+          tapCount += 1;
+
+          if (tapCount >= 5) {
+            tapCount = 0;
+            const pin = prompt('Masukkan PIN Pemilik Aplikasi:');
+            if (pin === OWNER_PIN) {
+              const panel = document.getElementById('ownerCodeGeneratorPanel');
+              const devInput = document.getElementById('ownerTargetDeviceId');
+              if (devInput && !devInput.value) devInput.value = getDeviceId();
+              if (panel) panel.classList.remove('hidden');
+            } else if (pin !== null) {
+              if (typeof showToast === 'function') showToast('PIN pemilik salah.', 'info');
+            }
+          }
+        });
+      }
+    }
+
+    enhancePurchaseModalWithCodeInputAndOwnerGenerator();
+    setTimeout(enhancePurchaseModalWithCodeInputAndOwnerGenerator, 350);
+  })();
+</script>
 </body>
 </html>
