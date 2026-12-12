@@ -6371,5 +6371,175 @@
     });
   })();
 </script>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Kode Aktivasi — Pemilik e-Kartu KB Bidan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+    <div class="border-b border-slate-800 pb-4">
+      <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-amber-400/15 text-amber-300 mb-2">
+        Khusus Pemilik Aplikasi
+      </span>
+      <h1 class="text-lg font-extrabold text-white">Generator Kode Aktivasi e-Kartu KB</h1>
+      <p class="text-xs text-slate-400 mt-1">
+        Masukkan ID Perangkat (HP / PC) yang dikirim pembeli beserta paket yang dibayar.
+      </p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label for="buyerDeviceId" class="block text-xs font-bold text-slate-300 mb-1.5">
+          ID Perangkat Pembeli (HP / PC)
+        </label>
+        <input
+          type="text"
+          id="buyerDeviceId"
+          placeholder="Contoh: PC-A9F2-8K1L atau HP-4M7P-2Q9X"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-extrabold uppercase tracking-wider text-white"
+        />
+      </div>
+
+      <div>
+        <label for="buyerPlan" class="block text-xs font-bold text-slate-300 mb-1.5">
+          Paket Langganan / Pembelian
+        </label>
+        <select
+          id="buyerPlan"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-bold text-white"
+        >
+          <option value="monthly">Bulanan — Rp 29.000 / bulan</option>
+          <option value="yearly" selected>Tahunan — Rp 199.000 / tahun</option>
+          <option value="lifetime">Permanen — Rp 399.000 / permanen</option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        id="btnGenerate"
+        class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition"
+      >
+        Generate Kode Aktivasi
+      </button>
+    </div>
+
+    <div id="resultBox" class="hidden bg-slate-800/90 border border-amber-400/40 rounded-2xl p-4 space-y-3">
+      <div>
+        <div class="text-[11px] font-bold text-slate-400">Kode Aktivasi Pembeli</div>
+        <div id="generatedCode" class="text-base font-extrabold text-amber-300 tracking-wider mt-0.5 select-all"></div>
+      </div>
+
+      <div class="flex gap-2">
+        <button
+          type="button"
+          id="btnCopyCode"
+          class="flex-1 py-2 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition"
+        >
+          Salin Kode
+        </button>
+        <button
+          type="button"
+          id="btnCopyWaReply"
+          class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+        >
+          Salin Pesan Balasan WA
+        </button>
+      </div>
+      <div id="copyFeedback" class="text-[11px] text-emerald-400 font-semibold hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SECRET_SALT = 'EKARTU_KB_BIDAN_2026_SALT';
+      const PLAN_PREFIX = {
+        monthly: 'BLN',
+        yearly: 'THN',
+        lifetime: 'PRM'
+      };
+      const PLAN_TEXT = {
+        monthly: 'Bulanan (Rp 29.000 / bulan)',
+        yearly: 'Tahunan (Rp 199.000 / tahun)',
+        lifetime: 'Permanen (Rp 399.000 / permanen)'
+      };
+
+      function simpleHash(str) {
+        let h1 = 0x811c9dc5;
+        let h2 = 0x01000193;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 ^= ch;
+          h1 = Math.imul(h1, 0x01000193);
+          h2 ^= ch + i;
+          h2 = Math.imul(h2, 0x85ebca6b);
+        }
+        const part1 = (h1 >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(-6);
+        const part2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+        return `${part1}-${part2}`;
+      }
+
+      function generateCode(deviceId, planId) {
+        const cleanDev = String(deviceId || '').trim().toUpperCase();
+        const validPlan = PLAN_PREFIX[planId] ? planId : 'yearly';
+        if (!cleanDev) return '';
+        return `KB-${PLAN_PREFIX[validPlan]}-${simpleHash(`${cleanDev}|${validPlan}|${SECRET_SALT}`)}`;
+      }
+
+      let lastDevice = '';
+      let lastPlan = 'yearly';
+      let lastCode = '';
+
+      document.getElementById('btnGenerate').addEventListener('click', () => {
+        const dev = (document.getElementById('buyerDeviceId').value || '').trim().toUpperCase();
+        const plan = document.getElementById('buyerPlan').value || 'yearly';
+        const feedback = document.getElementById('copyFeedback');
+        feedback.classList.add('hidden');
+
+        if (!dev) {
+          alert('Silakan masukkan ID Perangkat pembeli terlebih dahulu.');
+          return;
+        }
+
+        const code = generateCode(dev, plan);
+        lastDevice = dev;
+        lastPlan = plan;
+        lastCode = code;
+
+        document.getElementById('generatedCode').textContent = code;
+        document.getElementById('resultBox').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCopyCode').addEventListener('click', () => {
+        if (!lastCode) return;
+        navigator.clipboard?.writeText(lastCode).catch(() => {});
+        const feedback = document.getElementById('copyFeedback');
+        feedback.textContent = `Kode ${lastCode} berhasil disalin.`;
+        feedback.classList.remove('hidden');
+      });
+
+      document.getElementById('btnCopyWaReply').addEventListener('click', () => {
+        if (!lastCode) return;
+        const reply = [
+          'Pembayaran telah diterima, terima kasih.',
+          '',
+          `• ID Perangkat   : *${lastDevice}*`,
+          `• Paket Aktif    : *${PLAN_TEXT[lastPlan]}*`,
+          `• Kode Aktivasi  : *${lastCode}*`,
+          '',
+          'Silakan tempel kode aktivasi di kolom aktivasi pada aplikasi Anda.'
+        ].join('\n');
+        navigator.clipboard?.writeText(reply).catch(() => {});
+        const feedback = document.getElementById('copyFeedback');
+        feedback.textContent = 'Pesan balasan WA berhasil disalin.';
+        feedback.classList.remove('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
 </body>
 </html>
