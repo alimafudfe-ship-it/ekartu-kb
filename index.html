@@ -6238,5 +6238,71 @@
     setTimeout(applyRoleVisibility, 300);
   })();
 </script>
+<!-- BLOK JALUR CEPAT MEMBUKA PANEL PROSES ID HP/PC PEMILIK -->
+<script>
+  (function ensureDirectOwnerGeneratorAccess() {
+    const OWNER_MODE_KEY = 'ekartu_kb_owner_session_v1';
+    const OWNER_PIN = '1234';
+
+    function openOwnerIdProcessor() {
+      try {
+        sessionStorage.setItem(OWNER_MODE_KEY, '1');
+      } catch (e) {}
+
+      const buyModal = document.getElementById('buyAppSubscriptionModal');
+      if (buyModal) {
+        buyModal.classList.remove('hidden');
+        buyModal.classList.add('flex');
+      }
+
+      const ownerPanel = document.getElementById('ownerCodeGeneratorPanel');
+      if (ownerPanel) {
+        ownerPanel.classList.remove('hidden');
+        ownerPanel.style.removeProperty('display');
+      }
+
+      const roleText = document.getElementById('roleStatusText');
+      const toggleBtn = document.getElementById('btnToggleOwnerRole');
+      if (roleText) {
+        roleText.textContent = 'Mode: Pemilik Aplikasi';
+        roleText.className = 'font-extrabold text-emerald-700';
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = 'Keluar Mode Pemilik';
+      }
+    }
+
+    function addFooterOwnerTrigger() {
+      const footer = document.querySelector('footer');
+      if (!footer || document.getElementById('footerOwnerOpenBtn')) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'footerOwnerOpenBtn';
+      btn.className = 'ml-2 underline font-semibold text-slate-500 hover:text-slate-800';
+      btn.textContent = 'Generator ID';
+      btn.addEventListener('click', () => {
+        try {
+          if (sessionStorage.getItem(OWNER_MODE_KEY) === '1') {
+            openOwnerIdProcessor();
+            return;
+          }
+        } catch (e) {}
+
+        const pin = prompt('Masukkan PIN Pemilik Aplikasi:');
+        if (pin === OWNER_PIN) {
+          openOwnerIdProcessor();
+        } else if (pin !== null && typeof showToast === 'function') {
+          showToast('PIN pemilik salah.', 'info');
+        }
+      });
+
+      footer.appendChild(btn);
+    }
+
+    addFooterOwnerTrigger();
+    setTimeout(addFooterOwnerTrigger, 300);
+  })();
+</script>
 </body>
 </html>
