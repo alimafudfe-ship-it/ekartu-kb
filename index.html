@@ -5072,5 +5072,174 @@
     setTimeout(ensureManualInputUi, 700);
   })();
 </script>
+<!-- BLOK SINKRONISASI JENIS LAYANAN MANUAL KE DAFTAR TARIF & REKAP LAPORAN -->
+<script>
+  (function syncManualJenisKbToTariffAndReport() {
+    const TARIFF_STORAGE_KEY = 'ekartu_kb_service_tariffs_v1';
+    const CUSTOM_VALUE = '__manual__';
+
+    function loadStoredTariffs() {
+      try {
+        const raw = localStorage.getItem(TARIFF_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveStoredTariffs(map) {
+      try {
+        localStorage.setItem(TARIFF_STORAGE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function registerServiceToTariff(serviceName, defaultPrice) {
+      const cleanName = String(serviceName || '').trim();
+      if (!cleanName || cleanName === CUSTOM_VALUE || cleanName === 'Layanan KB') return;
+
+      const tariffs = loadStoredTariffs();
+      if (!(cleanName in tariffs)) {
+        tariffs[cleanName] = Math.max(0, Number(defaultPrice) || 0);
+        saveStoredTariffs(tariffs);
+      }
+    }
+
+    function ensureTariffRowInDom(serviceName, defaultPrice) {
+      const wrap = document.getElementById('serviceTariffInputs');
+      if (!wrap) return;
+
+      const cleanName = String(serviceName || '').trim();
+      if (!cleanName || cleanName === CUSTOM_VALUE) return;
+
+      const exists = Array.from(wrap.querySelectorAll('[data-tariff-service]')).some(
+        (el) => (el.getAttribute('data-tariff-service') || '').trim() === cleanName
+      );
+      if (exists) return;
+
+      const tariffs = loadStoredTariffs();
+      const val = cleanName in tariffs ? Number(tariffs[cleanName]) || 0 : Math.max(0, Number(defaultPrice) || 0);
+      const safeId = 'tariff_' + encodeURIComponent(cleanName);
+
+      const row = document.createElement('div');
+      row.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-slate-200';
+      row.innerHTML = `
+        <label for="${safeId}" class="text-xs font-bold text-slate-700 truncate">${cleanName}</label>
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="text-[11px] font-bold text-slate-400">Rp</span>
+          <input
+            id="${safeId}"
+            type="number"
+            min="0"
+            step="5000"
+            data-tariff-service="${cleanName.replace(/"/g, '&quot;')}"
+            value="${val}"
+            class="w-28 px-2 py-1 rounded-lg border border-slate-200 text-right text-xs font-extrabold text-slate-800 focus:outline-none focus:border-emerald-600"
+          />
+        </div>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function syncAllManualServices() {
+      const tariffs = loadStoredTariffs();
+      let changed = false;
+
+      // 1. Cek nilai manual yang sedang aktif di form
+      const selectEl = document.getElementById('inputJenisKb');
+      const manualInput = document.getElementById('inputJenisKbManual');
+      const nominalInput = document.getElementById('inputNominalBayar');
+      const currentNominal = Math.max(0, Number(String(nominalInput?.value || '0').replace(/\D+/g, '')) || 0);
+
+      if (selectEl && selectEl.value === CUSTOM_VALUE && manualInput) {
+        const typed = manualInput.value.trim();
+        if (typed && !(typed in tariffs)) {
+          tariffs[typed] = currentNominal;
+          changed = true;
+        }
+      }
+
+      // 2. Cek seluruh riwayat & jenisKb pasien yang tersimpan di state
+      if (typeof state !== 'undefined' && state.patients) {
+        Object.values(state.patients).forEach((p) => {
+          if (!p) return;
+          const mainSvc = String(p.jenisKb || '').trim();
+          if (mainSvc && mainSvc !== CUSTOM_VALUE && !(mainSvc in tariffs)) {
+            tariffs[mainSvc] = 0;
+            changed = true;
+          }
+          if (Array.isArray(p.history)) {
+            p.history.forEach((h) => {
+              const hSvc = String((h && h.jenisKb) || mainSvc || '').trim();
+              if (hSvc && hSvc !== CUSTOM_VALUE && !(hSvc in tariffs)) {
+                tariffs[hSvc] = 0;
+                changed = true;
+              }
+            });
+          }
+        });
+      }
+
+      if (changed) {
+        saveStoredTariffs(tariffs);
+      }
+
+      Object.entries(tariffs).forEach(([svc, price]) => {
+        ensureTariffRowInDom(svc, price);
+      });
+    }
+
+    const formEl = document.getElementById('examForm');
+    if (formEl && !formEl.dataset.syncTariffManualBound) {
+      formEl.dataset.syncTariffManualBound = 'true';
+
+      formEl.addEventListener('submit', () => {
+        const selectEl = document.getElementById('inputJenisKb');
+        const manualInput = document.getElementById('inputJenisKbManual');
+        const nominalInput = document.getElementById('inputNominalBayar');
+        const nominalVal = Math.max(0, Number(String(nominalInput?.value || '0').replace(/\D+/g, '')) || 0);
+
+        const resolvedName =
+          selectEl && selectEl.value === CUSTOM_VALUE
+            ? (manualInput?.value || '').trim()
+            : (selectEl?.value || '').trim();
+
+        if (resolvedName) {
+          registerServiceToTariff(resolvedName, nominalVal);
+
+          // Pastikan item riwayat terbaru menyimpan jenisKb aktual agar langsung masuk rekap per layanan
+          setTimeout(() => {
+            if (typeof state !== 'undefined' && state.patients) {
+              const pKey = state.activePreset && state.activePreset !== 'baru' ? state.activePreset : 'siti';
+              const patient = state.patients[pKey];
+              if (patient) {
+                patient.jenisKb = resolvedName;
+                if (Array.isArray(patient.history) && patient.history.length > 0) {
+                  patient.history[patient.history.length - 1].jenisKb = resolvedName;
+                }
+                if (typeof saveState === 'function') saveState();
+              }
+            }
+            syncAllManualServices();
+            if (typeof renderCardAndWa === 'function') renderCardAndWa();
+          }, 20);
+        }
+      }, true);
+    }
+
+    const prevSwitchTab = window.switchTab;
+    if (typeof prevSwitchTab === 'function') {
+      window.switchTab = function(tabId) {
+        prevSwitchTab(tabId);
+        if (tabId === 'tab-laporan') {
+          syncAllManualServices();
+        }
+      };
+    }
+
+    syncAllManualServices();
+    setTimeout(syncAllManualServices, 350);
+  })();
+</script>
 </body>
 </html>
