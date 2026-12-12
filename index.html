@@ -5685,5 +5685,146 @@
     setTimeout(ensureTrialBadgeOnForm, 300);
   })();
 </script>
+<!-- BLOK ID PERANGKAT (HP / PC) & IKATAN LISENSI KE PERANGKAT -->
+<script>
+  (function initDeviceIdAndBinding() {
+    const DEVICE_ID_KEY = 'ekartu_kb_device_id_v1';
+    const ACTIVATION_KEY = 'ekartu_kb_license_state_v1';
+
+    function generateDeviceId() {
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+      const prefix = isMobile ? 'HP' : 'PC';
+      const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase() +
+        '-' + Date.now().toString(36).slice(-4).toUpperCase();
+      return `${prefix}-${randomPart}`;
+    }
+
+    function getOrCreateDeviceId() {
+      let id = '';
+      try {
+        id = localStorage.getItem(DEVICE_ID_KEY) || '';
+      } catch (e) {}
+      if (!id) {
+        id = generateDeviceId();
+        try {
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        } catch (e) {}
+      }
+      return id;
+    }
+
+    const deviceId = getOrCreateDeviceId();
+
+    function isLicenseBoundToThisDevice() {
+      try {
+        const raw = localStorage.getItem(ACTIVATION_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.active) return false;
+        if (parsed.deviceId && parsed.deviceId !== deviceId) {
+          return false;
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function attachDeviceIdToLicense() {
+      try {
+        const raw = localStorage.getItem(ACTIVATION_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.active) {
+          parsed.deviceId = deviceId;
+          localStorage.setItem(ACTIVATION_KEY, JSON.stringify(parsed));
+        }
+      } catch (e) {}
+    }
+
+    function renderDeviceIdBoxInModal() {
+      const modal = document.getElementById('buyAppSubscriptionModal');
+      if (!modal || document.getElementById('deviceIdInfoCard')) return;
+
+      const infoCard = document.createElement('div');
+      infoCard.id = 'deviceIdInfoCard';
+      infoCard.className = 'bg-pink-50/70 border border-pink-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs';
+      infoCard.innerHTML = `
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">ID Perangkat (HP / PC)</div>
+          <div id="currentDeviceIdCode" class="font-extrabold text-slate-800 text-xs sm:text-sm tracking-wide truncate">${deviceId}</div>
+        </div>
+        <button type="button" id="btnCopyDeviceId" class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 border border-pink-300 text-kbPinkDark font-extrabold text-[11px] shrink-0 transition">
+          Salin ID
+        </button>
+      `;
+
+      const paymentBox = modal.querySelector('div.bg-slate-50.border.border-slate-200');
+      if (paymentBox && paymentBox.parentNode) {
+        paymentBox.parentNode.insertBefore(infoCard, paymentBox);
+      } else {
+        modal.firstElementChild?.appendChild(infoCard);
+      }
+
+      document.getElementById('btnCopyDeviceId').addEventListener('click', () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(deviceId).catch(() => {});
+        }
+        if (typeof showToast === 'function') {
+          showToast(`ID Perangkat ${deviceId} disalin!`);
+        }
+      });
+
+      const activateBtn = document.getElementById('btnActivateSelectedPlan');
+      if (activateBtn && !activateBtn.dataset.deviceBindBound) {
+        activateBtn.dataset.deviceBindBound = 'true';
+        activateBtn.addEventListener('click', () => {
+          setTimeout(attachDeviceIdToLicense, 30);
+        });
+      }
+
+      const orderWaBtn = document.getElementById('btnConfirmOrderWa');
+      if (orderWaBtn && !orderWaBtn.dataset.deviceWaBound) {
+        orderWaBtn.dataset.deviceWaBound = 'true';
+        orderWaBtn.addEventListener('click', (e) => {
+          const cardText = modal.querySelector('.plan-choice-card.border-2')?.innerText || '';
+          const planMatch = cardText.match(/(Bulanan|Tahunan|Permanen)/i);
+          const planName = planMatch ? planMatch[1] : 'Tahunan';
+          const priceMap = {
+            Bulanan: 'Rp 29.000 / bulan',
+            Tahunan: 'Rp 199.000 / tahun',
+            Permanen: 'Rp 399.000 / permanen'
+          };
+          const priceLabel = priceMap[planName] || 'Rp 199.000 / tahun';
+          const namaBidan = (typeof state !== 'undefined' && state.bidan && state.bidan.nama) || 'Bidan Praktik';
+
+          const msg = [
+            'Halo *Ali Mafud*, saya ingin membeli aplikasi *e-Kartu KB Bidan*.',
+            '',
+            `• ID Perangkat : *${deviceId}*`,
+            `• Paket Pilihan : *${planName} (${priceLabel})*`,
+            `• Nama Praktik  : *${namaBidan}*`,
+            `• Rekening Bayar: *BRI: 091901036207538 (a.n. Ali Mafud)*`,
+            '',
+            'Mohon info lanjut untuk aktivasi paketnya. Terima kasih.'
+          ].join('\n');
+
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          const url = `https://wa.me/6285697834766?text=${encodeURIComponent(msg)}`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }, true);
+      }
+    }
+
+    window.getKartuKbDeviceId = getOrCreateDeviceId;
+    window.isKartuKbLicenseValidForDevice = isLicenseBoundToThisDevice;
+
+    attachDeviceIdToLicense();
+    renderDeviceIdBoxInModal();
+    setTimeout(renderDeviceIdBoxInModal, 300);
+  })();
+</script>
 </body>
 </html>
