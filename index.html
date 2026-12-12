@@ -5265,5 +5265,100 @@
     setTimeout(cleanPatientSelectorUi, 600);
   })();
 </script>
+<!-- BLOK PERBAIKAN DROPDOWN PERIODE: JANUARI - DESEMBER OTOMATIS SESUAI TAHUN REAL PRAKTIK -->
+<script>
+  (function fixFullYearJanDecPeriodFilter() {
+    const MONTH_NAMES_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    function getRealPracticeYears() {
+      const yearsSet = new Set();
+      const currentYear = new Date().getFullYear();
+      yearsSet.add(currentYear);
+
+      if (typeof state !== 'undefined' && state.patients) {
+        Object.values(state.patients).forEach((p) => {
+          if (!p || !Array.isArray(p.history)) return;
+          p.history.forEach((h) => {
+            const tgl = String((h && h.tanggal) || '');
+            const match = tgl.match(/^(\d{4})-\d{2}/);
+            if (match) {
+              const yr = Number(match[1]);
+              if (yr >= 2000 && yr <= 2100) {
+                yearsSet.add(yr);
+              }
+            }
+          });
+        });
+      }
+
+      // Urutkan tahun secara menaik (misal: 2026, 2027, dst.)
+      return Array.from(yearsSet).sort((a, b) => a - b);
+    }
+
+    function populateJanToDecOptions() {
+      const selectEl = document.getElementById('realRevenueMonthFilter');
+      if (!selectEl) return;
+
+      const prevValue = selectEl.value || 'all';
+      const years = getRealPracticeYears();
+
+      const optionsHtml = ['<option value="all">Semua Periode</option>'];
+
+      years.forEach((yr) => {
+        for (let m = 1; m <= 12; m++) {
+          const mm = String(m).padStart(2, '0');
+          const ym = `${yr}-${mm}`;
+          const label = `${MONTH_NAMES_ID[m - 1]} ${yr}`;
+          optionsHtml.push(`<option value="${ym}">${label}</option>`);
+        }
+      });
+
+      const nextHtml = optionsHtml.join('');
+      if (selectEl.innerHTML !== nextHtml) {
+        selectEl.innerHTML = nextHtml;
+      }
+
+      const hasPrev = Array.from(selectEl.options).some((opt) => opt.value === prevValue);
+      selectEl.value = hasPrev ? prevValue : 'all';
+    }
+
+    function attachObserverAndHooks() {
+      const selectEl = document.getElementById('realRevenueMonthFilter');
+      if (selectEl && !selectEl.dataset.janDecObserved) {
+        selectEl.dataset.janDecObserved = 'true';
+        const observer = new MutationObserver(() => {
+          populateJanToDecOptions();
+        });
+        observer.observe(selectEl, { childList: true });
+      }
+      populateJanToDecOptions();
+    }
+
+    const prevSwitchTab = window.switchTab;
+    if (typeof prevSwitchTab === 'function') {
+      window.switchTab = function(tabId) {
+        prevSwitchTab(tabId);
+        if (tabId === 'tab-laporan') {
+          attachObserverAndHooks();
+        }
+      };
+    }
+
+    const prevRenderCardAndWa = window.renderCardAndWa;
+    if (typeof prevRenderCardAndWa === 'function') {
+      window.renderCardAndWa = function() {
+        prevRenderCardAndWa();
+        attachObserverAndHooks();
+      };
+    }
+
+    attachObserverAndHooks();
+    setTimeout(attachObserverAndHooks, 300);
+    setTimeout(attachObserverAndHooks, 800);
+  })();
+</script>
 </body>
 </html>
