@@ -1,0 +1,26 @@
+{
+  "name": "e-Kartu KB Bidan",
+  "short_name": "e-Kartu KB",
+  "description": "Kartu KB Digital & Pesan WhatsApp Praktis untuk Bidan",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF5F8",
+  "theme_color": "#E64980",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23E64980'/%3E%3Cpath d='M96 146C63 121 46 102 46 82c0-15 11-26 25-26 10 0 19 5 25 14 6-9 15-14 25-14 14 0 25 11 25 26 0 20-17 39-50 64z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23E64980'/%3E%3Cpath d='M256 390C168 324 122 272 122 218c0-40 30-70 68-70 27 0 51 14 66 37 15-23 39-37 66-37 38 0 68 30 68 70 0 54-46 106-134 172z' fill='%23FFFFFF'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

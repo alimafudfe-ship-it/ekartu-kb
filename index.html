@@ -6539,6 +6539,88 @@
       });
     })();
   </script>
+  <!-- BLOK PWA: SERVICE WORKER OFFLINE & TOMBOL INSTAL APLIKASI -->
+<script>
+  (function initPwaOfflineAndInstall() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+
+    let deferredPrompt = null;
+
+    function ensureInstallAndOfflinePill() {
+      const headerRow = document.querySelector('header .flex.flex-col.sm\\:flex-row');
+      if (!headerRow || document.getElementById('pwaStatusControls')) return;
+
+      const box = document.createElement('div');
+      box.id = 'pwaStatusControls';
+      box.className = 'flex items-center gap-2 self-start sm:self-center';
+      box.innerHTML = `
+        <span id="networkStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+          <span>Online</span>
+        </span>
+        <button type="button" id="btnInstallPwaApp" class="hidden px-3 py-1.5 rounded-xl bg-white text-kbMagenta hover:bg-pink-50 font-extrabold text-xs shadow-sm items-center gap-1.5 transition">
+          <i class="fa-solid fa-download"></i>
+          <span>Instal Aplikasi</span>
+        </button>
+      `;
+      headerRow.appendChild(box);
+
+      const installBtn = document.getElementById('btnInstallPwaApp');
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice.catch(() => {});
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('inline-flex');
+      });
+
+      updateNetworkBadge();
+    }
+
+    function updateNetworkBadge() {
+      const badge = document.getElementById('networkStatusBadge');
+      if (!badge) return;
+      const online = navigator.onLine;
+      badge.innerHTML = online
+        ? '<span class="w-2 h-2 rounded-full bg-emerald-300"></span><span>Online</span>'
+        : '<span class="w-2 h-2 rounded-full bg-amber-300"></span><span>Mode Offline</span>';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      ensureInstallAndOfflinePill();
+      const installBtn = document.getElementById('btnInstallPwaApp');
+      if (installBtn) {
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const installBtn = document.getElementById('btnInstallPwaApp');
+      if (installBtn) {
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('inline-flex');
+      }
+      if (typeof showToast === 'function') {
+        showToast('Aplikasi e-Kartu KB Bidan berhasil diinstal!');
+      }
+    });
+
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
+
+    ensureInstallAndOfflinePill();
+    setTimeout(ensureInstallAndOfflinePill, 300);
+  })();
+</script>
 </body>
 </html>
 </body>
