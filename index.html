@@ -6304,5 +6304,72 @@
     setTimeout(addFooterOwnerTrigger, 300);
   })();
 </script>
+<!-- BLOK AKSES PEMILIK LEWAT URL ?owner=1 ATAU SHORTCUT CTRL+SHIFT+L (BERSIH TANPA LINK FOOTER) -->
+<script>
+  (function initCleanOwnerAccess() {
+    const OWNER_MODE_KEY = 'ekartu_kb_owner_session_v1';
+    const OWNER_PIN = '1234'; // Ganti PIN pemilik sesuai keinginan Anda
+
+    // Hapus tombol kecil di footer agar tampilan pembeli 100% bersih
+    const footerBtn = document.getElementById('footerOwnerOpenBtn');
+    if (footerBtn) footerBtn.remove();
+
+    function openOwnerGeneratorDirect() {
+      try {
+        sessionStorage.setItem(OWNER_MODE_KEY, '1');
+      } catch (e) {}
+
+      const buyModal = document.getElementById('buyAppSubscriptionModal');
+      if (buyModal) {
+        buyModal.classList.remove('hidden');
+        buyModal.classList.add('flex');
+      }
+
+      const ownerPanel = document.getElementById('ownerCodeGeneratorPanel');
+      if (ownerPanel) {
+        ownerPanel.classList.remove('hidden');
+        ownerPanel.style.removeProperty('display');
+      }
+
+      const roleText = document.getElementById('roleStatusText');
+      const toggleBtn = document.getElementById('btnToggleOwnerRole');
+      if (roleText) {
+        roleText.textContent = 'Mode: Pemilik Aplikasi';
+        roleText.className = 'font-extrabold text-emerald-700';
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = 'Keluar Mode Pemilik';
+      }
+    }
+
+    // 1. Otomatis buka panel pemilik jika URL memakai ?owner=1
+    try {
+      const params = new URLSearchParams(window.location.search || '');
+      if (params.get('owner') === '1' || params.get('mode') === 'owner') {
+        setTimeout(openOwnerGeneratorDirect, 400);
+      }
+    } catch (e) {}
+
+    // 2. Shortcut keyboard Ctrl + Shift + L untuk membuka panel pemilik kapan saja
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+        e.preventDefault();
+        try {
+          if (sessionStorage.getItem(OWNER_MODE_KEY) === '1') {
+            openOwnerGeneratorDirect();
+            return;
+          }
+        } catch (err) {}
+
+        const pin = prompt('Masukkan PIN Pemilik Aplikasi:');
+        if (pin === OWNER_PIN) {
+          openOwnerGeneratorDirect();
+        } else if (pin !== null && typeof showToast === 'function') {
+          showToast('PIN pemilik salah.', 'info');
+        }
+      }
+    });
+  })();
+</script>
 </body>
 </html>
