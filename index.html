@@ -6112,5 +6112,107 @@
     setTimeout(enhancePurchaseModalWithCodeInputAndOwnerGenerator, 350);
   })();
 </script>
+<!-- BLOK PEMISAHAN MODE PEMBELI vs PEMILIK (GENERATOR ID HP/PC KHUSUS PEMILIK) -->
+<script>
+  (function separateBuyerAndOwnerUi() {
+    const OWNER_MODE_KEY = 'ekartu_kb_owner_session_v1';
+    const OWNER_PIN = '1234'; // Ganti PIN pemilik sesuai kebutuhan Anda
+
+    function isOwnerModeActive() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        if (params.get('mode') === 'owner' || params.get('owner') === '1') {
+          sessionStorage.setItem(OWNER_MODE_KEY, '1');
+          return true;
+        }
+        return sessionStorage.getItem(OWNER_MODE_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setOwnerModeActive(active) {
+      try {
+        if (active) {
+          sessionStorage.setItem(OWNER_MODE_KEY, '1');
+        } else {
+          sessionStorage.removeItem(OWNER_MODE_KEY);
+        }
+      } catch (e) {}
+    }
+
+    function applyRoleVisibility() {
+      const ownerPanel = document.getElementById('ownerCodeGeneratorPanel');
+      const modal = document.getElementById('buyAppSubscriptionModal');
+      const ownerActive = isOwnerModeActive();
+
+      if (ownerPanel) {
+        if (ownerActive) {
+          ownerPanel.classList.remove('hidden');
+        } else {
+          ownerPanel.classList.add('hidden');
+          ownerPanel.style.display = 'none';
+        }
+        if (ownerActive) {
+          ownerPanel.style.removeProperty('display');
+        }
+      }
+
+      if (modal && !document.getElementById('ownerRoleToggleFooter')) {
+        const footerBar = document.createElement('div');
+        footerBar.id = 'ownerRoleToggleFooter';
+        footerBar.className = 'pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400';
+        footerBar.innerHTML = `
+          <span id="roleStatusText">Mode: Pembeli</span>
+          <button type="button" id="btnToggleOwnerRole" class="font-bold text-slate-500 hover:text-slate-800 underline">
+            Akses Pemilik
+          </button>
+        `;
+        modal.firstElementChild?.appendChild(footerBar);
+
+        document.getElementById('btnToggleOwnerRole').addEventListener('click', () => {
+          if (isOwnerModeActive()) {
+            setOwnerModeActive(false);
+            applyRoleVisibility();
+            if (typeof showToast === 'function') showToast('Kembali ke Mode Pembeli.');
+            return;
+          }
+          const pin = prompt('Masukkan PIN Pemilik Aplikasi:');
+          if (pin === OWNER_PIN) {
+            setOwnerModeActive(true);
+            applyRoleVisibility();
+            if (typeof showToast === 'function') showToast('Mode Pemilik aktif.');
+          } else if (pin !== null) {
+            if (typeof showToast === 'function') showToast('PIN pemilik salah.', 'info');
+          }
+        });
+      }
+
+      const roleText = document.getElementById('roleStatusText');
+      const toggleBtn = document.getElementById('btnToggleOwnerRole');
+      if (roleText && toggleBtn) {
+        if (ownerActive) {
+          roleText.textContent = 'Mode: Pemilik Aplikasi';
+          roleText.className = 'font-extrabold text-emerald-700';
+          toggleBtn.textContent = 'Keluar Mode Pemilik';
+        } else {
+          roleText.textContent = 'Mode: Pembeli';
+          roleText.className = 'text-slate-400';
+          toggleBtn.textContent = 'Akses Pemilik';
+        }
+      }
+    }
+
+    // Pastikan klik biasa pada ID Perangkat tidak membuka panel pemilik secara tidak sengaja
+    const observer = new MutationObserver(() => {
+      applyRoleVisibility();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    applyRoleVisibility();
+    setTimeout(applyRoleVisibility, 300);
+    setTimeout(applyRoleVisibility, 800);
+  })();
+</script>
 </body>
 </html>
