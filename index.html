@@ -5373,13 +5373,30 @@
           .replace(/aplikasi\s+kartu\s+akseptor\s+kb\s*&\s*/i, '')
           .replace(/aplikasi\s+kartu\s+akseptor\s+kb/i, '')
           .trim();
-        headerP.textContent = cleaned || 'APLIKASI KARTU AKSEPTOR KB';
+        headerP.textContent = cleaned || 'Notifikasi WhatsApp Otomatis';
       }
     }
 
     applyHeaderSubtext();
     setTimeout(applyHeaderSubtext, 200);
     setTimeout(applyHeaderSubtext, 600);
+  })();
+</script>
+<!-- BLOK UBAH SLOGAN HEADER MENJADI "KARTU KB DIGITAL & PESAN WHATSAPP PRAKTIS" -->
+<script>
+  (function updateHeaderSlogan() {
+    const NEW_SLOGAN = 'Kartu KB Digital & Pesan WhatsApp Praktis';
+
+    function applySlogan() {
+      const headerP = document.querySelector('header p');
+      if (headerP && headerP.textContent !== NEW_SLOGAN) {
+        headerP.textContent = NEW_SLOGAN;
+      }
+    }
+
+    applySlogan();
+    setTimeout(applySlogan, 250);
+    setTimeout(applySlogan, 700);
   })();
 </script>
 </body>
