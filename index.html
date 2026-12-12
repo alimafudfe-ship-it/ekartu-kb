@@ -5241,5 +5241,29 @@
     setTimeout(syncAllManualServices, 350);
   })();
 </script>
+<!-- BLOK HAPUS DROPDOWN "PILIH DATA PASIEN" & SISAKAN TOMBOL DATA PASIEN -->
+<script>
+  (function hideRedundantPatientSelect() {
+    function cleanPatientSelectorUi() {
+      const presetSelect = document.getElementById('patientPresetSelect');
+      if (presetSelect) {
+        const selectWrapper = presetSelect.closest('div.shrink-0') || presetSelect.parentElement;
+        if (selectWrapper) {
+          selectWrapper.style.display = 'none';
+        }
+      }
+
+      const actionBar = document.getElementById('patientActionBar');
+      if (actionBar) {
+        actionBar.classList.remove('mt-3', 'pt-3', 'border-t', 'border-pink-100');
+        actionBar.classList.add('mt-2', 'sm:mt-0');
+      }
+    }
+
+    cleanPatientSelectorUi();
+    setTimeout(cleanPatientSelectorUi, 200);
+    setTimeout(cleanPatientSelectorUi, 600);
+  })();
+</script>
 </body>
 </html>
