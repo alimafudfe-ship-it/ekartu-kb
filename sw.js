@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ekartu-kb-pwa-v1';
+const CACHE_NAME = 'ekartu-kb-pwa-v2';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -18,7 +18,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(APP_SHELL_ASSETS);
-      // Cache aset eksternal satu per satu agar tidak gagal total bila salah satu lambat
       await Promise.allSettled(
         EXTERNAL_CDN_ASSETS.map((url) =>
           fetch(url, { mode: 'no-cors' })
@@ -49,10 +48,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Abaikan skema non-http(s) seperti chrome-extension://
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
 
-  // Untuk navigasi halaman (index.html): utamakan jaringan agar update terbaru masuk, fallback ke cache saat offline
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -66,7 +63,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Untuk CSS, JS, Font, dan gambar: Stale-While-Revalidate (cepat dari cache + perbarui di latar belakang)
   event.respondWith(
     caches.match(req).then((cachedRes) => {
       const fetchPromise = fetch(req)
