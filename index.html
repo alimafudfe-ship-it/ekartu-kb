@@ -7,6 +7,8 @@
 
   <!-- PWA & Mobile Web App -->
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAC+ElEQVR42u3TgQnCQBBFwWvPrqzWNmIDgmgQL/vmwysgl531uN0PqdryCAJAAkACQAJAAkACQAJAAkAC4IKdmXeY9w7jAfxy3mEeiOXoZxyCNwgC2GXe4ACg+NP/eQTeIArgCvP9ACR//C8Pof79aQBXn28HIHsAZw6h/O0ADDqAbw6h/O0ADDyATw6h/O0ADD6Ad8dQ/W4AYkfw6hiq3w1A9AjKAHZCAMAGh1D9bgDix18GsAuC5fitjAAAA8DxWxUBAAaA47cqAgAMAMdvVQQAGAAAGACO34IIADAAADAAADAAHL+1EABgAABgAABgAABgAABgADh+KyAAwAAAwAAAwAAAwAAAwAAAwAAAwAAAwAAAwAAAwACAwIYcPwAGAAAGAAAGAAAGAAAGAARWOH4ADAAADAAADAAADAAILHP8ABgAABgAEFjw+AEwAAAwACCw4PEDYAAAYABAYMHjB8AA2AEABI4fAAOgDAACxw+AAQCAARAFAIHjB8AAKAOAwPHnAUDg+AEwAMoAIHD8ABgAZQAQOP48AAgcPwAGQBkABI4fAAOgDAACx58HAIHjzwOAwPEDYACUAUDg+PMAIHD8eQAQOH4ADIAyAAgcfx4ABI4/DwACx58HAIHjzwOAwPHnAUDg+PMAIHD8eQAQOP48AAgcfx4ABI4/DwACx58HAIHjzwOAwPHnAUDg+PMAIHD8eQAQtI8fAAjy/x6AKAT/G4AsAv8ZgCwC/xeALAL/FYAkBP8RgCwC/w+ALAL/DYAkBP8JgCwC/weALAL/BYAkBP8BgCwC7w9AEoL3BiCLwDsDkITgXQHIIvCeAGQReEcAkhC8GwBZBN4LgCwC7wRAFoH3ASCLwLsAkEXgPQDIIvAOAAAgACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAEgEcQABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASANJOPQHDys6iBKVvSgAAAABJRU5ErkJggg==" />
+  <link rel="apple-touch-icon" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAC+ElEQVR42u3TgQnCQBBFwWvPrqzWNmIDgmgQL/vmwysgl531uN0PqdryCAJAAkACQAJAAkACQAJAAkAC4IKdmXeY9w7jAfxy3mEeiOXoZxyCNwgC2GXe4ACg+NP/eQTeIArgCvP9ACR//C8Pof79aQBXn28HIHsAZw6h/O0ADDqAbw6h/O0ADDyATw6h/O0ADD6Ad8dQ/W4AYkfw6hiq3w1A9AjKAHZCAMAGh1D9bgDix18GsAuC5fitjAAAA8DxWxUBAAaA47cqAgAMAMdvVQQAGAAAGACO34IIADAAADAAADAAHL+1EABgAABgAABgAABgAABgADh+KyAAwAAAwAAAwAAAwAAAwAAAwAAAwAAAwAAAwAAAwACAwIYcPwAGAAAGAAAGAAAGAAAGAARWOH4ADAAADAAADAAADAAILHP8ABgAABgAEFjw+AEwAAAwACCw4PEDYAAAYABAYMHjB8AA2AEABI4fAAOgDAACxw+AAQCAARAFAIHjB8AAKAOAwPHnAUDg+AEwAMoAIHD8ABgAZQAQOP48AAgcPwAGQBkABI4fAAOgDAACx58HAIHjzwOAwPEDYACUAUDg+PMAIHD8eQAQOH4ADIAyAAgcfx4ABI4/DwACx58HAIHjzwOAwPHnAUDg+PMAIHD8eQAQOP48AAgcfx4ABI4/DwACx58HAIHjzwOAwPHnAUDg+PMAIHD8eQAQtI8fAAjy/x6AKAT/G4AsAv8ZgCwC/xeALAL/FYAkBP8RgCwC/w+ALAL/DYAkBP8JgCwC/weALAL/BYAkBP8BgCwC7w9AEoL3BiCLwDsDkITgXQHIIvCeAGQReEcAkhC8GwBZBN4LgCwC7wRAFoH3ASCLwLsAkEXgPQDIIvAOAAAgACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAEgEcQABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASANJOPQHDys6iBKVvSgAAAABJRU5ErkJggg==" />
   <meta name="theme-color" content="#E64980" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -82,6 +84,49 @@
 
   <!-- Toast / Notifikasi Non-Blocking -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Modal Bantuan Instalasi & Tata Letak Layar Depan Dikunci -->
+  <div id="installHelpModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-pink-100 pb-3">
+        <div>
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-100 text-kbPinkDark mb-1">
+            Panduan Instalasi ke Layar Utama
+          </span>
+          <h3 class="font-extrabold text-slate-800 text-base">Pasang e-Kartu KB ke Layar Depan</h3>
+        </div>
+        <button type="button" id="btnCloseInstallHelpModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 space-y-2 text-xs text-slate-700">
+        <div class="font-extrabold text-amber-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-lock text-amber-600"></i>
+          <span>Jika Muncul Pesan "Tata Letak Layar Depan Dikunci":</span>
+        </div>
+        <ol class="list-decimal pl-4 space-y-1 text-[11px] leading-relaxed">
+          <li>Buka <strong>Pengaturan (Settings)</strong> HP Anda, lalu pilih <strong>Layar Utama (Home Screen)</strong>.</li>
+          <li>Matikan opsi <strong>"Kunci tata letak layar utama"</strong> (<em>Lock Home screen layout</em>).</li>
+          <li>Cara cepat lain: cubit 2 jari ke arah dalam pada layar depan HP &rarr; ketuk ikon <strong>Pengaturan</strong> &rarr; nonaktifkan <strong>Kunci tata letak</strong>.</li>
+        </ol>
+      </div>
+
+      <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-3.5 space-y-2 text-xs text-slate-700">
+        <div class="font-extrabold text-kbPinkDark">Langkah Menambahkan ke Layar Utama:</div>
+        <ul class="list-disc pl-4 space-y-1 text-[11px] leading-relaxed">
+          <li><strong>Android (Chrome):</strong> Ketuk menu <strong>&#8942; (titik tiga kanan atas)</strong> &rarr; pilih <strong>Tambahkan ke layar utama</strong> / <strong>Instal aplikasi</strong>.</li>
+          <li><strong>iPhone / iPad (Safari):</strong> Ketuk ikon <strong>Bagikan (Share)</strong> di bawah &rarr; pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
+          <li><strong>Penting:</strong> Pastikan halaman dibuka lewat alamat web <strong>HTTPS</strong> (bukan dibuka langsung dari file lokal <code>file://</code>).</li>
+        </ul>
+      </div>
+
+      <button type="button" id="btnTriggerNativeInstallFromHelp" class="hidden w-full py-3 px-4 rounded-2xl bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-xs shadow-sm items-center justify-center gap-2 transition">
+        <i class="fa-solid fa-download"></i>
+        <span>Pasang Sekarang</span>
+      </button>
+    </div>
+  </div>
 
   <!-- Modal Pilihan Pesan WhatsApp (Satu Sumber Tunggal Tanpa Bentrok) -->
   <div id="waSendChoiceModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -242,14 +287,14 @@
           </div>
         </div>
 
-        <div id="pwaStatusControls" class="flex items-center gap-2 self-start sm:self-center">
+        <div id="pwaStatusControls" class="flex flex-wrap items-center gap-2 self-start sm:self-center">
           <span id="networkStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
             <span>Online</span>
           </span>
-          <button type="button" id="btnInstallPwaApp" class="hidden px-3 py-1.5 rounded-xl bg-white text-kbMagenta hover:bg-pink-50 font-extrabold text-xs shadow-sm items-center gap-1.5 transition">
-            <i class="fa-solid fa-download"></i>
-            <span>Instal Aplikasi</span>
+          <button type="button" id="btnInstallPwaApp" class="inline-flex px-3 py-1.5 rounded-xl bg-white text-kbMagenta hover:bg-pink-50 font-extrabold text-xs shadow-sm items-center gap-1.5 transition">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>Pasang di Layar Utama</span>
           </button>
         </div>
       </div>
@@ -1095,7 +1140,6 @@
     const DEVICE_ID_KEY = 'ekartu_kb_device_id_v1';
     const LAST_BACKUP_KEY = 'ekartu_kb_last_backup_at_v1';
 
-    // Rahasia internal pembuat & pemverifikasi tanda tangan kode aktivasi berbasis SHA-256
     const LICENSE_SALT = 'EKB-BIDAN-2026-SIG-948271-PUSTAKA';
     const ADMIN_WA_NUMBER = '6285697834766';
 
@@ -1293,8 +1337,6 @@
       return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
     }
 
-    // Format Kode Aktivasi: EKB-<PLAN_CODE>-<EXPIRY_YYYYMMDD>-<8_CHAR_SIG>
-    // Contoh: EKB-Y-20271212-A1B2C3D4
     async function verifyActivationToken(tokenStr, deviceId) {
       const clean = String(tokenStr || '').trim().toUpperCase();
       const parts = clean.split('-');
@@ -1539,7 +1581,7 @@
     }
 
     /* -----------------------------------------------------------
-       4. PENGIRIMAN WHATSAPP TUNGGAL & BERSIH (TANPA BENTROK)
+       4. PENGIRIMAN WHATSAPP TUNGGAL & BERSIH
     ----------------------------------------------------------- */
     function getActivePatientKey() {
       if (state.activePreset && state.patients[state.activePreset]) {
@@ -1936,7 +1978,6 @@
     function handleExamFormSubmit(event) {
       event.preventDefault();
 
-      // Cek Kuota Uji Coba / Lisensi Terverifikasi
       const isLicensed = Boolean(verifiedLicenseCache && verifiedLicenseCache.active);
       if (!isLicensed) {
         const used = getTrialUsedCount();
@@ -2223,7 +2264,6 @@
       applyCardLayoutMode();
       applyColorTheme(state.cardTheme || 'pink');
 
-      // Update Tab Pratinjau Pesan WA
       const activeTab = state.waMessageTab || 'exam';
       const tabMap = {
         exam: { btnId: 'btnWaTabResult', badge: 'Ringkasan Hasil Pemeriksaan' },
@@ -2776,18 +2816,38 @@
     }
 
     /* -----------------------------------------------------------
-       11. PWA SERVICE WORKER & STATUS ONLINE/OFFLINE
+       11. PWA SERVICE WORKER, INSTALL PROMPT & BANTUAN LAYAR DEPAN
     ----------------------------------------------------------- */
     function initPwa() {
-      if ('serviceWorker' in navigator) {
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         });
       }
 
       let deferredPrompt = null;
       const installBtn = document.getElementById('btnInstallPwaApp');
+      const helpModal = document.getElementById('installHelpModal');
+      const nativeBtnInHelp = document.getElementById('btnTriggerNativeInstallFromHelp');
       const netBadge = document.getElementById('networkStatusBadge');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
+        installBtn.classList.remove('inline-flex');
+      }
+
+      function openInstallHelpModal() {
+        if (!helpModal) return;
+        helpModal.classList.remove('hidden');
+        helpModal.classList.add('flex');
+      }
+
+      function closeInstallHelpModal() {
+        if (!helpModal) return;
+        helpModal.classList.add('hidden');
+        helpModal.classList.remove('flex');
+      }
 
       function updateNetwork() {
         if (!netBadge) return;
@@ -2799,17 +2859,47 @@
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        installBtn?.classList.remove('hidden');
-        installBtn?.classList.add('inline-flex');
+        if (nativeBtnInHelp) {
+          nativeBtnInHelp.classList.remove('hidden');
+          nativeBtnInHelp.classList.add('flex');
+        }
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        }
+        closeInstallHelpModal();
+        showToast('e-Kartu KB Bidan berhasil dipasang ke layar utama!');
       });
 
       installBtn?.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const choice = await deferredPrompt.userChoice.catch(() => ({}));
+          deferredPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            return;
+          }
+        }
+        openInstallHelpModal();
+      });
+
+      nativeBtnInHelp?.addEventListener('click', async () => {
         if (!deferredPrompt) return;
         deferredPrompt.prompt();
         await deferredPrompt.userChoice.catch(() => {});
         deferredPrompt = null;
-        installBtn.classList.add('hidden');
-        installBtn.classList.remove('inline-flex');
+        nativeBtnInHelp.classList.add('hidden');
+        nativeBtnInHelp.classList.remove('flex');
+        closeInstallHelpModal();
+      });
+
+      document.getElementById('btnCloseInstallHelpModal')?.addEventListener('click', closeInstallHelpModal);
+      helpModal?.addEventListener('click', (e) => {
+        if (e.target.id === 'installHelpModal') closeInstallHelpModal();
       });
 
       window.addEventListener('online', updateNetwork);
