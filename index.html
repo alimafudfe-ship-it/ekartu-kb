@@ -468,7 +468,7 @@
         </div>
       </div>
 
-      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 bg-black/15 p-1.5 rounded-2xl">
+      <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 bg-black/15 p-1.5 rounded-2xl">
         <button type="button" onclick="switchTab('tab-input')" id="btn-tab-input" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-kbMagenta shadow-sm transition">
           <i class="fa-solid fa-stethoscope"></i>
           <span>1. Input Periksa</span>
@@ -484,6 +484,10 @@
         <button type="button" onclick="switchTab('tab-laporan')" id="btn-tab-laporan" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-calendar-check"></i>
           <span>4. Jadwal &amp; Laporan</span>
+        </button>
+        <button type="button" onclick="switchTab('tab-panduan')" id="btn-tab-panduan" class="tab-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+          <i class="fa-solid fa-book-open"></i>
+          <span>5. Panduan</span>
         </button>
       </nav>
     </div>
@@ -1344,6 +1348,127 @@
                 </thead>
                 <tbody id="realServiceBreakdownBody" class="divide-y divide-slate-100"></tbody>
               </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 5: PANDUAN LENGKAP APLIKASI (LANGSUNG TAMPIL)         -->
+    <!-- ========================================================= -->
+    <section id="tab-panduan" class="tab-content hidden space-y-5 fade-in">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pink-100 pb-4">
+          <div class="flex items-start sm:items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-pink-100 text-kbMagenta flex items-center justify-center text-lg shrink-0">
+              <i class="fa-solid fa-book-open-reader"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-xl font-extrabold text-slate-800">Panduan Lengkap Cara Kerja e-Kartu KB Bidan</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Panduan langsung tersedia saat tab Panduan dibuka: pembuatan password &amp; instalasi, mode offline, input pasien &amp; kirim WA, backup/restore JSON &amp; CSV, serta laporan real-time.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="switchTab('tab-input')" class="px-3.5 py-2 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Ke Input Periksa</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lompat Cepat Bagian Panduan -->
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          <a href="#panduan-1" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">1. Password &amp; Instalasi</a>
+          <a href="#panduan-2" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">2. Mode Offline &amp; WA</a>
+          <a href="#panduan-3" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">3. Pasien &amp; Bukti Periksa</a>
+          <a href="#panduan-4" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">4. Backup/Restore JSON &amp; CSV</a>
+          <a href="#panduan-5" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">5. Laporan Real-Time</a>
+          <a href="#panduan-6" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">6. FAQ</a>
+        </div>
+
+        <!-- Bagian 1 -->
+        <div id="panduan-1" class="rounded-2xl border border-pink-100 bg-pink-50/30 p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-kbMagenta text-white text-xs flex items-center justify-center font-extrabold">1</span>
+            <span>Membuat Password, Instalasi &amp; Profil Bidan</span>
+          </h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li><strong>Buat Password Saat Pertama Kali Membuka:</strong> Isi username, buat password baru &amp; ulangi password, lalu tentukan pertanyaan serta jawaban pemulihan jika sewaktu-waktu lupa password. Gunakan password yang kuat dan mudah Anda ingat.</li>
+            <li><strong>Instal / Pasang ke Layar Utama:</strong> Buka aplikasi melalui browser (HTTPS), lalu tekan tombol <strong>Pasang di Layar Utama</strong> (atau menu browser <em>Tambahkan ke layar utama</em>). Jika layar depan HP terkunci tata letaknya, buka pengaturan layar utama HP dan nonaktifkan kunci tata letak terlebih dahulu.</li>
+            <li><strong>Lengkapi Profil &amp; Logo Praktik:</strong> Masuk ke tab <strong>3. Profil &amp; Keamanan</strong> untuk mengisi nama bidan, alamat praktik, kontak WA/media sosial, serta logo kartu. Data profil tersimpan secara lokal di browser perangkat Anda.</li>
+          </ol>
+        </div>
+
+        <!-- Bagian 2 -->
+        <div id="panduan-2" class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs flex items-center justify-center font-extrabold">2</span>
+            <span>Mode Offline, Pengiriman WhatsApp &amp; Penyimpanan Browser</span>
+          </h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li><strong>Bisa Berjalan Offline:</strong> Aplikasi mendukung operasional bidan secara <strong>offline</strong> karena data pasien, riwayat pemeriksaan, dan profil bidan disimpan secara lokal di dalam penyimpanan browser.</li>
+            <li><strong>Kirim Bukti Periksa via WhatsApp Butuh Internet:</strong> Meskipun pencatatan data bisa dilakukan saat offline, <strong>mengirimkan bukti pemeriksaan atau pesan ke WhatsApp memerlukan koneksi internet aktif</strong> pada perangkat.</li>
+            <li><strong>Belum Ada Sinkronisasi Otomatis ke Cloud:</strong> Sistem saat ini <strong>belum memiliki sinkronisasi otomatis ke server cloud</strong>. Jika Anda mengganti perangkat atau membersihkan <em>cache</em>/data browser, data yang belum dicadangkan tidak otomatis muncul. Selalu lakukan <strong>backup manual</strong> secara rutin.</li>
+          </ul>
+        </div>
+
+        <!-- Bagian 3 -->
+        <div id="panduan-3" class="rounded-2xl border border-pink-100 bg-white p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-kbMagenta text-white text-xs flex items-center justify-center font-extrabold">3</span>
+            <span>Input Data Pasien, Pemeriksaan &amp; Kirim Bukti Periksa (WhatsApp)</span>
+          </h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li><strong>Pilih atau Tambah Pasien:</strong> Pada tab <strong>1. Input Periksa</strong>, klik <strong>+ Tambah Pasien</strong> untuk pasien baru atau klik <strong>Data Pasien</strong> untuk memilih pasien lama. Lengkapi biodata serta nomor <strong>WhatsApp</strong> pasien.</li>
+            <li><strong>Catat Pemeriksaan &amp; Jadwal Kembali:</strong> Isi tanggal periksa, pilih jenis layanan KB (tanggal kembali dihitung otomatis dan bisa disesuaikan), masukkan tensi darah, berat badan, nominal pembayaran, serta catatan bidan, lalu klik <strong>Simpan Data</strong> (bisa dilakukan saat offline).</li>
+            <li><strong>Kirim Bukti Periksa ke WhatsApp:</strong> Klik tombol <strong>Kirim ke WA</strong> (atau buka tab <strong>2. Kartu Digital &amp; WA</strong> untuk meninjau kartu JPEG/PDF dan pratinjau pesan). Pilih apakah akan mengirim <em>Hasil Pemeriksaan</em>, <em>Struk Pembayaran</em>, atau keduanya, lalu pastikan koneksi internet aktif saat mengirim.</li>
+          </ol>
+        </div>
+
+        <!-- Bagian 4 -->
+        <div id="panduan-4" class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-extrabold">4</span>
+            <span>Backup &amp; Restore Manual (JSON) serta Ekspor Rekap (CSV / Excel)</span>
+          </h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li><strong>Backup Data (.JSON):</strong> Buka tab <strong>3. Profil &amp; Keamanan</strong> &rarr; klik <strong>Unduh Backup (.JSON)</strong>. Simpan file di lokasi aman (seperti folder perangkat atau penyimpanan pribadi) secara berkala, terutama sebelum membersihkan cache browser atau pindah perangkat.</li>
+            <li><strong>Ekspor Rekap Kunjungan (CSV / Excel):</strong> Klik <strong>Ekspor Excel / CSV</strong> pada menu yang sama untuk mengunduh rekap kunjungan pasien agar mudah dibuka dan diolah di Excel/spreadsheet.</li>
+            <li><strong>Restore Data (.JSON):</strong> Pada browser/perangkat tujuan, buka tab <strong>3. Profil &amp; Keamanan</strong> &rarr; klik <strong>Pulihkan File (.JSON)</strong> &rarr; pilih file backup <code>.json</code> yang pernah diunduh untuk mengembalikan data pasien dan riwayat periksa.</li>
+          </ol>
+        </div>
+
+        <!-- Bagian 5 -->
+        <div id="panduan-5" class="rounded-2xl border border-pink-100 bg-white p-4 sm:p-5 space-y-2.5">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-kbMagenta text-white text-xs flex items-center justify-center font-extrabold">5</span>
+            <span>Laporan Pendapatan &amp; Jadwal Kunjungan Real-Time</span>
+          </h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li>Buka tab <strong>4. Jadwal &amp; Laporan</strong> untuk memantau status jadwal kembali pasien (<em>Telat Kembali</em>, <em>Jatuh Tempo &le;7 Hari</em>, atau <em>Terjadwal Aman</em>) dan langsung mengirim pengingat WA.</li>
+            <li>Gulir ke bagian <strong>Rekap Pendapatan Real Kunjungan</strong> untuk melihat total kunjungan, akumulasi pendapatan real, rata-rata per kunjungan, serta rincian per jenis layanan KB yang diperbarui secara <em>real-time</em> berdasarkan data yang tersimpan.</li>
+          </ol>
+        </div>
+
+        <!-- Bagian 6 -->
+        <div id="panduan-6" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center font-extrabold">6</span>
+            <span>Pertanyaan yang Sering Diajukan (FAQ)</span>
+          </h3>
+          <div class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="font-extrabold text-slate-900">Apakah aplikasi bisa dipakai saat offline?</div>
+              <p class="text-slate-600 mt-0.5">Ya. Pencatatan pasien, riwayat periksa, profil bidan, dan laporan tersimpan lokal di browser sehingga bisa diakses offline. Namun, <strong>kirim bukti periksa ke WhatsApp memerlukan koneksi internet aktif</strong>.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="font-extrabold text-slate-900">Apakah data otomatis tersinkronisasi ke cloud?</div>
+              <p class="text-slate-600 mt-0.5">Belum. Sinkronisasi otomatis ke cloud belum tersedia, jadi lakukan <strong>Backup (.JSON)</strong> secara berkala dan ekspor rekap ke <strong>CSV/Excel</strong> sesuai kebutuhan.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200">
+              <div class="font-extrabold text-slate-900">Bagaimana jika lupa password atau data hilang setelah hapus cache/ganti HP?</div>
+              <p class="text-slate-600 mt-0.5">Gunakan fitur <strong>Lupa Password?</strong> pada layar login untuk memulihkan password lewat pertanyaan keamanan, dan gunakan <strong>Pulihkan File (.JSON)</strong> untuk memulihkan data dari file backup Anda.</p>
             </div>
           </div>
         </div>
