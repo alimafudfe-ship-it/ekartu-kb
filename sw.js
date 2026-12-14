@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ekartu-kb-pwa-v2';
+const CACHE_NAME = 'ekartu-kb-pwa-v3';
 
 const APP_SHELL_ASSETS = [
   './',

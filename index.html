@@ -872,7 +872,7 @@
                         <button type="button" id="btnSaveReturnDate" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
                           Simpan
                         </button>
-                        <button type="button" id="btnCancelReturnDate" class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition">
+                        <button type="button" id="btnCancelReturnDate" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-bold transition">
                           Batal
                         </button>
                       </div>
@@ -1971,7 +1971,7 @@
     }
 
     /* -----------------------------------------------------------
-       2. KEAMANAN LISENSI (SHA-256 SIGNATURE + EXPIRY CHECK)
+       3. KEAMANAN LISENSI (SHA-256 SIGNATURE + EXPIRY CHECK)
     ----------------------------------------------------------- */
     function getOrCreateDeviceId() {
       let id = '';
@@ -2193,7 +2193,7 @@
     }
 
     /* -----------------------------------------------------------
-       3. FORMAT TANGGAL, RUPIAH & UTILITAS UMUM
+       4. FORMAT TANGGAL, RUPIAH & UTILITAS UMUM
     ----------------------------------------------------------- */
     function formatRupiah(num) {
       return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
@@ -2234,6 +2234,14 @@
       return digits;
     }
 
+    function formatWaPreviewHtml(rawText) {
+      const escaped = String(rawText || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escaped.replace(/\*([^\*\n]+)\*/g, '<strong class="font-extrabold text-slate-900">$1</strong>');
+    }
+
     function openExternalUrl(url) {
       const win = window.open(url, '_blank', 'noopener,noreferrer');
       if (!win) {
@@ -2242,7 +2250,7 @@
     }
 
     /* -----------------------------------------------------------
-       4. PENGIRIMAN WHATSAPP TUNGGAL & BERSIH
+       5. PENGIRIMAN WHATSAPP TUNGGAL & BERSIH
     ----------------------------------------------------------- */
     function getActivePatientKey() {
       if (state.activePreset && state.patients[state.activePreset]) {
@@ -2370,7 +2378,7 @@
     }
 
     /* -----------------------------------------------------------
-       5. NAVIGASI TAB & TEMA WARNA
+       6. NAVIGASI TAB & TEMA WARNA
     ----------------------------------------------------------- */
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
@@ -2380,6 +2388,7 @@
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const isActive = btn.id === 'btn-' + tabId;
         btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-white', !isActive);
         btn.classList.toggle('shadow-sm', isActive);
         btn.classList.toggle('font-bold', isActive);
         btn.classList.toggle('font-semibold', !isActive);
@@ -2509,7 +2518,7 @@
     }
 
     /* -----------------------------------------------------------
-       6. FORM PEMERIKSAAN & MANAJEMEN PASIEN
+       7. FORM PEMERIKSAAN & MANAJEMEN PASIEN
     ----------------------------------------------------------- */
     function getResolvedJenisKb() {
       const selectEl = document.getElementById('inputJenisKb');
@@ -2711,7 +2720,7 @@
     }
 
     /* -----------------------------------------------------------
-       7. DIREKTORI PASIEN (MODAL)
+       8. DIREKTORI PASIEN (MODAL)
     ----------------------------------------------------------- */
     function openPatientModal() {
       const searchInput = document.getElementById('patientSearchInput');
@@ -2802,7 +2811,7 @@
     }
 
     /* -----------------------------------------------------------
-       8. RENDER KARTU DIGITAL, LOGO, EDIT JADWAL & EKSPOR
+       9. RENDER KARTU DIGITAL, LOGO, EDIT JADWAL & EKSPOR
     ----------------------------------------------------------- */
     function setCardLayoutMode(mode) {
       state.cardLayoutMode = mode;
@@ -2902,33 +2911,44 @@
 
       renderLogoDisplay();
 
-      document.getElementById('cardBidanNama').textContent = b.nama;
-      document.getElementById('cardBidanAlamat').innerHTML = (b.alamat || '').replace(/\n/g, '<br />');
-      document.getElementById('cardBidanWa').textContent = `WA/Telp: ${b.wa}`;
-      document.getElementById('cardBidanIg').textContent = b.ig || '-';
-      document.getElementById('cardBidanFb').textContent = b.fb || '-';
-      document.getElementById('cardBidanEmail').textContent = b.email || '-';
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
 
-      document.getElementById('cardPasienNama').textContent = p.nama || '-';
-      document.getElementById('cardPasienTglLahir').textContent = formatDateId(p.tglLahir);
-      document.getElementById('cardPasienSuami').textContent = p.suami || '-';
-      document.getElementById('cardPasienAlamat').textContent = p.alamat || '-';
-      document.getElementById('cardJenisKbBadge').querySelector('[data-capture-pill-text="true"]').textContent = latest.jenisKb || p.jenisKb || 'KB';
+      setText('cardBidanNama', b.nama || '-');
+      const alamatEl = document.getElementById('cardBidanAlamat');
+      if (alamatEl) alamatEl.innerHTML = (b.alamat || '').replace(/\n/g, '<br />');
+      setText('cardBidanWa', `WA/Telp: ${b.wa || '-'}`);
+      setText('cardBidanIg', b.ig || '-');
+      setText('cardBidanFb', b.fb || '-');
+      setText('cardBidanEmail', b.email || '-');
+
+      setText('cardPasienNama', p.nama || '-');
+      setText('cardPasienTglLahir', formatDateId(p.tglLahir));
+      setText('cardPasienSuami', p.suami || '-');
+      setText('cardPasienAlamat', p.alamat || '-');
+
+      const badgeTextEl = document.querySelector('#cardJenisKbBadge [data-capture-pill-text="true"]');
+      if (badgeTextEl) badgeTextEl.textContent = latest.jenisKb || p.jenisKb || 'KB';
 
       const rows = Array.isArray(p.history) ? p.history : [];
-      document.getElementById('cardHistoryBody').innerHTML = rows
-        .map(
-          (item) => `
-          <tr class="even:bg-pink-50/50">
-            <td class="py-2 px-1 border-r border-pink-200 w-[29%] whitespace-nowrap align-middle">${formatDateId(item.tanggal)}</td>
-            <td class="py-2 px-1 border-r border-pink-200 w-[20%] whitespace-nowrap align-middle">${item.tensi}</td>
-            <td class="py-2 px-1 border-r border-pink-200 w-[19%] whitespace-nowrap align-middle">${item.bb} kg</td>
-            <td class="history-return-cell py-2 px-1 font-bold text-kbPinkDark w-[32%] whitespace-nowrap align-middle">${formatDateId(item.kembali)}</td>
-          </tr>`
-        )
-        .join('');
+      const historyBodyEl = document.getElementById('cardHistoryBody');
+      if (historyBodyEl) {
+        historyBodyEl.innerHTML = rows
+          .map(
+            (item) => `
+            <tr class="even:bg-pink-50/50">
+              <td class="py-2 px-1 border-r border-pink-200 w-[29%] whitespace-nowrap align-middle">${formatDateId(item.tanggal)}</td>
+              <td class="py-2 px-1 border-r border-pink-200 w-[20%] whitespace-nowrap align-middle">${item.tensi || '-'}</td>
+              <td class="py-2 px-1 border-r border-pink-200 w-[19%] whitespace-nowrap align-middle">${item.bb || '-'} kg</td>
+              <td class="history-return-cell py-2 px-1 font-bold text-kbPinkDark w-[32%] whitespace-nowrap align-middle">${formatDateId(item.kembali)}</td>
+            </tr>`
+          )
+          .join('');
+      }
 
-      document.getElementById('cardNextDateHighlight').textContent = formatDateLongId(latest.kembali);
+      setText('cardNextDateHighlight', formatDateLongId(latest.kembali));
       applyCardLayoutMode();
       applyColorTheme(state.cardTheme || 'pink');
 
@@ -2948,22 +2968,18 @@
           : 'py-2 px-2 rounded-xl text-[11px] font-bold text-emerald-800 hover:bg-emerald-100 transition';
       });
 
-      const badgeEl = document.getElementById('waBadgeLabel');
-      if (badgeEl) badgeEl.textContent = tabMap[activeTab]?.badge || 'Pesan WhatsApp';
+      setText('waBadgeLabel', tabMap[activeTab]?.badge || 'Pesan WhatsApp');
 
       const safeFile = (p.nama || 'Kartu_KB').replace(/[^a-zA-Z0-9_-]+/g, '_');
-      document.getElementById('waAttachmentFileName').textContent = `Kartu_Akseptor_KB_${safeFile}.jpg`;
-      document.getElementById('waHeaderBidan').textContent = b.nama;
-      document.getElementById('waRecipientLabel').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Tujuan: ${p.wa || '-'}`;
-      function formatWaPreviewHtml(rawText) {
-      const escaped = String(rawText || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-      return escaped.replace(/\*([^\*\n]+)\*/g, '<strong class="font-extrabold text-slate-900">$1</strong>');
-    }
-    const waBubbleEl = document.getElementById('waMessageBubble');
-    if (waBubbleEl) waBubbleEl.innerHTML = formatWaPreviewHtml(buildWaMessageText(state.waMessageTab || 'exam', p, b));
+      setText('waAttachmentFileName', `Kartu_Akseptor_KB_${safeFile}.jpg`);
+      setText('waHeaderBidan', b.nama || '-');
+      const waRecipientEl = document.getElementById('waRecipientLabel');
+      if (waRecipientEl) {
+        waRecipientEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Tujuan: ${p.wa || '-'}`;
+      }
+
+      const waBubbleEl = document.getElementById('waMessageBubble');
+      if (waBubbleEl) waBubbleEl.innerHTML = formatWaPreviewHtml(buildWaMessageText(activeTab, p, b));
     }
 
     function initReturnDateEditor() {
@@ -3099,7 +3115,7 @@
     }
 
     /* -----------------------------------------------------------
-       9. PROFIL BIDAN & BACKUP/RESTORE DATA PASIEN
+       10. PROFIL BIDAN & BACKUP/RESTORE DATA PASIEN
     ----------------------------------------------------------- */
     function populateProfileForm() {
       document.getElementById('profNama').value = state.bidan.nama || '';
@@ -3256,7 +3272,7 @@
     }
 
     /* -----------------------------------------------------------
-       10. TAB 4: JADWAL KEMBALI & LAPORAN PENDAPATAN REAL
+       11. TAB 4: JADWAL KEMBALI & LAPORAN PENDAPATAN REAL
     ----------------------------------------------------------- */
     function getDiffDaysFromToday(isoStr) {
       if (!isoStr) return null;
@@ -3493,7 +3509,7 @@
     }
 
     /* -----------------------------------------------------------
-       11. PWA SERVICE WORKER, INSTALL PROMPT & BANTUAN LAYAR DEPAN
+       12. PWA SERVICE WORKER, INSTALL PROMPT & BANTUAN LAYAR DEPAN
     ----------------------------------------------------------- */
     function initPwa() {
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
@@ -3585,7 +3601,7 @@
     }
 
     /* -----------------------------------------------------------
-       12. EKSPOS FUNGSI INLINE HTML & INISIALISASI AWAL
+       13. EKSPOS FUNGSI INLINE HTML & INISIALISASI AWAL
     ----------------------------------------------------------- */
     window.switchTab = switchTab;
     window.setCardLayoutMode = setCardLayoutMode;
