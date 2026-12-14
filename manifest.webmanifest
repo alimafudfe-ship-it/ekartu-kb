@@ -1,0 +1,19 @@
+{
+  "name": "Smart Bank Agen",
+  "short_name": "Smart Agen",
+  "description": "Aplikasi mandiri untuk pencatatan nasabah, transaksi, komisi, dan keuangan agen.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#cfe3fa",
+  "theme_color": "#0b5da8",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
