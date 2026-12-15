@@ -604,6 +604,20 @@
         </div>
       </div>
 
+<!-- PILAR LAYANAN UTAMA: KARTU KB & PERSALINAN -->
+<div class="grid grid-cols-2 gap-2.5 mt-4 bg-black/20 p-1.5 rounded-2xl border border-white/15">
+  <button type="button" id="btnPillarKb" onclick="switchMainPillar('kb')"
+    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-kbMagenta shadow-md flex items-center justify-center gap-2 transition">
+    <i class="fa-solid fa-id-card-clip text-base"></i>
+    <span>KARTU KB</span>
+  </button>
+  <button type="button" id="btnPillarPersalinan" onclick="switchMainPillar('persalinan')"
+    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-2 transition">
+    <i class="fa-solid fa-baby-carriage text-base"></i>
+    <span>PERSALINAN</span>
+  </button>
+</div>
+
       <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 bg-black/15 p-1.5 rounded-2xl">
         <button type="button" onclick="switchTab('tab-input')" id="btn-tab-input" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-kbMagenta shadow-sm transition">
           <i class="fa-solid fa-stethoscope"></i>
@@ -629,9 +643,39 @@
     </div>
   </header>
 
+  
+
   <!-- Konten Utama -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+<!-- KERANGKA UTAMA TAB PERSALINAN -->
+<section id="pillar-persalinan-wrapper" class="hidden fade-in space-y-6">
+  <div class="bg-white border border-pink-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div class="border-b border-pink-100 pb-3">
+      <h2 class="font-extrabold text-slate-800 text-base sm:text-lg">Layanan Persalinan &amp; Kesehatan Ibu-Anak</h2>
+      <p class="text-xs text-slate-500">Pilih kategori layanan di bawah ini (form detail akan kita pasang pada tahap berikutnya):</p>
+    </div>
 
+    <!-- 4 Menu Utama Persalinan -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="p-4 rounded-2xl border-2 border-kbMagenta bg-pink-50/60">
+        <div class="font-extrabold text-xs sm:text-sm text-kbPinkDark">1. Pemeriksaan Kehamilan (ANC)</div>
+        <p class="text-[11px] text-slate-600 mt-1">Pantau tumbuh kembang janin, tekanan darah, &amp; edukasi kehamilan normal.</p>
+      </div>
+      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+        <div class="font-extrabold text-xs sm:text-sm text-slate-800">2. Persalinan Normal</div>
+        <p class="text-[11px] text-slate-600 mt-1">Pertolongan melahirkan risiko rendah (komplikasi/SC dirujuk ke Sp.OG/RS).</p>
+      </div>
+      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+        <div class="font-extrabold text-xs sm:text-sm text-slate-800">3. Perawatan Nifas &amp; Menyusui</div>
+        <p class="text-[11px] text-slate-600 mt-1">Pemulihan pascamelahirkan, pijat laktasi/oksitosin, &amp; ASI eksklusif.</p>
+      </div>
+      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+        <div class="font-extrabold text-xs sm:text-sm text-slate-800">4. Perawatan Bayi &amp; Anak</div>
+        <p class="text-[11px] text-slate-600 mt-1">Tali pusat, memandikan bayi, pijat bayi, imunisasi dasar, &amp; tumbuh kembang.</p>
+      </div>
+    </div>
+  </div>
+</section>
     <!-- ========================================================= -->
     <!-- TAB 1: INPUT PEMERIKSAAN & DATA PASIEN (UNTUK BIDAN)      -->
     <!-- ========================================================= -->
@@ -4236,6 +4280,33 @@
       updateNetwork();
     }
 
+    function switchMainPillar(pillar) {
+  const isKb = pillar === 'kb';
+  const btnKb = document.getElementById('btnPillarKb');
+  const btnPers = document.getElementById('btnPillarPersalinan');
+  const kbNav = document.querySelector('header nav');
+  const persWrapper = document.getElementById('pillar-persalinan-wrapper');
+
+  if (btnKb && btnPers) {
+    btnKb.className = isKb
+      ? 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-kbMagenta shadow-md flex items-center justify-center gap-2 transition'
+      : 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-2 transition';
+    btnPers.className = !isKb
+      ? 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-kbMagenta shadow-md flex items-center justify-center gap-2 transition'
+      : 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-2 transition';
+  }
+
+  if (isKb) {
+    kbNav?.classList.remove('hidden');
+    persWrapper?.classList.add('hidden');
+    switchTab('tab-input');
+  } else {
+    kbNav?.classList.add('hidden');
+    document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
+    persWrapper?.classList.remove('hidden');
+  }
+}
+window.switchMainPillar = switchMainPillar;
     /* -----------------------------------------------------------
        13. EKSPOS FUNGSI INLINE HTML & INISIALISASI AWAL
     ----------------------------------------------------------- */
