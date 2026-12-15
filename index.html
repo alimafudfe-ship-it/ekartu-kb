@@ -643,7 +643,6 @@
   </header>
 
   
-
   <!-- Konten Utama -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 <!-- KERANGKA UTAMA TAB PERSALINAN -->
@@ -655,6 +654,9 @@
         <p class="text-xs text-slate-500">Pilih salah satu layanan di bawah, isi data pemeriksaan, lalu simpan atau rujuk ke Sp.OG / RS.</p>
       </div>
 <div class="flex flex-wrap items-center gap-2">
+ <button id="btnTambahPasienBumil" type="button" onclick="tambahPasienBumil()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm transition">
+    <i class="fa-solid fa-user-plus"></i><span>Tambah Pasien</span>
+  </button>
   <button id="btnAmbilDataKiaMandiri" type="button" onclick="openPatientModal('mch')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm transition">
     <i class="fa-solid fa-users"></i><span>Ambil Data Pasien</span>
   </button>
