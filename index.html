@@ -4788,37 +4788,48 @@ function calcHplFromHpht() {
   if (hplEl) hplEl.value = dt.toISOString().slice(0, 10);
 }
 
-function buatPesanWaLengkap(data) {
-  const lines = [
-    `*RINGKASAN ${String(data.jenisLayanan || 'PEMERIKSAAN').toUpperCase()}*`,
-    `• Nama Ibu : *${data.namaIbu}*`,
-    `• Nama Suami : *${data.namaSuami}*`,
-    `• No. WhatsApp : *${data.noWa}*`,
-    `• Tanggal Kunjungan : *${data.tanggalKunjungan}*`
-  ];
+function getKopDanTtdBidan() {
+  const pick = (...ids) => {
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el && String(el.value || el.textContent || '').trim()) {
+        return String(el.value || el.textContent).trim();
+      }
+    }
+    return '';
+  };
 
-  if (data.kunjunganNifas) lines.push(`• Kunjungan Nifas : *${data.kunjunganNifas}*`);
-  if (data.keluhan) lines.push(`• Keluhan / MKB : *${data.keluhan}*`);
-  if (data.keadaanUmum) lines.push(`• Keadaan Umum & TTV : *${data.keadaanUmum}*`);
-  if (data.tindakanLaktasi) lines.push(`• Tindakan Laktasi : *${data.tindakanLaktasi}*`);
-  if (data.payudara) lines.push(`• Payudara / Mammae : *${data.payudara}*`);
-  if (data.tfu) lines.push(`• TFU & Kontraksi : *${data.tfu}*`);
-  if (data.lochea) lines.push(`• Lochea & Perineum : *${data.lochea}*`);
-  if (data.bakBab) lines.push(`• BAK / BAB / Ekstremitas : *${data.bakBab}*`);
-  if (data.assessment) lines.push(`• Assessment : *${data.assessment}*`);
-  if (data.penatalaksanaan) lines.push(`• Penatalaksanaan : *${data.penatalaksanaan}*`);
-  if (data.tensi || data.bbIbu) {
-    lines.push(`• Tensi / BB : *${data.tensi || '-'}* / *${data.bbIbu || '-'}*`);
-  }
+  // Mengambil dari form/profil praktik bidan jika tersedia, dengan nilai default yang rapi
+  const namaKlinik = pick('profClinicName', 'clinicName', 'namaKlinik', 'cardClinicName') || 'PRAKTIK MANDIRI BIDAN (PMB)';
+  const alamatKlinik = pick('profClinicAddress', 'clinicAddress', 'alamatKlinik', 'cardClinicAddress') || 'Pelayanan Kesehatan Ibu, Anak & KB';
+  const telpKlinik = pick('profClinicPhone', 'clinicPhone', 'telpKlinik', 'cardClinicPhone');
+  const namaBidan = pick('profMidwifeName', 'midwifeName', 'namaBidan', 'cardMidwifeName') || 'Bidan Pemeriksa';
+  const sipb = pick('profSipb', 'sipb', 'noSipb', 'cardSipb');
 
-  lines.push(`• Jadwal Kembali : *${data.jadwalKembali}*`);
-  lines.push(`• Biaya Layanan : *${data.biaya}*`);
-
-  return lines.join('\n');
+  return { namaKlinik, alamatKlinik, telpKlinik, namaBidan, sipb };
 }
 
-function getMchSummaryText() {
-  const val = (id) => (document.getElementById(id)?.value ?? '').toString().trim();
+function formatTanggalIndo(tglStr) {
+  if (!tglStr) return '-';
+  const d = new Date(tglStr);
+  if (Number.isNaN(d.getTime())) return tglStr;
+  return d.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+}
+
+function getActiveMchServiceTitle() {
+  // Cek judul kartu layanan ke-1 s/d ke-4 yang sedang aktif
+  const activeCard = document.querySelector(
+    '[data-mch-tab].active, [data-mch-subtab].active, .mch-subtab.active, button[aria-selected="true"]'
+  );
+  if (activeCard) {
+    const heading = activeCard.querySelector('h3, h4, .font-bold, .font-semibold') || activeCard;
+    const raw = heading.textContent.replace(/^\d+\.\s*/, '').trim();
+    if (raw) return raw;
+  }
 
   const labels = {
     anc: 'Pemeriksaan Kehamilan (ANC)',
@@ -4826,36 +4837,140 @@ function getMchSummaryText() {
     pnc: 'Perawatan Nifas & Menyusui',
     baby: 'Perawatan Kehamilan dan Bayi'
   };
-
-  const jenisLayanan =
-    (typeof activeMchSubTab !== 'undefined' && labels[activeMchSubTab]) ||
-    'Perawatan Nifas & Menyusui';
-
-  const data = {
-    jenisLayanan,
-    namaIbu: val('mchNamaIbu') || '-',
-    namaSuami: val('mchNamaSuami') || '-',
-    noWa: val('mchNoWa') || '-',
-    tanggalKunjungan: val('mchTglPeriksa') || '-',
-    kunjunganNifas: val('pncKunjungan'),
-    keluhan: val('pncKeluhan'),
-    keadaanUmum: val('pncKeadaanUmum'),
-    tindakanLaktasi: val('pncTindakanLaktasi'),
-    payudara: val('pncPayudara'),
-    tfu: val('pncTfu'),
-    lochea: val('pncLochea'),
-    bakBab: val('pncBakBab'),
-    assessment: val('pncAssessment'),
-    penatalaksanaan: val('pncPenatalaksanaan'),
-    tensi: val('ancTensi'),
-    bbIbu: val('ancBb'),
-    jadwalKembali: val('mchTglKembali') || '-',
-    biaya: val('mchNominal') || '-'
-  };
-
-  return buatPesanWaLengkap(data);
+  return (typeof activeMchSubTab !== 'undefined' && labels[activeMchSubTab]) || 'Pemeriksaan Ibu & Anak';
 }
 
+function collectVisibleMchFields() {
+  // Cari container form Bumil & Persalinan
+  const mchForm =
+    document.getElementById('mchForm') ||
+    document.getElementById('mchNamaIbu')?.closest('form') ||
+    document.getElementById('mchNamaIbu')?.closest('section, div.space-y-6, div.rounded-3xl, div.bg-white');
+
+  if (!mchForm) return [];
+
+  const hasil = [];
+  const sudahDiproses = new Set();
+  const fields = mchForm.querySelectorAll('input, select, textarea');
+
+  fields.forEach((el) => {
+    if (el.type === 'hidden' || el.type === 'file' || el.type === 'button' || el.type === 'submit') return;
+
+    // Lewati field dari fitur lain (sub-tab lain) yang sedang disembunyikan (display: none / hidden)
+    if (el.offsetParent === null) return;
+
+    // Cari teks label pasangan input ini
+    let labelText = '';
+    if (el.id) {
+      const lbl = mchForm.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+      if (lbl) labelText = lbl.textContent;
+    }
+    if (!labelText) {
+      const wrapper = el.closest('div');
+      const lbl = wrapper?.querySelector('label');
+      if (lbl) labelText = lbl.textContent;
+    }
+
+    labelText = (labelText || el.getAttribute('aria-label') || el.placeholder || '')
+      .replace(/\*/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!labelText || sudahDiproses.has(labelText)) return;
+    sudahDiproses.add(labelText);
+
+    let nilai = '';
+    if (el.tagName === 'SELECT') {
+      nilai = el.options[el.selectedIndex]?.text?.trim() || el.value || '';
+    } else if (el.type === 'checkbox') {
+      nilai = el.checked ? 'Ya' : 'Tidak';
+    } else if (el.type === 'date') {
+      nilai = el.value ? formatTanggalIndo(el.value) : '-';
+    } else {
+      nilai = (el.value ?? '').toString().trim();
+    }
+
+    // Format rupiah jika kolom biaya
+    if (/biaya|tarif|nominal/i.test(labelText) && nilai && /^\d+$/.test(nilai)) {
+      nilai = 'Rp ' + Number(nilai).toLocaleString('id-ID');
+    }
+
+    hasil.push({
+      label: labelText,
+      value: nilai || '-'
+    });
+  });
+
+  return hasil;
+}
+
+function buatPesanWaLengkap(data) {
+  const kop = getKopDanTtdBidan();
+  const garis = '━━━━━━━━━━━━━━━━━━━━━━━━';
+  const subGaris = '----------------------------------------';
+
+  const header = [
+    `*${kop.namaKlinik.toUpperCase()}*`,
+    `_${kop.alamatKlinik}_`,
+    kop.telpKlinik ? `Telp/WA: ${kop.telpKlinik}` : '',
+    garis,
+    `*RESUME ${String(data.jenisLayanan || 'PEMERIKSAAN').toUpperCase()}*`,
+    subGaris
+  ].filter(Boolean);
+
+  // Pisahkan data identitas utama & hasil pemeriksaan agar terstruktur profesional
+  const identitasKeys = /nama ibu|nama pasien|nama suami|no\.?\s*whatsapp|tanggal kunjungan|no\.?\s*register|umur ibu|alamat|posyandu/i;
+  const identitas = [];
+  const pemeriksaan = [];
+
+  (data.items || []).forEach((item) => {
+    if (identitasKeys.test(item.label)) {
+      identitas.push(`• ${item.label} : *${item.value}*`);
+    } else {
+      pemeriksaan.push(`• ${item.label} : *${item.value}*`);
+    }
+  });
+
+  const badanPesan = [];
+  if (identitas.length) {
+    badanPesan.push('*I. DATA PASIEN & KUNJUNGAN*');
+    badanPesan.push(...identitas);
+    badanPesan.push('');
+  }
+  if (pemeriksaan.length) {
+    badanPesan.push('*II. HASIL PEMERIKSAAN & TINDAKAN*');
+    badanPesan.push(...pemeriksaan);
+  }
+
+  const tglSurat = data.tanggalKunjungan && data.tanggalKunjungan !== '-'
+    ? data.tanggalKunjungan
+    : formatTanggalIndo(new Date().toISOString().slice(0, 10));
+
+  const footerTtd = [
+    subGaris,
+    `Dikeluarkan pada: ${tglSurat}`,
+    '',
+    'Hormat kami,',
+    'Bidan Pemeriksa,',
+    '',
+    '_(ttd)_',
+    `*${kop.namaBidan}*`,
+    kop.sipb ? `SIPB: ${kop.sipb}` : ''
+  ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
+
+  return [...header, ...badanPesan, ...footerTtd].join('\n');
+}
+
+function getMchSummaryText() {
+  const items = collectVisibleMchFields();
+  const tglItem = items.find((i) => /tanggal kunjungan/i.test(i.label));
+
+  return buatPesanWaLengkap({
+    jenisLayanan: getActiveMchServiceTitle(),
+    tanggalKunjungan: tglItem ? tglItem.value : '-',
+    items
+  });
+}
 function handleMchFormSubmit(e) {
   e.preventDefault();
   const labels = {
@@ -4908,11 +5023,26 @@ function handleMchFormSubmit(e) {
   showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan!`);
 }
 
-function sendMchWaSummary() {
-  const rawWa = (document.getElementById('mchWa')?.value || '').replace(/\D/g, '');
-  const waNum = rawWa.startsWith('0') ? '62' + rawWa.slice(1) : rawWa;
-  const text = encodeURIComponent(getMchSummaryText());
-  openExternalUrl(waNum ? `https://wa.me/${waNum}?text=${text}` : `https://wa.me/?text=${text}`);
+function sendMchSummary() {
+  const pesan = getMchSummaryText();
+
+  // Cari input No. WhatsApp yang terlihat di form aktif
+  const waInput =
+    document.getElementById('mchNoWa') ||
+    Array.from(document.querySelectorAll('input')).find(
+      (el) => el.offsetParent !== null && /08\d+|whatsapp/i.test((el.placeholder || '') + (el.id || ''))
+    );
+
+  let nomor = (waInput?.value || '').replace(/\D/g, '');
+  if (nomor.startsWith('0')) {
+    nomor = '62' + nomor.slice(1);
+  }
+
+  const url = nomor
+    ? `https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`
+    : `https://wa.me/?text=${encodeURIComponent(pesan)}`;
+
+  window.open(url, '_blank', 'noopener,noreferrer');
 }
 
 function openReferralModal() {
