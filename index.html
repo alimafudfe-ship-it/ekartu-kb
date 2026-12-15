@@ -4829,33 +4829,28 @@ function getMchSummaryText() {
 
   const jenisLayanan =
     (typeof activeMchSubTab !== 'undefined' && labels[activeMchSubTab]) ||
-    'Pemeriksaan Ibu & Anak';
+    'Perawatan Nifas & Menyusui';
 
   const data = {
     jenisLayanan,
     namaIbu: val('mchNamaIbu') || '-',
     namaSuami: val('mchNamaSuami') || '-',
-    noRegister: val('mchNoReg') || val('mchNoRegister') || '-',
-    umur: val('mchUmur') || '-',
-    alamat: val('ancAlamatDesa') || val('delAlamat') || val('mchAlamat') || '-',
-    posyandu: val('mchPosyandu') || '-',
+    noWa: val('mchNoWa') || '-',
     tanggalKunjungan: val('mchTglPeriksa') || '-',
-    keluhan: val('mchKeluhan') || '-',
-    gravida: val('mchGpa') || val('mchGravida') || '-',
-    hpht: val('ancHpht') || val('mchHpht') || '-',
-    hpl: val('ancHpl') || val('mchHpl') || '-',
-    umurKehamilan: val('mchUk') || val('mchUmurKehamilan') || '-',
-    riwayatObstetri: val('mchRiwayat') || val('mchRiwayatObstetri') || '-',
-    kontrasepsi: val('mchKontrasepsi') || '-',
-    tensi: val('ancTensi') || val('mchTd') || val('mchTensi') || '-',
-    bbIbu: val('mchBb') || val('mchBbIbu') || '-',
-    tfu: val('mchTfu') || '-',
-    djj: val('mchDjj') || '-',
-    lab: val('mchLab') || '-',
-    terapi: val('mchTerapi') || val('mchTindakan') || '-',
-    risiko: val('mchRisiko') || '-',
+    kunjunganNifas: val('pncKunjungan'),
+    keluhan: val('pncKeluhan'),
+    keadaanUmum: val('pncKeadaanUmum'),
+    tindakanLaktasi: val('pncTindakanLaktasi'),
+    payudara: val('pncPayudara'),
+    tfu: val('pncTfu'),
+    lochea: val('pncLochea'),
+    bakBab: val('pncBakBab'),
+    assessment: val('pncAssessment'),
+    penatalaksanaan: val('pncPenatalaksanaan'),
+    tensi: val('ancTensi'),
+    bbIbu: val('ancBb'),
     jadwalKembali: val('mchTglKembali') || '-',
-    biaya: val('mchNominal') || val('mchBiaya') || '-'
+    biaya: val('mchNominal') || '-'
   };
 
   return buatPesanWaLengkap(data);
