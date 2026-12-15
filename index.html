@@ -4980,5 +4980,27 @@ window.sendReferralWa = sendReferralWa;
     refreshLicenseVerification();
   })();
   </script>
+  <script>
+function tambahPasienBumil() {
+  const wrapper = document.getElementById('pillar-persalinan-wrapper');
+  if (!wrapper) {
+    alert('Bagian form Persalinan tidak ditemukan.');
+    return;
+  }
+
+  wrapper.querySelectorAll('input, select, textarea').forEach((el) => {
+    if (el.type === 'date') {
+      el.value = new Date().toISOString().split('T')[0];
+    } else if (el.tagName === 'SELECT') {
+      el.selectedIndex = 0;
+    } else {
+      el.value = '';
+    }
+  });
+
+  const firstInput = wrapper.querySelector('input');
+  if (firstInput) firstInput.focus();
+}
+</script>
 </body>
 </html>
