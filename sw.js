@@ -1,9 +1,9 @@
-const CACHE_NAME = 'ekartu-kb-pwa-v4';
+const CACHE_NAME = 'ekartu-kb-pwa-v5';
 
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.json'
 ];
 
 const EXTERNAL_CDN_ASSETS = [
