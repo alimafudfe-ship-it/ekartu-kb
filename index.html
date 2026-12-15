@@ -811,32 +811,72 @@
       </div>
     </div>
 
-    <!-- 2. PERSALINAN NORMAL -->
+<!-- 2. PERSALINAN NORMAL (DISESUAIKAN KARTU TAKSIRAN PARTUS BIDAN) -->
     <div id="mchPanel-delivery" class="mch-form-panel hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Jam Lahir</label>
-          <input type="time" id="delJamLahir" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Umur Ibu / Suami</label>
+          <input type="text" id="delUmurPasutri" placeholder="28 th / 30 th" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold" />
         </div>
-        <div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">GPA</label>
+          <input type="text" id="delGpa" placeholder="G2P1A0" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">HPHT</label>
+          <input type="date" id="delHpht" onchange="calcDelHplFromHpht()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-kbMagenta mb-1">HPL (Taksiran)</label>
+          <input type="date" id="delHpl" class="w-full min-w-0 px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">SCORE</label>
+          <input type="text" id="delScore" placeholder="Skor / Risiko" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">TFU (cm)</label>
+          <input type="text" id="delTfu" placeholder="32 cm" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Alamat Lengkap</label>
+          <input type="text" id="delAlamat" placeholder="Kp. / Jl. / RT / RW / Desa..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jam Lahir</label>
+          <input type="time" id="delJamLahir" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
           <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin Bayi</label>
-          <select id="delJkBayi" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
+          <select id="delJkBayi" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold bg-white">
             <option value="Laki-laki">Laki-laki</option>
             <option value="Perempuan">Perempuan</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Berat Lahir (gram)</label>
-          <input type="number" id="delBbBayi" placeholder="3200" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Panjang Badan (cm)</label>
-          <input type="number" step="0.1" id="delPbBayi" placeholder="49" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        <div class="grid grid-cols-2 gap-2 min-w-0">
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-slate-700 mb-1">BB Lahir (g)</label>
+            <input type="number" id="delBbBayi" placeholder="3200" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-slate-700 mb-1">PB Lahir (cm)</label>
+            <input type="number" step="0.1" id="delPbBayi" placeholder="49" class="w-full min-w-0 px-2.5 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+          </div>
         </div>
       </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">Kondisi Ibu, APGAR &amp; IMD</label>
-        <input type="text" id="delKondisiIbu" value="Persalinan normal, kontraksi baik, APGAR 8/9, IMD 1 jam." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">TERAPI / TINDAKAN</label>
+          <input type="text" id="delTerapi" placeholder="Oksitosin, Vit K1, HB0, salep mata, terapi obat..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kondisi Ibu, APGAR &amp; IMD</label>
+          <input type="text" id="delKondisiIbu" value="Persalinan normal, kontraksi baik, APGAR 8/9, IMD 1 jam." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
       </div>
     </div>
 
@@ -4702,6 +4742,17 @@ function switchMchSubTab(subKey) {
       : 'mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition';
   });
 }
+function calcDelHplFromHpht() {
+  const hpht = document.getElementById('delHpht')?.value;
+  if (!hpht) return;
+  const [y, m, d] = hpht.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + 7);
+  dt.setMonth(dt.getMonth() + 9);
+  const hplEl = document.getElementById('delHpl');
+  if (hplEl) hplEl.value = dt.toISOString().slice(0, 10);
+}
+window.calcDelHplFromHpht = calcDelHplFromHpht;
 
 function calcHplFromHpht() {
   const hpht = document.getElementById('ancHpht')?.value;
