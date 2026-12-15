@@ -5170,7 +5170,37 @@ window.sendReferralWa = sendReferralWa;
     }
   }, true);
 })();
+// Auto-isi ringan saat halaman dimuat bila kolom biodata utama masih kosong
+  setTimeout(() => {
+    try {
+      const namaEl = findInput(['mchNamaIbu', 'mch_nama_ibu', 'namaIbu']);
+      const alamatEl = findInput(['ancAlamatDesa', 'mchAlamat', 'delAlamat']);
+      if ((namaEl && !namaEl.value) || (alamatEl && !alamatEl.value)) {
+        const raw = localStorage.getItem('ekartu_kb_app_v14');
+        const st = raw ? JSON.parse(raw) : {};
+        const p = extractLatestSavedPatient(st) || extractPresetPatient(st);
+        const nama = pickField(p, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu', 'ibu', 'label', 'title']);
+        const suami = pickField(p, ['namaSuami', 'suami', 'nama_suami', 'husband']);
+        const wa = pickField(p, ['wa', 'noWa', 'no_wa', 'whatsapp', 'telepon', 'telp', 'hp']);
+        const alamat = pickField(p, ['alamat', 'alamatLengkap', 'alamat_desa', 'alamatDesa', 'domisili']);
 
+        const setIfEmpty = (ids, val) => {
+          if (!val) return;
+          const el = findInput(ids);
+          if (el && !el.value) {
+            el.value = val;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        };
+
+        setIfEmpty(['mchNamaIbu', 'mch_nama_ibu', 'namaIbu'], nama);
+        setIfEmpty(['mchNamaSuami', 'mch_nama_suami', 'namaSuami'], suami);
+        setIfEmpty(['mchWa', 'mch_wa', 'noWa'], wa);
+        setIfEmpty(['ancAlamatDesa', 'mchAlamat', 'delAlamat'], alamat);
+      }
+    } catch (_) {}
+  }, 150);
   </script>
 </body>
 </html>
