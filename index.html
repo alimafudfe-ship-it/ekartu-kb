@@ -2214,7 +2214,7 @@ function openPurchaseModal(defaultPlan) {
         showToast(`Aktivasi berhasil! Paket ${result.planName} aktif.`);
       });
 
-const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
+      const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
       const box = document.getElementById('ownerGeneratorBox');
       const planSelect = document.getElementById('ownerGenPlan');
       const devInput = document.getElementById('ownerGenDeviceId');
@@ -2249,16 +2249,6 @@ const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
         if (devInput && !devInput.value.trim()) {
           devInput.value = getOrCreateDeviceId();
         }
-      });
-
-      document.getElementById('btnGenOwnerHpId')?.addEventListener('click', () => {
-        const newId = regenerateOwnerDeviceId('HP');
-        showToast(`ID HP Owner baru (${newId}) aktif di perangkat ini!`);
-      });
-
-      document.getElementById('btnGenOwnerPcId')?.addEventListener('click', () => {
-        const newId = regenerateOwnerDeviceId('PC');
-        showToast(`ID PC Owner baru (${newId}) aktif di perangkat ini!`);
       });
 
       planSelect?.addEventListener('change', syncOwnerDefaultExpiry);
@@ -2321,6 +2311,13 @@ const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
         showToast('Kode ditempel ke Langkah 2. Klik "Verifikasi & Aktifkan Lisensi" untuk menguji.');
       });
     }
+
+      // --- FITUR GENERATOR KODE AKTIVASI KHUSUS OWNER ---
+      const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
+      const box = document.getElementById('ownerGeneratorBox');
+      const planSelect = document.getElementById('ownerGenPlan');
+      const devInput = document.getElementById('ownerGenDeviceId');
+      const outInput = document.getElementById('ownerGeneratedTokenOutput');
 
       syncOwnerDefaultExpiry();
 
