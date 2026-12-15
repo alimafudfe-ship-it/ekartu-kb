@@ -4971,6 +4971,7 @@ function getMchSummaryText() {
     items
   });
 }
+
 function handleMchFormSubmit(e) {
   e.preventDefault();
   const labels = {
@@ -5023,26 +5024,11 @@ function handleMchFormSubmit(e) {
   showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan!`);
 }
 
-function sendMchSummary() {
-  const pesan = getMchSummaryText();
-
-  // Cari input No. WhatsApp yang terlihat di form aktif
-  const waInput =
-    document.getElementById('mchNoWa') ||
-    Array.from(document.querySelectorAll('input')).find(
-      (el) => el.offsetParent !== null && /08\d+|whatsapp/i.test((el.placeholder || '') + (el.id || ''))
-    );
-
-  let nomor = (waInput?.value || '').replace(/\D/g, '');
-  if (nomor.startsWith('0')) {
-    nomor = '62' + nomor.slice(1);
-  }
-
-  const url = nomor
-    ? `https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`
-    : `https://wa.me/?text=${encodeURIComponent(pesan)}`;
-
-  window.open(url, '_blank', 'noopener,noreferrer');
+function sendMchWaSummary() {
+  const rawWa = (document.getElementById('mchWa')?.value || '').replace(/\D/g, '');
+  const waNum = rawWa.startsWith('0') ? '62' + rawWa.slice(1) : rawWa;
+  const text = encodeURIComponent(getMchSummaryText());
+  openExternalUrl(waNum ? `https://wa.me/${waNum}?text=${text}` : `https://wa.me/?text=${text}`);
 }
 
 function openReferralModal() {
