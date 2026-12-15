@@ -5337,6 +5337,85 @@ window.sendReferralWa = sendReferralWa;
     loadKiaMandiri();
   }, 200);
 })();
+(function () {
+  const KIA_KEY = 'ekartu_kia_mandiri_v4';
+
+  function getFields() {
+    const btn = document.getElementById('btnAmbilDataKiaMandiri');
+    const root = (btn && btn.closest('section, form, [id*="mch"], [id*="kia"]')) || document;
+    const list = Array.from(root.querySelectorAll('input, textarea, select')).filter(
+      (el) => !['hidden', 'checkbox', 'radio'].includes(el.type)
+    );
+    const pick = (hs) =>
+      list.find((el) => {
+        const lbl = (el.closest('label') || (el.parentElement && el.parentElement.querySelector('label')))?.textContent || '';
+        const s = ((el.id || '') + ' ' + (el.name || '') + ' ' + (el.placeholder || '') + ' ' + lbl).toLowerCase();
+        return hs.some((h) => s.includes(h));
+      });
+
+    return {
+      nama: pick(['nama ibu', 'nama pasien', 'mchnamaibu']),
+      suami: pick(['nama suami', 'mchnamasuami']),
+      wa: pick(['whatsapp', 'no. wa', 'mchwa']),
+      tgl: pick(['tanggal kunjungan', 'tgl periksa', 'mchtgl']),
+      alamat: pick(['alamat', 'desa', 'alamatdesa'])
+    };
+  }
+
+  function handleBtnClick(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    }
+    const f = getFields();
+    let mem = {};
+    try {
+      mem = JSON.parse(localStorage.getItem(KIA_KEY) || '{}') || {};
+    } catch (_) {}
+
+    const now = {
+      nama: f.nama ? f.nama.value : '',
+      suami: f.suami ? f.suami.value : '',
+      wa: f.wa ? f.wa.value : '',
+      tgl: f.tgl ? f.tgl.value : '',
+      alamat: f.alamat ? f.alamat.value : ''
+    };
+
+    if (Object.values(now).some((v) => String(v).trim() !== '')) {
+      try {
+        localStorage.setItem(KIA_KEY, JSON.stringify(now));
+      } catch (_) {}
+    } else if (Object.values(mem).some((v) => String(v).trim() !== '')) {
+      Object.keys(f).forEach((k) => {
+        if (f[k] && mem[k] !== undefined) {
+          f[k].value = mem[k];
+          f[k].dispatchEvent(new Event('input', { bubbles: true }));
+          f[k].dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+    }
+
+    if (f.tgl && !f.tgl.value) {
+      f.tgl.value = new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  window.openPatientModal = handleBtnClick;
+  window.fillMchFromCurrentPatient = handleBtnClick;
+
+  document.addEventListener(
+    'click',
+    (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if ((btn.textContent || '').includes('Ambil Data Pasien')) {
+        handleBtnClick(e);
+      }
+    },
+    true
+  );
+})();
   </script>
 </body>
 </html>
