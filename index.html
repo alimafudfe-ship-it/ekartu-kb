@@ -4788,6 +4788,35 @@ function calcHplFromHpht() {
   if (hplEl) hplEl.value = dt.toISOString().slice(0, 10);
 }
 
+function buatPesanWaLengkap(data) {
+  const lines = [
+    `*RINGKASAN ${String(data.jenisLayanan || 'PEMERIKSAAN').toUpperCase()}*`,
+    `• Nama Ibu : *${data.namaIbu}*`,
+    `• Nama Suami : *${data.namaSuami}*`,
+    `• No. WhatsApp : *${data.noWa}*`,
+    `• Tanggal Kunjungan : *${data.tanggalKunjungan}*`
+  ];
+
+  if (data.kunjunganNifas) lines.push(`• Kunjungan Nifas : *${data.kunjunganNifas}*`);
+  if (data.keluhan) lines.push(`• Keluhan / MKB : *${data.keluhan}*`);
+  if (data.keadaanUmum) lines.push(`• Keadaan Umum & TTV : *${data.keadaanUmum}*`);
+  if (data.tindakanLaktasi) lines.push(`• Tindakan Laktasi : *${data.tindakanLaktasi}*`);
+  if (data.payudara) lines.push(`• Payudara / Mammae : *${data.payudara}*`);
+  if (data.tfu) lines.push(`• TFU & Kontraksi : *${data.tfu}*`);
+  if (data.lochea) lines.push(`• Lochea & Perineum : *${data.lochea}*`);
+  if (data.bakBab) lines.push(`• BAK / BAB / Ekstremitas : *${data.bakBab}*`);
+  if (data.assessment) lines.push(`• Assessment : *${data.assessment}*`);
+  if (data.penatalaksanaan) lines.push(`• Penatalaksanaan : *${data.penatalaksanaan}*`);
+  if (data.tensi || data.bbIbu) {
+    lines.push(`• Tensi / BB : *${data.tensi || '-'}* / *${data.bbIbu || '-'}*`);
+  }
+
+  lines.push(`• Jadwal Kembali : *${data.jadwalKembali}*`);
+  lines.push(`• Biaya Layanan : *${data.biaya}*`);
+
+  return lines.join('\n');
+}
+
 function getMchSummaryText() {
   const val = (id) => (document.getElementById(id)?.value ?? '').toString().trim();
 
