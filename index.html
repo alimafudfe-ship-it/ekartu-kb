@@ -5201,6 +5201,141 @@ window.sendReferralWa = sendReferralWa;
       }
     } catch (_) {}
   }, 150);
+
+(function () {
+  const KIA_KEY = 'ekartu_kia_mandiri_v2';
+
+  function getKiaSectionInputs() {
+    // Cari input yang berada di area form KIA / Bumil & Persalinan
+    const allInputs = Array.from(document.querySelectorAll('input, textarea, select'));
+    const mchInputs = allInputs.filter((el) => {
+      if (!el || el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio') return false;
+      const id = (el.id || '').toLowerCase();
+      const ph = (el.placeholder || '').toLowerCase();
+      const inMch = Boolean(el.closest && el.closest('[id*="mch"], [id*="anc"], [id*="del"], [id*="kia"], [data-mch]'));
+      return inMch || id.includes('mch') || id.includes('anc') || id.includes('del') || ph.includes('siti') || ph.includes('sawahan') || ph.includes('kp.');
+    });
+    return mchInputs;
+  }
+
+  function findInputByLabelOrHint(hints) {
+    const inputs = getKiaSectionInputs();
+    for (const el of inputs) {
+      const hay = [
+        el.id || '',
+        el.name || '',
+        el.placeholder || '',
+        el.getAttribute('aria-label') || ''
+      ].join(' ').toLowerCase();
+      if (hints.some((h) => hay.includes(h.toLowerCase()))) {
+        return el;
+      }
+      const label = el.closest('label') || (el.parentElement && el.parentElement.querySelector('label'));
+      const labelText = (label && label.textContent ? label.textContent : '').toLowerCase();
+      if (labelText && hints.some((h) => labelText.includes(h.toLowerCase()))) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function getKeyFields() {
+    return {
+      namaIbu: findInputByLabelOrHint(['nama ibu', 'nama pasien', 'mchnamaibu', 'namaibu']),
+      namaSuami: findInputByLabelOrHint(['nama suami', 'mchnamasuami', 'namasuami']),
+      wa: findInputByLabelOrHint(['whatsapp', 'no. wa', 'mchwa', 'nowa']),
+      tgl: findInputByLabelOrHint(['tanggal kunjungan', 'tgl periksa', 'mchtgl']),
+      alamat: findInputByLabelOrHint(['alamat', 'desa', 'alamatdesa', 'delalamat'])
+    };
+  }
+
+  function saveKiaMandiri() {
+    try {
+      const fields = getKeyFields();
+      const payload = {};
+      Object.keys(fields).forEach((k) => {
+        if (fields[k]) payload[k] = fields[k].value;
+      });
+      localStorage.setItem(KIA_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function loadKiaMandiri() {
+    try {
+      const raw = localStorage.getItem(KIA_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return false;
+
+      const fields = getKeyFields();
+      let applied = false;
+      Object.keys(saved).forEach((k) => {
+        const el = fields[k];
+        if (el && saved[k] !== undefined && saved[k] !== null) {
+          el.value = saved[k];
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          applied = true;
+        }
+      });
+      return applied;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function handleAmbilDataMandiri(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+    }
+    // Simpan isian saat ini dulu jika pengguna baru saja mengetik, lalu pulihkan data mandiri
+    saveKiaMandiri();
+    const ok = loadKiaMandiri();
+    if (!ok) {
+      const fields = getKeyFields();
+      if (fields.tgl && !fields.tgl.value) {
+        fields.tgl.value = new Date().toISOString().slice(0, 10);
+      }
+      saveKiaMandiri();
+    }
+  }
+
+  window.openPatientModal = handleAmbilDataMandiri;
+  window.fillMchFromCurrentPatient = handleAmbilDataMandiri;
+  window.saveKiaMandiri = saveKiaMandiri;
+
+  // Pasang langsung ke tombol Ambil Data Pasien di fase capture agar menimpa handler lama
+  function bindAmbilDataButtons() {
+    document.querySelectorAll('button').forEach((btn) => {
+      if ((btn.textContent || '').includes('Ambil Data Pasien')) {
+        btn.removeAttribute('onclick');
+        if (!btn.dataset.kiaBound) {
+          btn.dataset.kiaBound = '1';
+          btn.addEventListener('click', handleAmbilDataMandiri, true);
+        }
+      }
+    });
+  }
+
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.matches && e.target.matches('input, textarea, select')) {
+      saveKiaMandiri();
+    }
+  }, true);
+
+  document.addEventListener('change', (e) => {
+    if (e.target && e.target.matches && e.target.matches('input, textarea, select')) {
+      saveKiaMandiri();
+    }
+  }, true);
+
+  setTimeout(() => {
+    bindAmbilDataButtons();
+    loadKiaMandiri();
+  }, 200);
+})();
   </script>
 </body>
 </html>
