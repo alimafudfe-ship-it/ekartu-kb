@@ -866,24 +866,63 @@
       </div>
     </div>
 
-    <!-- 4. BAYI & ANAK -->
+<!-- 4. BAYI & ANAK (DISESUAIKAN FORMULIR BAYI BARU LAHIR) -->
     <div id="mchPanel-baby" class="mch-form-panel hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bayi / Anak</label>
-          <input type="text" id="babyNama" placeholder="By. Ny. ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">No. RM / No. Reg</label>
+          <input type="text" id="babyNoReg" placeholder="RM / Reg..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Perawatan / Tumbuh Kembang</label>
-          <select id="babyPerawatan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
-            <option value="Perawatan Tali Pusat & Memandikan Bayi">Tali Pusat &amp; Memandikan</option>
-            <option value="Pijat Bayi & Tumbuh Kembang">Pijat Bayi</option>
-            <option value="Imunisasi Dasar">Imunisasi Dasar</option>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bayi / Anak</label>
+          <input type="text" id="babyNama" placeholder="By. Ny. ..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kunjungan Neonatal (KN)</label>
+          <select id="babyKnKe" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold bg-white">
+            <option value="KN 1 (6 - 48 Jam)">KN 1 (6 - 48 Jam)</option>
+            <option value="KN 2 (Hari ke 3 - 7)">KN 2 (Hari ke 3 - 7)</option>
+            <option value="KN 3 (Hari ke 8 - 28)">KN 3 (Hari ke 8 - 28)</option>
+            <option value="Kunjungan Anak / Imunisasi">Kunjungan Anak / Imunisasi</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Imunisasi &amp; Catatan</label>
-          <input type="text" id="babyCatatan" value="Tali pusat bersih, BB/PB sesuai usia." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tgl Lahir &amp; UK Lahir</label>
+          <input type="text" id="babyLahirInfo" placeholder="Tgl lahir, jam, BB lahir, UK..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">BB Saat Ini (g/kg)</label>
+          <input type="text" id="babyBb" placeholder="3200 g / 3.2 kg" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">PB Bayi (cm)</label>
+          <input type="number" step="0.1" id="babyPb" placeholder="49" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Lingkar Kepala (cm)</label>
+          <input type="number" step="0.1" id="babyLk" placeholder="34" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Suhu &amp; Nadi/Napas</label>
+          <input type="text" id="babyVital" placeholder="36.8°C, HR/RR dbn" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="col-span-2 sm:col-span-1 min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tali Pusat &amp; Menyusui</label>
+          <input type="text" id="babyTaliPusat" placeholder="Bersih, ASI lancar" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pemeriksaan Fisik &amp; Asuhan (IMD, Vit K1, HB0, Salep Mata, Tali Pusat)</label>
+          <input type="text" id="babyCatatan" value="Kesadaran baik, tali pusat bersih, Vit K1/HB0/salep mata & konseling ASI diberikan." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-rose-700 mb-1">Tanda Bahaya Bayi / Rujukan (Bila Ada)</label>
+          <input type="text" id="babyTandaBahaya" placeholder="Kosongkan jika normal; isi jika ada tanda bahaya/rujuk" class="w-full min-w-0 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/30 focus:border-rose-500 focus:outline-none text-xs sm:text-sm" />
         </div>
       </div>
     </div>
