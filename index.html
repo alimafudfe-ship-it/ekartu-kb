@@ -5024,7 +5024,52 @@ window.sendReferralWa = sendReferralWa;
     return null;
   }
 
-  function extractPatient(st) {
+  function pickField(obj, keys) {
+    if (!obj || typeof obj !== 'object') return '';
+    for (const k of keys) {
+      if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+        return String(obj[k]).trim();
+      }
+    }
+    return '';
+  }
+
+  function extractLatestSavedPatient(st) {
+    if (!st || typeof st !== 'object') return null;
+
+    // 1. Cek riwayat / daftar entri KIA / persalinan / pemeriksaan bila ada
+    const historyArrays = [
+      st.mchHistory,
+      st.mchRecords,
+      st.kiaHistory,
+      st.persalinanHistory,
+      st.ancHistory,
+      st.history,
+      st.exams,
+      st.visits
+    ].filter((arr) => Array.isArray(arr) && arr.length > 0);
+
+    for (const arr of historyArrays) {
+      const lastItem = arr[arr.length - 1];
+      if (lastItem && typeof lastItem === 'object') {
+        const nama = pickField(lastItem, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu']);
+        if (nama) return lastItem;
+      }
+    }
+
+    // 2. Cek draft / state form KIA yang disimpan
+    const draftObjs = [st.mchDraft, st.mchForm, st.mchState, st.kiaForm].filter(
+      (o) => o && typeof o === 'object'
+    );
+    for (const d of draftObjs) {
+      const nama = pickField(d, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu']);
+      if (nama) return d;
+    }
+
+    return null;
+  }
+
+  function extractPresetPatient(st) {
     if (!st || typeof st !== 'object') return null;
     const presetKey = st.activePreset || '';
 
@@ -5063,31 +5108,21 @@ window.sendReferralWa = sendReferralWa;
     return st.currentPatient || st.patient || null;
   }
 
-  function pickField(obj, keys) {
-    if (!obj || typeof obj !== 'object') return '';
-    for (const k of keys) {
-      if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
-        return String(obj[k]).trim();
-      }
-    }
-    return '';
-  }
-
   function isiDataPasienKeForm() {
     try {
       const raw = localStorage.getItem('ekartu_kb_app_v14');
       const st = raw ? JSON.parse(raw) : {};
-      const p = extractPatient(st);
+      const p = extractLatestSavedPatient(st) || extractPresetPatient(st);
 
-      const nama = pickField(p, ['nama', 'namaPasien', 'namaIbu', 'nama_ibu', 'ibu', 'label', 'title']);
-      const suami = pickField(p, ['suami', 'namaSuami', 'nama_suami', 'husband']);
+      const nama = pickField(p, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu', 'ibu', 'label', 'title']);
+      const suami = pickField(p, ['namaSuami', 'suami', 'nama_suami', 'husband']);
       const wa = pickField(p, ['wa', 'noWa', 'no_wa', 'whatsapp', 'telepon', 'telp', 'hp']);
       const alamat = pickField(p, ['alamat', 'alamatLengkap', 'alamat_desa', 'alamatDesa', 'domisili']);
       const umur = pickField(p, ['umur', 'usia', 'umurIbu', 'umur_ibu']);
       const hpht = pickField(p, ['hpht', 'tglHpht', 'tgl_hpht']);
 
       if (!nama && !suami && !wa && !alamat) {
-        alert('Preset "' + (st.activePreset || '-') + '" ditemukan, tapi field nama/suami/WA/alamat kosong di objek pasien.');
+        alert('Data pasien masih kosong.');
         return;
       }
 
