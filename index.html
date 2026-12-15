@@ -4526,8 +4526,32 @@ const headerSub = document.querySelector('#mainAppHeader p');
     kbNav?.classList.add('hidden');
     document.querySelectorAll('.tab-content').forEach((el) => el.classList.add('hidden'));
     persWrapper?.classList.remove('hidden');
+
+    const tglEl = document.getElementById('mchTglPeriksa');
+    if (tglEl && !tglEl.value) {
+      tglEl.value = new Date().toISOString().slice(0, 10);
+    }
+    try {
+      const rawState = localStorage.getItem('ekartu_kb_app_v14');
+      if (rawState) {
+        const st = JSON.parse(rawState);
+        const key = st.activePreset && st.patients && st.patients[st.activePreset]
+          ? st.activePreset
+          : Object.keys((st && st.patients) || {})[0];
+        const p = key ? st.patients[key] : null;
+        if (p) {
+          const namaEl = document.getElementById('mchNamaIbu');
+          const suamiEl = document.getElementById('mchNamaSuami');
+          const waEl = document.getElementById('mchWa');
+          if (namaEl && !namaEl.value) namaEl.value = p.nama || '';
+          if (suamiEl && !suamiEl.value) suamiEl.value = p.suami || '';
+          if (waEl && !waEl.value) waEl.value = p.wa || '';
+        }
+      }
+    } catch (_) {}
   }
 }
+
 window.switchMainPillar = switchMainPillar;
 let activeMchSubTab = 'anc';
 
