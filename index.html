@@ -4808,7 +4808,7 @@ function getMchSummaryText() {
     namaSuami: val('mchNamaSuami') || '-',
     noRegister: val('mchNoReg') || val('mchNoRegister') || '-',
     umur: val('mchUmur') || '-',
-    alamat: val('mchAlamat') || '-',
+    alamat: val('ancAlamatDesa') || val('delAlamat') || val('mchAlamat') || '-',
     posyandu: val('mchPosyandu') || '-',
     tanggalKunjungan: val('mchTglPeriksa') || '-',
     keluhan: val('mchKeluhan') || '-',
@@ -4818,7 +4818,7 @@ function getMchSummaryText() {
     umurKehamilan: val('mchUk') || val('mchUmurKehamilan') || '-',
     riwayatObstetri: val('mchRiwayat') || val('mchRiwayatObstetri') || '-',
     kontrasepsi: val('mchKontrasepsi') || '-',
-    tensi: val('mchTd') || val('mchTensi') || '-',
+    tensi: val('ancTensi') || val('mchTd') || val('mchTensi') || '-',
     bbIbu: val('mchBb') || val('mchBbIbu') || '-',
     tfu: val('mchTfu') || '-',
     djj: val('mchDjj') || '-',
@@ -4826,12 +4826,11 @@ function getMchSummaryText() {
     terapi: val('mchTerapi') || val('mchTindakan') || '-',
     risiko: val('mchRisiko') || '-',
     jadwalKembali: val('mchTglKembali') || '-',
-    biaya: val('mchBiaya') || '-'
+    biaya: val('mchNominal') || val('mchBiaya') || '-'
   };
 
   return buatPesanWaLengkap(data);
 }
-
   const namaIbu = document.getElementById('mchNamaIbu')?.value.trim() || '-';
   const tgl = document.getElementById('mchTglPeriksa')?.value || '-';
   const kembali = document.getElementById('mchTglKembali')?.value || '-';
