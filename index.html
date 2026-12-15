@@ -4829,25 +4829,17 @@ function getMchSummaryText() {
     biaya: val('mchNominal') || val('mchBiaya') || '-'
   };
 
-  if (typeof buatPesanWaLengkap === 'function') {
-    return buatPesanWaLengkap(data);
-  }
-  return [
-    `*RINGKASAN ${data.jenisLayanan.toUpperCase()}*`,
-    `*${state.bidan.nama}*`,
-    '',
-    `• Nama Ibu       : *${data.namaIbu}*`,
-    `• Nama Suami     : ${data.namaSuami}`,
-    `• Tgl Kunjungan  : ${formatDateLongId(data.tanggalKunjungan)}`,
-    data.gravida !== '-' ? `• Gravida (GPA)  : ${data.gravida}` : '',
-    data.hpl !== '-' ? `• HPL            : *${formatDateId(data.hpl)}*` : '',
-    data.tensi !== '-' ? `• Tensi Darah    : *${data.tensi} mmHg*` : '',
-    data.jadwalKembali !== '-' ? `• Jadwal Kembali : *${formatDateLongId(data.jadwalKembali)}*` : '',
-    data.biaya !== '-' && Number(data.biaya) > 0 ? `• Biaya Layanan  : *${formatRupiah(data.biaya)}*` : '',
-    '',
-    'Terima kasih atas kunjungan Anda.'
-  ].filter(Boolean).join('\n');
+  return buatPesanWaLengkap(data);
 }
+
+function handleMchFormSubmit(e) {
+  e.preventDefault();
+  const labels = {
+    anc: 'Pemeriksaan Kehamilan (ANC)',
+    delivery: 'Persalinan Normal',
+    pnc: 'Perawatan Nifas & Menyusui',
+    baby: 'Perawatan Kehamilan dan Bayi'
+  };
 
 function handleMchFormSubmit(e) {
   e.preventDefault();
@@ -5016,8 +5008,8 @@ window.sendReferralWa = sendReferralWa;
     populateProfileForm();
     renderCardAndWa();
     refreshLicenseVerification();
-  })
- 
+  }
+ })();
   </script>
   <script>
 function tambahPasienBumil() {
