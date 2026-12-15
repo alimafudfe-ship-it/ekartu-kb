@@ -5014,6 +5014,128 @@ window.sendReferralWa = sendReferralWa;
     renderCardAndWa();
     refreshLicenseVerification();
   })();
+
+(function () {
+  function findInput(ids) {
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) return el;
+    }
+    return null;
+  }
+
+  function extractPatient(st) {
+    if (!st || typeof st !== 'object') return null;
+    const presetKey = st.activePreset || '';
+
+    const candidateMaps = [
+      st.patients,
+      st.presets,
+      st.patientPresets,
+      st.records,
+      st.data
+    ].filter((m) => m && typeof m === 'object');
+
+    for (const map of candidateMaps) {
+      if (presetKey && map[presetKey] && typeof map[presetKey] === 'object') {
+        return map[presetKey];
+      }
+      const lowerKey = String(presetKey).toLowerCase();
+      if (lowerKey) {
+        const foundKey = Object.keys(map).find((k) => k.toLowerCase() === lowerKey);
+        if (foundKey && map[foundKey] && typeof map[foundKey] === 'object') {
+          return map[foundKey];
+        }
+      }
+    }
+
+    if (presetKey && st[presetKey] && typeof st[presetKey] === 'object') {
+      return st[presetKey];
+    }
+
+    for (const map of candidateMaps) {
+      const firstKey = Object.keys(map)[0];
+      if (firstKey && map[firstKey] && typeof map[firstKey] === 'object') {
+        return map[firstKey];
+      }
+    }
+
+    return st.currentPatient || st.patient || null;
+  }
+
+  function pickField(obj, keys) {
+    if (!obj || typeof obj !== 'object') return '';
+    for (const k of keys) {
+      if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+        return String(obj[k]).trim();
+      }
+    }
+    return '';
+  }
+
+  function isiDataPasienKeForm() {
+    try {
+      const raw = localStorage.getItem('ekartu_kb_app_v14');
+      const st = raw ? JSON.parse(raw) : {};
+      const p = extractPatient(st);
+
+      const nama = pickField(p, ['nama', 'namaPasien', 'namaIbu', 'nama_ibu', 'ibu', 'label', 'title']);
+      const suami = pickField(p, ['suami', 'namaSuami', 'nama_suami', 'husband']);
+      const wa = pickField(p, ['wa', 'noWa', 'no_wa', 'whatsapp', 'telepon', 'telp', 'hp']);
+      const alamat = pickField(p, ['alamat', 'alamatLengkap', 'alamat_desa', 'alamatDesa', 'domisili']);
+      const umur = pickField(p, ['umur', 'usia', 'umurIbu', 'umur_ibu']);
+      const hpht = pickField(p, ['hpht', 'tglHpht', 'tgl_hpht']);
+
+      if (!nama && !suami && !wa && !alamat) {
+        alert('Preset "' + (st.activePreset || '-') + '" ditemukan, tapi field nama/suami/WA/alamat kosong di objek pasien.');
+        return;
+      }
+
+      const setFirst = (ids, val) => {
+        if (!val) return;
+        const el = findInput(ids);
+        if (el) {
+          el.value = val;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      };
+
+      setFirst(['mchNamaIbu', 'mch_nama_ibu', 'namaIbu'], nama);
+      setFirst(['mchNamaSuami', 'mch_nama_suami', 'namaSuami'], suami);
+      setFirst(['mchWa', 'mch_wa', 'noWa'], wa);
+      setFirst(['ancAlamatDesa', 'mchAlamat', 'delAlamat'], alamat);
+      if (umur) setFirst(['ancUmur', 'mchUmur', 'delUmurPasutri'], umur);
+      if (hpht) {
+        const hphtEl = findInput(['ancHpht', 'delHpht']);
+        if (hphtEl) {
+          hphtEl.value = hpht;
+          hphtEl.dispatchEvent(new Event('change', { bubbles: true }));
+          if (typeof calcHplFromHpht === 'function') calcHplFromHpht();
+        }
+      }
+
+      const tglEl = findInput(['mchTglPeriksa', 'mchTglKunjungan']);
+      if (tglEl && !tglEl.value) tglEl.value = new Date().toISOString().slice(0, 10);
+    } catch (err) {
+      alert('Gagal mengambil data pasien: ' + (err && err.message ? err.message : err));
+    }
+  }
+
+  window.openPatientModal = isiDataPasienKeForm;
+  window.fillMchFromCurrentPatient = isiDataPasienKeForm;
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if ((btn.textContent || '').includes('Ambil Data Pasien')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      isiDataPasienKeForm();
+    }
+  }, true);
+})();
+
   </script>
 </body>
 </html>
