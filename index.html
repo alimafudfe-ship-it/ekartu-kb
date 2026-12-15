@@ -2158,91 +2158,84 @@ function openPurchaseModal(defaultPlan) {
       return `EKB-${pkg.code}-${cleanDate}-${fullSig.slice(0, 8)}`;
     }
 
-    function initLicenseUi() {
-      document.getElementById('btnOpenBuyModalFromBar')?.addEventListener('click', () => openPurchaseModal('yearly'));
-      document.getElementById('btnCloseBuyModal')?.addEventListener('click', closePurchaseModal);
+function initLicenseUi() {
+  document.getElementById('btnOpenBuyModalFromBar')?.addEventListener('click', () => openPurchaseModal('yearly'));
+  document.getElementById('btnCloseBuyModal')?.addEventListener('click', closePurchaseModal);
 
-      document.getElementById('buyAppSubscriptionModal')?.addEventListener('click', (e) => {
-        if (e.target.id === 'buyAppSubscriptionModal') closePurchaseModal();
-      });
+  document.getElementById('buyAppSubscriptionModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'buyAppSubscriptionModal') closePurchaseModal();
+  });
 
-      document.querySelectorAll('#subscriptionPlanOptions .plan-choice-card').forEach((card) => {
-        card.addEventListener('click', () => {
-          selectedPlanId = card.getAttribute('data-plan-id') || 'yearly';
-          highlightSelectedPlan();
-        });
-      });
+  document.querySelectorAll('#subscriptionPlanOptions .plan-choice-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      selectedPlanId = card.getAttribute('data-plan-id') || 'yearly';
+      highlightSelectedPlan();
+    });
+  });
 
-      document.getElementById('btnCopyDeviceId')?.addEventListener('click', () => {
-        const devId = getOrCreateDeviceId();
-        navigator.clipboard?.writeText(devId).catch(() => {});
-        showToast(`ID Perangkat ${devId} disalin!`);
-      });
+  document.getElementById('btnCopyDeviceId')?.addEventListener('click', () => {
+    const devId = getOrCreateDeviceId();
+    navigator.clipboard?.writeText(devId).catch(() => {});
+    showToast(`ID Perangkat ${devId} disalin!`);
+  });
 
-      document.getElementById('btnConfirmOrderWa')?.addEventListener('click', () => {
-        const pkg = PACKAGES[selectedPlanId] || PACKAGES.yearly;
-        const devId = getOrCreateDeviceId();
-        const namaBidan = state.bidan?.nama || 'Bidan Praktik';
-        const msg = [
-          'Halo Admin, saya ingin aktivasi aplikasi *e-Kartu KB Bidan*.',
-          '',
-          `• ID Perangkat : *${devId}*`,
-          `• Paket Pilihan : *${pkg.name} (${pkg.priceLabel})*`,
-          `• Nama Praktik  : *${namaBidan}*`,
-          '',
-          'Mohon dikirimkan Kode Aktivasi setelah konfirmasi pembayaran. Terima kasih.'
-        ].join('\n');
-        openExternalUrl(`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(msg)}`);
-      });
+  document.getElementById('btnConfirmOrderWa')?.addEventListener('click', () => {
+    const pkg = PACKAGES[selectedPlanId] || PACKAGES.yearly;
+    const devId = getOrCreateDeviceId();
+    const namaBidan = state.bidan?.nama || 'Bidan Praktik';
+    const msg = [
+      'Halo Admin, saya ingin aktivasi aplikasi *e-Kartu KB Bidan*.',
+      '',
+      `• ID Perangkat : *${devId}*`,
+      `• Paket Pilihan : *${pkg.name} (${pkg.priceLabel})*`,
+      `• Nama Praktik  : *${namaBidan}*`,
+      '',
+      'Mohon dikirimkan Kode Aktivasi setelah konfirmasi pembayaran. Terima kasih.'
+    ].join('\n');
+    openExternalUrl(`https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(msg)}`);
+  });
 
-      document.getElementById('btnVerifyActivationCode')?.addEventListener('click', async () => {
-        const inputEl = document.getElementById('inputActivationCode');
-        const token = (inputEl?.value || '').trim();
-        if (!token) {
-          showToast('Silakan masukkan kode aktivasi terlebih dahulu.', 'info');
-          return;
-        }
-        const result = await verifyActivationToken(token, getOrCreateDeviceId());
-        if (!result.valid) {
-          showToast(result.reason, 'info');
-          return;
-        }
-        localStorage.setItem(ACTIVATION_KEY, token.toUpperCase());
-        await refreshLicenseVerification();
-        if (inputEl) inputEl.value = '';
-        closePurchaseModal();
-        showToast(`Aktivasi berhasil! Paket ${result.planName} aktif.`);
-      });
+  document.getElementById('btnVerifyActivationCode')?.addEventListener('click', async () => {
+    const inputEl = document.getElementById('inputActivationCode');
+    const token = (inputEl?.value || '').trim();
+    if (!token) {
+      showToast('Silakan masukkan kode aktivasi terlebih dahulu.', 'info');
+      return;
+    }
+    const result = await verifyActivationToken(token, getOrCreateDeviceId());
+    if (!result.valid) {
+      showToast(result.reason, 'info');
+      return;
+    }
+    localStorage.setItem(ACTIVATION_KEY, token.toUpperCase());
+    await refreshLicenseVerification();
+    if (inputEl) inputEl.value = '';
+    closePurchaseModal();
+    showToast(`Aktivasi berhasil! Paket ${result.planName} aktif.`);
+  });
 
-      const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
-      const box = document.getElementById('ownerGeneratorBox');
-      const planSelect = document.getElementById('ownerGenPlan');
-      const devInput = document.getElementById('ownerGenDeviceId');
-      const outInput = document.getElementById('ownerGeneratedTokenOutput');
+  const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
+  const box = document.getElementById('ownerGeneratorBox');
+  const planSelect = document.getElementById('ownerGenPlan');
+  const devInput = document.getElementById('ownerGenDeviceId');
+  const outInput = document.getElementById('ownerGeneratedTokenOutput');
 
-      syncOwnerDefaultExpiry();
+  syncOwnerDefaultExpiry();
 
-      toggleBtn?.addEventListener('click', () => {
-        if (!box) return;
-        const isHidden = box.classList.contains('hidden');
-        if (!isHidden) {
-          box.classList.add('hidden');
-          return;
-        }
-        const creds = getStoredAuthCredentials();
-        if (creds) {
-          const enteredPin = prompt('Verifikasi Keamanan Owner — Masukkan PIN/Password login Anda:');
-          if (enteredPin === null) return;
-          computeSignatureHex(`AUTH|${creds.username.toLowerCase()}|${enteredPin}`).then((hash) => {
-            if (hash !== creds.passwordHash) {
-              showToast('Verifikasi Owner gagal: password/PIN tidak sesuai.', 'info');
-              return;
-            }
-            box.classList.remove('hidden');
-            if (devInput && !devInput.value.trim()) {
-              devInput.value = getOrCreateDeviceId();
-            }
-          });
+  toggleBtn?.addEventListener('click', () => {
+    if (!box) return;
+    const isHidden = box.classList.contains('hidden');
+    if (!isHidden) {
+      box.classList.add('hidden');
+      return;
+    }
+    const creds = getStoredAuthCredentials();
+    if (creds) {
+      const enteredPin = prompt('Verifikasi Keamanan Owner — Masukkan PIN/Password login Anda:');
+      if (enteredPin === null) return;
+      computeSignatureHex(`AUTH|${creds.username.toLowerCase()}|${enteredPin}`).then((hash) => {
+        if (hash !== creds.passwordHash) {
+          showToast('Verifikasi Owner gagal: password/PIN tidak sesuai.', 'info');
           return;
         }
         box.classList.remove('hidden');
@@ -2250,67 +2243,74 @@ function openPurchaseModal(defaultPlan) {
           devInput.value = getOrCreateDeviceId();
         }
       });
-
-      planSelect?.addEventListener('change', syncOwnerDefaultExpiry);
-
-      document.getElementById('btnGenerateOwnerToken')?.addEventListener('click', async () => {
-        try {
-          const devVal = devInput?.value || '';
-          const planVal = planSelect?.value || 'yearly';
-          const expVal = document.getElementById('ownerGenExpiry')?.value || '';
-          const token = await generateOwnerActivationToken(devVal, planVal, expVal);
-          if (outInput) outInput.value = token;
-          showToast('Kode aktivasi berhasil dibuat!');
-        } catch (err) {
-          showToast(err.message || 'Gagal membuat kode aktivasi.', 'info');
-        }
-      });
-
-      document.getElementById('btnCopyOwnerToken')?.addEventListener('click', () => {
-        const val = (outInput?.value || '').trim();
-        if (!val) {
-          showToast('Buat kode aktivasi terlebih dahulu.', 'info');
-          return;
-        }
-        navigator.clipboard?.writeText(val).catch(() => {});
-        showToast('Kode aktivasi disalin ke clipboard!');
-      });
-
-      document.getElementById('btnCopyOwnerWaReply')?.addEventListener('click', () => {
-        const val = (outInput?.value || '').trim();
-        const devVal = (devInput?.value || '').trim().toUpperCase();
-        const pkg = PACKAGES[planSelect?.value || 'yearly'] || PACKAGES.yearly;
-        const expVal = document.getElementById('ownerGenExpiry')?.value || '';
-        if (!val) {
-          showToast('Buat kode aktivasi terlebih dahulu.', 'info');
-          return;
-        }
-        const replyMsg = [
-          'Halo kak, pembayaran lisensi *e-Kartu KB Bidan* sudah kami terima.',
-          '',
-          `• ID Perangkat   : *${devVal}*`,
-          `• Paket Lisensi  : *${pkg.name}*`,
-          `• Berlaku s.d.   : *${formatDateId(expVal)}*`,
-          `• Kode Aktivasi  : *${val}*`,
-          '',
-          'Silakan tempel kode tersebut pada *Langkah 2: Masukkan Kode Aktivasi* lalu klik *Verifikasi & Aktifkan Lisensi*.'
-        ].join('\n');
-        navigator.clipboard?.writeText(replyMsg).catch(() => {});
-        showToast('Pesan balasan WA untuk pembeli disalin!');
-      });
-
-      document.getElementById('btnPasteTokenToStep2')?.addEventListener('click', () => {
-        const val = (outInput?.value || '').trim();
-        const step2Input = document.getElementById('inputActivationCode');
-        if (!val || !step2Input) {
-          showToast('Belum ada kode aktivasi untuk ditempel.', 'info');
-          return;
-        }
-        step2Input.value = val;
-        step2Input.focus();
-        showToast('Kode ditempel ke Langkah 2. Klik "Verifikasi & Aktifkan Lisensi" untuk menguji.');
-      });
+      return;
     }
+    box.classList.remove('hidden');
+    if (devInput && !devInput.value.trim()) {
+      devInput.value = getOrCreateDeviceId();
+    }
+  });
+
+  planSelect?.addEventListener('change', syncOwnerDefaultExpiry);
+
+  document.getElementById('btnGenerateOwnerToken')?.addEventListener('click', async () => {
+    try {
+      const devVal = devInput?.value || '';
+      const planVal = planSelect?.value || 'yearly';
+      const expVal = document.getElementById('ownerGenExpiry')?.value || '';
+      const token = await generateOwnerActivationToken(devVal, planVal, expVal);
+      if (outInput) outInput.value = token;
+      showToast('Kode aktivasi berhasil dibuat!');
+    } catch (err) {
+      showToast(err.message || 'Gagal membuat kode aktivasi.', 'info');
+    }
+  });
+
+  document.getElementById('btnCopyOwnerToken')?.addEventListener('click', () => {
+    const val = (outInput?.value || '').trim();
+    if (!val) {
+      showToast('Buat kode aktivasi terlebih dahulu.', 'info');
+      return;
+    }
+    navigator.clipboard?.writeText(val).catch(() => {});
+    showToast('Kode aktivasi disalin ke clipboard!');
+  });
+
+  document.getElementById('btnCopyOwnerWaReply')?.addEventListener('click', () => {
+    const val = (outInput?.value || '').trim();
+    const devVal = (devInput?.value || '').trim().toUpperCase();
+    const pkg = PACKAGES[planSelect?.value || 'yearly'] || PACKAGES.yearly;
+    const expVal = document.getElementById('ownerGenExpiry')?.value || '';
+    if (!val) {
+      showToast('Buat kode aktivasi terlebih dahulu.', 'info');
+      return;
+    }
+    const replyMsg = [
+      'Halo kak, pembayaran lisensi *e-Kartu KB Bidan* sudah kami terima.',
+      '',
+      `• ID Perangkat   : *${devVal}*`,
+      `• Paket Lisensi  : *${pkg.name}*`,
+      `• Berlaku s.d.   : *${formatDateId(expVal)}*`,
+      `• Kode Aktivasi  : *${val}*`,
+      '',
+      'Silakan tempel kode tersebut pada *Langkah 2: Masukkan Kode Aktivasi* lalu klik *Verifikasi & Aktifkan Lisensi*.'
+    ].join('\n');
+    navigator.clipboard?.writeText(replyMsg).catch(() => {});
+    showToast('Pesan balasan WA untuk pembeli disalin!');
+  });
+
+  document.getElementById('btnPasteTokenToStep2')?.addEventListener('click', () => {
+    const val = (outInput?.value || '').trim();
+    const step2Input = document.getElementById('inputActivationCode');
+    if (!val || !step2Input) {
+      showToast('Belum ada kode aktivasi untuk ditempel.', 'info');
+      return;
+    }
+    step2Input.value = val;
+    step2Input.focus();
+    showToast('Kode ditempel ke Langkah 2. Klik "Verifikasi & Aktifkan Lisensi" untuk menguji.');
+  });
+}
 
       // --- FITUR GENERATOR KODE AKTIVASI KHUSUS OWNER ---
       const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
