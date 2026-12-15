@@ -4788,55 +4788,48 @@ function calcHplFromHpht() {
   if (hplEl) hplEl.value = dt.toISOString().slice(0, 10);
 }
 
-function buatPesanWaLengkap(data) {
-  // Kop surat teks rapi untuk WhatsApp
-  const kopSurat = [
-    '═══════════════════════════════',
-    '*PRAKTIK MANDIRI BIDAN (PMB)*',
-    '*Bidan Rina Kusuma, S.Tr.Keb.*',
-    'Jl. / Kp. ... — Telp/WA: ...',
-    '═══════════════════════════════'
-  ].join('\n');
+function getMchSummaryText() {
+  const val = (id) => (document.getElementById(id)?.value ?? '').toString().trim();
 
-  const isi = [
-    kopSurat,
-    '*REKAP PEMERIKSAAN KEHAMILAN (ANC)*',
-    '',
-    '*A. IDENTITAS PASIEN*',
-    `• Nama Ibu / Pasien : ${data.namaIbu || '-'}`,
-    `• Nama Suami        : ${data.namaSuami || '-'}`,
-    `• No. Register      : ${data.noRegister || '-'}`,
-    `• Umur Ibu / Suami   : ${data.umur || '-'}`,
-    `• Alamat & Desa     : ${data.alamat || '-'}`,
-    `• Posyandu / Wisma  : ${data.posyandu || '-'}`,
-    `• Tanggal Kunjungan : ${data.tanggalKunjungan || '-'}`,
-    '',
-    '*B. RIWAYAT & KEHAMILAN*',
-    `• Keluhan Utama     : ${data.keluhan || '-'}`,
-    `• Gravida (G/P/A)   : ${data.gravida || '-'}`,
-    `• HPHT              : ${data.hpht || '-'}`,
-    `• HPL (Otomatis)    : ${data.hpl || '-'}`,
-    `• Umur Kehamilan    : ${data.umurKehamilan || '-'}`,
-    `• Riwayat Obstetri  : ${data.riwayatObstetri || '-'}`,
-    `• Kontrasepsi Sblmnya : ${data.kontrasepsi || '-'}`,
-    '',
-    '*C. HASIL PEMERIKSAAN*',
-    `• Tensi (mmHg)      : ${data.tensi || '-'}`,
-    `• BB Ibu (kg)       : ${data.bbIbu || '-'}`,
-    `• TFU (cm)          : ${data.tfu || '-'}`,
-    `• DJJ (x/menit)     : ${data.djj || '-'}`,
-    `• Lab / Khusus      : ${data.lab || '-'}`,
-    `• Tindakan & Terapi : ${data.terapi || '-'}`,
-    `• Risiko Tinggi     : ${data.risiko || 'Normal / Tidak ada'}`,
-    '',
-    '*D. TINDAK LANJUT & ADMINISTRASI*',
-    `• Jadwal Kembali   : ${data.jadwalKembali || '-'}`,
-    `• Biaya Layanan     : ${data.biaya || '-'}`,
-    '───────────────────────────────',
-    '_Simpan pesan ini sebagai catatan kontrol & pemeriksaan ibu._'
-  ].join('\n');
+  const labels = {
+    anc: 'Pemeriksaan Kehamilan (ANC)',
+    delivery: 'Persalinan Normal',
+    pnc: 'Perawatan Nifas & Menyusui',
+    baby: 'Perawatan Kehamilan dan Bayi'
+  };
 
-  return isi;
+  const jenisLayanan =
+    (typeof activeMchSubTab !== 'undefined' && labels[activeMchSubTab]) ||
+    'Pemeriksaan Ibu & Anak';
+
+  const data = {
+    jenisLayanan,
+    namaIbu: val('mchNamaIbu') || '-',
+    namaSuami: val('mchNamaSuami') || '-',
+    noRegister: val('mchNoReg') || val('mchNoRegister') || '-',
+    umur: val('mchUmur') || '-',
+    alamat: val('mchAlamat') || '-',
+    posyandu: val('mchPosyandu') || '-',
+    tanggalKunjungan: val('mchTglPeriksa') || '-',
+    keluhan: val('mchKeluhan') || '-',
+    gravida: val('mchGpa') || val('mchGravida') || '-',
+    hpht: val('ancHpht') || val('mchHpht') || '-',
+    hpl: val('ancHpl') || val('mchHpl') || '-',
+    umurKehamilan: val('mchUk') || val('mchUmurKehamilan') || '-',
+    riwayatObstetri: val('mchRiwayat') || val('mchRiwayatObstetri') || '-',
+    kontrasepsi: val('mchKontrasepsi') || '-',
+    tensi: val('mchTd') || val('mchTensi') || '-',
+    bbIbu: val('mchBb') || val('mchBbIbu') || '-',
+    tfu: val('mchTfu') || '-',
+    djj: val('mchDjj') || '-',
+    lab: val('mchLab') || '-',
+    terapi: val('mchTerapi') || val('mchTindakan') || '-',
+    risiko: val('mchRisiko') || '-',
+    jadwalKembali: val('mchTglKembali') || '-',
+    biaya: val('mchBiaya') || '-'
+  };
+
+  return buatPesanWaLengkap(data);
 }
   const namaIbu = document.getElementById('mchNamaIbu')?.value.trim() || '-';
   const tgl = document.getElementById('mchTglPeriksa')?.value || '-';
