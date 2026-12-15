@@ -503,6 +503,77 @@
     </div>
   </div>
 
+
+  <!-- Modal Generator Kode Aktivasi Khusus Owner (Terkunci PIN Rahasia) -->
+  <div id="ownerSecretModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[90] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-200 space-y-4 fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-kbMagenta text-white flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">Mode Owner — Generator Lisensi</h3>
+            <p class="text-[11px] text-slate-500">Dilindungi PIN Admin</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseOwnerSecretModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Langkah A: Verifikasi PIN Owner -->
+      <div id="ownerPinStep" class="space-y-3 text-xs">
+        <p class="text-slate-600">Masukkan <strong>PIN Owner</strong> untuk membuka alat pembuat kode aktivasi pembeli:</p>
+        <input type="password" id="inputOwnerPin" inputmode="numeric" placeholder="Masukkan PIN Owner..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono font-extrabold text-sm tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-kbMagenta" />
+        <button type="button" id="btnUnlockOwnerPin" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs transition">
+          Buka Generator Owner
+        </button>
+      </div>
+
+      <!-- Langkah B: Form Generator Owner (Tampil setelah PIN benar) -->
+      <div id="ownerGeneratorStep" class="hidden space-y-3 text-xs">
+        <div>
+          <label for="ownerGenDeviceId" class="block font-bold text-slate-700 mb-1">ID Perangkat Pembeli (HP / PC) <span class="text-rose-500">*</span></label>
+          <input type="text" id="ownerGenDeviceId" placeholder="Contoh: PC-O45TZIHZ atau HP-ABCD1234" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-extrabold text-xs uppercase focus:outline-none focus:ring-2 focus:ring-kbMagenta" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="ownerGenPlan" class="block font-bold text-slate-700 mb-1">Paket Lisensi</label>
+            <select id="ownerGenPlan" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+              <option value="monthly">Bulanan (30 Hari)</option>
+              <option value="yearly" selected>Tahunan (365 Hari)</option>
+              <option value="lifetime">Permanen</option>
+            </select>
+          </div>
+          <div>
+            <label for="ownerGenExpiry" class="block font-bold text-slate-700 mb-1">Berlaku Sampai</label>
+            <input type="date" id="ownerGenExpiry" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+          </div>
+        </div>
+
+        <button type="button" id="btnGenerateOwnerToken" class="w-full py-2.5 px-4 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-xs shadow-sm transition">
+          Generate Kode Aktivasi
+        </button>
+
+        <div>
+          <label for="ownerGeneratedTokenOutput" class="block font-bold text-slate-700 mb-1">Hasil Kode Aktivasi</label>
+          <input type="text" id="ownerGeneratedTokenOutput" readonly placeholder="EKB-Y-YYYYMMDD-XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/70 font-mono font-extrabold text-xs text-slate-900" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnCopyOwnerToken" class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] transition">
+            Salin Kode
+          </button>
+          <button type="button" id="btnCopyOwnerWaReply" class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">
+            Salin Balasan WA
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Header Aplikasi -->
   <header id="mainAppHeader" class="bg-kbMagenta text-white shadow-lg sticky top-0 z-30 transition-colors">
     <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
@@ -1575,7 +1646,7 @@
 
   </main>
 
-  <footer class="bg-white border-t border-pink-100 py-4 px-4 text-center text-xs text-slate-400 mt-8">
+  <footer id="secretOwnerTriggerFooter" class="bg-white border-t border-pink-100 py-4 px-4 text-center text-xs text-slate-400 mt-8 select-none cursor-default">
     e-Kartu KB Bidan • Data tersimpan lokal di browser &amp; mendukung backup file JSON/CSV.
   </footer>
 
@@ -1600,6 +1671,7 @@
     const LAST_BACKUP_KEY = 'ekartu_kb_last_backup_at_v1';
 
     const LICENSE_SALT = 'EKB-BIDAN-2026-SIG-948271-PUSTAKA';
+    const OWNER_ACCESS_PIN = '202699';
     const ADMIN_WA_NUMBER = '6285697834766';
 
     const BUILTIN_KEYS = ['siti', 'rina', 'dewi'];
@@ -2310,6 +2382,72 @@
         if (inputEl) inputEl.value = '';
         closePurchaseModal();
         showToast(`Aktivasi berhasil! Paket ${result.planName} aktif.`);
+      });
+
+
+      // Trigger tersembunyi khusus Owner: ketuk 5x footer bawah atau buka URL ?owner=1
+      let footerTapCount = 0;
+      let footerTapTimer = null;
+      const openOwnerSecretModal = () => {
+        const modal = document.getElementById('ownerSecretModal');
+        const pinStep = document.getElementById('ownerPinStep');
+        const genStep = document.getElementById('ownerGeneratorStep');
+        const pinInput = document.getElementById('inputOwnerPin');
+        if (!modal) return;
+        pinStep?.classList.remove('hidden');
+        genStep?.classList.add('hidden');
+        if (pinInput) pinInput.value = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => pinInput?.focus(), 50);
+      };
+
+      document.getElementById('secretOwnerTriggerFooter')?.addEventListener('click', () => {
+        footerTapCount += 1;
+        clearTimeout(footerTapTimer);
+        if (footerTapCount >= 5) {
+          footerTapCount = 0;
+          openOwnerSecretModal();
+        } else {
+          footerTapTimer = setTimeout(() => { footerTapCount = 0; }, 2000);
+        }
+      });
+
+      if (new URLSearchParams(window.location.search).get('owner') === '1') {
+        setTimeout(openOwnerSecretModal, 400);
+      }
+
+      document.getElementById('btnCloseOwnerSecretModal')?.addEventListener('click', () => {
+        const modal = document.getElementById('ownerSecretModal');
+        modal?.classList.add('hidden');
+        modal?.classList.remove('flex');
+      });
+
+      document.getElementById('ownerSecretModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'ownerSecretModal') {
+          e.target.classList.add('hidden');
+          e.target.classList.remove('flex');
+        }
+      });
+
+      const verifyOwnerPin = () => {
+        const val = (document.getElementById('inputOwnerPin')?.value || '').trim();
+        if (val !== OWNER_ACCESS_PIN) {
+          showToast('PIN Owner salah!', 'info');
+          return;
+        }
+        document.getElementById('ownerPinStep')?.classList.add('hidden');
+        document.getElementById('ownerGeneratorStep')?.classList.remove('hidden');
+        if (typeof syncOwnerDefaultExpiry === 'function') syncOwnerDefaultExpiry();
+        showToast('Mode Owner aktif!');
+      };
+
+      document.getElementById('btnUnlockOwnerPin')?.addEventListener('click', verifyOwnerPin);
+      document.getElementById('inputOwnerPin')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyOwnerPin();
+        }
       });
 
       const toggleBtn = document.getElementById('btnToggleOwnerGenerator');
