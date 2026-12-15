@@ -710,42 +710,103 @@
       </div>
     </div>
 
-    <!-- 1. ANC -->
+<!-- 1. ANC (DISESUAIKAN KARTU PEMERIKSAAN IBU HAMIL) -->
     <div id="mchPanel-anc" class="mch-form-panel space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Gravida (G/P/A)</label>
-          <input type="text" id="ancGpa" placeholder="G2P1A0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">No. Register / Puskesmas</label>
+          <input type="text" id="ancNoReg" placeholder="Reg / PKM..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">HPHT</label>
-          <input type="date" id="ancHpht" onchange="calcHplFromHpht()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Umur Ibu (thn)</label>
+          <input type="number" id="ancUmur" min="12" max="60" placeholder="28" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-kbMagenta mb-1">HPL (Otomatis)</label>
-          <input type="date" id="ancHpl" class="w-full px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tinggi Badan (cm)</label>
+          <input type="number" step="0.1" id="ancTb" placeholder="155" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Usia Kehamilan</label>
-          <input type="text" id="ancUk" placeholder="28 Minggu" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">LILA (cm)</label>
+          <input type="number" step="0.1" id="ancLila" placeholder="24.5" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
         </div>
       </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Alamat &amp; Desa</label>
+          <input type="text" id="ancAlamatDesa" placeholder="Kp. / Jl. ..., Desa ..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Posyandu / Desa Wisma</label>
+          <input type="text" id="ancPosyandu" placeholder="Posyandu Melati / Dawis..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Keluhan Utama</label>
+          <input type="text" id="ancKeluhan" placeholder="Keluhan kehamilan saat ini..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Gravida (G/P/A)</label>
+          <input type="text" id="ancGpa" placeholder="G2P1A0" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">HPHT</label>
+          <input type="date" id="ancHpht" onchange="calcHplFromHpht()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-kbMagenta mb-1">HPL (Otomatis)</label>
+          <input type="date" id="ancHpl" class="w-full min-w-0 px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Umur Kehamilan</label>
+          <input type="text" id="ancUk" placeholder="28 Minggu" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Riwayat Obstetri (Anak Hidup / Lahir Mati / Jarak / Persalinan Lalu)</label>
+          <input type="text" id="ancRiwayatObstetri" placeholder="Anak hidup 1, lahir mati 0, jarak 3 thn, spontan" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kontrasepsi Sebelum Kehamilan Ini</label>
+          <input type="text" id="ancRiwayatKb" placeholder="Pil / Suntik / IUD / Implan / Tidak ada" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="min-w-0">
           <label class="block text-xs font-bold text-slate-700 mb-1">Tensi (mmHg)</label>
-          <input type="text" id="ancTensi" placeholder="110/70" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+          <input type="text" id="ancTensi" placeholder="110/70" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
         </div>
-        <div>
+        <div class="min-w-0">
           <label class="block text-xs font-bold text-slate-700 mb-1">BB Ibu (kg)</label>
-          <input type="number" step="0.1" id="ancBb" placeholder="58" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+          <input type="number" step="0.1" id="ancBb" placeholder="58" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">TFU &amp; DJJ</label>
-          <input type="text" id="ancDjj" placeholder="TFU 26cm, DJJ 144" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">TFU (cm)</label>
+          <input type="number" step="0.5" id="ancTfu" placeholder="26" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Edukasi</label>
-          <input type="text" id="ancEdukasi" value="TTD & Kalsium rutin, kehamilan normal." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">DJJ (x/menit)</label>
+          <input type="text" id="ancDjj" placeholder="144" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="col-span-2 sm:col-span-1 min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Lab &amp; Pemeriksaan Khusus</label>
+          <input type="text" id="ancLabKhusus" placeholder="Hb / Lab / Khusus" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan &amp; Terapi (TT / Fe / Lain-lain)</label>
+          <input type="text" id="ancEdukasi" value="TT / Fe rutin, edukasi kehamilan normal." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-rose-700 mb-1">Resiko Tinggi / Catatan Rujuk (Bila Ada)</label>
+          <input type="text" id="ancResikoTinggi" placeholder="Kosongkan jika normal; isi jika ada risiko tinggi" class="w-full min-w-0 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/30 focus:border-rose-500 focus:outline-none text-xs sm:text-sm" />
         </div>
       </div>
     </div>
