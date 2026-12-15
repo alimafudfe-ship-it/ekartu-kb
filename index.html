@@ -2398,7 +2398,7 @@ function openPurchaseModal(defaultPlan) {
         showToast('Pesan balasan WA untuk pembeli disalin!');
       });
 
-      document.getElementById('btnPasteTokenToStep2')?.addEventListener('click', () => {
+document.getElementById('btnPasteTokenToStep2')?.addEventListener('click', () => {
         const val = (outInput?.value || '').trim();
         const step2Input = document.getElementById('inputActivationCode');
         if (!val || !step2Input) {
@@ -2409,10 +2409,11 @@ function openPurchaseModal(defaultPlan) {
         step2Input.focus();
         showToast('Kode ditempel ke Langkah 2. Klik "Verifikasi & Aktifkan Lisensi" untuk menguji.');
       });
-    }
-    /* -----------------------------------------------------------
+    } // <-- ini penutup initLicenseUi()
+
+    /* --------------------------------------------------------
        4. FORMAT TANGGAL, RUPIAH & UTILITAS UMUM
-    ----------------------------------------------------------- */
+       -------------------------------------------------------- */
     function formatRupiah(num) {
       return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
     }
