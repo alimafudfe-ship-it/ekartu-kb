@@ -4788,13 +4788,56 @@ function calcHplFromHpht() {
   if (hplEl) hplEl.value = dt.toISOString().slice(0, 10);
 }
 
-function getMchSummaryText() {
-  const labels = {
-    anc: 'Pemeriksaan Kehamilan (ANC)',
-    delivery: 'Persalinan Normal',
-    pnc: 'Perawatan Nifas & Menyusui',
-    baby: 'Perawatan Kehamilan dan Bayi'
-  };
+function buatPesanWaLengkap(data) {
+  // Kop surat teks rapi untuk WhatsApp
+  const kopSurat = [
+    '═══════════════════════════════',
+    '*PRAKTIK MANDIRI BIDAN (PMB)*',
+    '*Bidan Rina Kusuma, S.Tr.Keb.*',
+    'Jl. / Kp. ... — Telp/WA: ...',
+    '═══════════════════════════════'
+  ].join('\n');
+
+  const isi = [
+    kopSurat,
+    '*REKAP PEMERIKSAAN KEHAMILAN (ANC)*',
+    '',
+    '*A. IDENTITAS PASIEN*',
+    `• Nama Ibu / Pasien : ${data.namaIbu || '-'}`,
+    `• Nama Suami        : ${data.namaSuami || '-'}`,
+    `• No. Register      : ${data.noRegister || '-'}`,
+    `• Umur Ibu / Suami   : ${data.umur || '-'}`,
+    `• Alamat & Desa     : ${data.alamat || '-'}`,
+    `• Posyandu / Wisma  : ${data.posyandu || '-'}`,
+    `• Tanggal Kunjungan : ${data.tanggalKunjungan || '-'}`,
+    '',
+    '*B. RIWAYAT & KEHAMILAN*',
+    `• Keluhan Utama     : ${data.keluhan || '-'}`,
+    `• Gravida (G/P/A)   : ${data.gravida || '-'}`,
+    `• HPHT              : ${data.hpht || '-'}`,
+    `• HPL (Otomatis)    : ${data.hpl || '-'}`,
+    `• Umur Kehamilan    : ${data.umurKehamilan || '-'}`,
+    `• Riwayat Obstetri  : ${data.riwayatObstetri || '-'}`,
+    `• Kontrasepsi Sblmnya : ${data.kontrasepsi || '-'}`,
+    '',
+    '*C. HASIL PEMERIKSAAN*',
+    `• Tensi (mmHg)      : ${data.tensi || '-'}`,
+    `• BB Ibu (kg)       : ${data.bbIbu || '-'}`,
+    `• TFU (cm)          : ${data.tfu || '-'}`,
+    `• DJJ (x/menit)     : ${data.djj || '-'}`,
+    `• Lab / Khusus      : ${data.lab || '-'}`,
+    `• Tindakan & Terapi : ${data.terapi || '-'}`,
+    `• Risiko Tinggi     : ${data.risiko || 'Normal / Tidak ada'}`,
+    '',
+    '*D. TINDAK LANJUT & ADMINISTRASI*',
+    `• Jadwal Kembali   : ${data.jadwalKembali || '-'}`,
+    `• Biaya Layanan     : ${data.biaya || '-'}`,
+    '───────────────────────────────',
+    '_Simpan pesan ini sebagai catatan kontrol & pemeriksaan ibu._'
+  ].join('\n');
+
+  return isi;
+}
   const namaIbu = document.getElementById('mchNamaIbu')?.value.trim() || '-';
   const tgl = document.getElementById('mchTglPeriksa')?.value || '-';
   const kembali = document.getElementById('mchTglKembali')?.value || '-';
