@@ -5025,10 +5025,32 @@ function handleMchFormSubmit(e) {
 }
 
 function sendMchWaSummary() {
-  const rawWa = (document.getElementById('mchWa')?.value || '').replace(/\D/g, '');
-  const waNum = rawWa.startsWith('0') ? '62' + rawWa.slice(1) : rawWa;
-  const text = encodeURIComponent(getMchSummaryText());
-  openExternalUrl(waNum ? `https://wa.me/${waNum}?text=${text}` : `https://wa.me/?text=${text}`);
+  const pesan = getMchSummaryText();
+
+  const waInput =
+    document.getElementById('mchWa') ||
+    document.getElementById('mchNoWa') ||
+    Array.from(document.querySelectorAll('input')).find(
+      (el) =>
+        el.offsetParent !== null &&
+        /08\d+|whatsapp|\bwa\b/i.test((el.placeholder || '') + ' ' + (el.id || '') + ' ' + (el.name || ''))
+    );
+
+  let waNum = (waInput?.value || '').replace(/\D/g, '');
+  if (waNum.startsWith('0')) {
+    waNum = '62' + waNum.slice(1);
+  }
+
+  const text = encodeURIComponent(pesan);
+  const url = waNum
+    ? `https://wa.me/${waNum}?text=${text}`
+    : `https://wa.me/?text=${text}`;
+
+  if (typeof openExternalUrl === 'function') {
+    openExternalUrl(url);
+  } else {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
 }
 
 function openReferralModal() {
