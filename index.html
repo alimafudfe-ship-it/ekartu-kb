@@ -655,7 +655,7 @@
         <p class="text-xs text-slate-500">Pilih salah satu layanan di bawah, isi data pemeriksaan, lalu simpan atau rujuk ke Sp.OG / RS.</p>
       </div>
 <div class="flex flex-wrap items-center gap-2">
-  <button id="btnAmbilDataKiaMandiri" type="button" onclick="if(window.handleAmbilDataPasienPersalinan){window.handleAmbilDataPasienPersalinan();}else if(window.openPatientModal){window.openPatientModal('mch');}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm transition">
+  <button id="btnAmbilDataKiaMandiri" type="button" onclick="openPatientModal('mch')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-sm transition">
     <i class="fa-solid fa-users"></i><span>Ambil Data Pasien</span>
   </button>
 
@@ -3792,7 +3792,33 @@
     /* -----------------------------------------------------------
        8. DIREKTORI PASIEN (MODAL)
     ----------------------------------------------------------- */
-    function openPatientModal() {
+    let patientPickerTarget = 'kb';
+
+    function applyPatientToMchForm(key) {
+      const p = state.patients[key];
+      if (!p) return;
+      state.activePreset = key;
+      saveState();
+
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.value = val;
+      };
+
+      setVal('mchNamaIbu', p.nama || '');
+      setVal('mchNamaSuami', p.suami || '');
+      setVal('mchWa', p.wa || '');
+      setVal('ancAlamatDesa', p.alamat || '');
+      setVal('delAlamat', p.alamat || '');
+
+      const tglEl = document.getElementById('mchTglPeriksa');
+      if (tglEl && !tglEl.value) {
+        tglEl.value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function openPatientModal(target) {
+      patientPickerTarget = target === 'mch' ? 'mch' : 'kb';
       const searchInput = document.getElementById('patientSearchInput');
       if (searchInput) searchInput.value = '';
       renderPatientDirectoryList();
@@ -3856,6 +3882,12 @@
       listEl.querySelectorAll('[data-select-patient]').forEach((card) => {
         card.addEventListener('click', () => {
           const key = card.getAttribute('data-select-patient');
+          if (patientPickerTarget === 'mch') {
+            applyPatientToMchForm(key);
+            closePatientModal();
+            showToast(`Data pasien ${state.patients[key]?.nama || ''} dimasukkan ke form KIA/Persalinan.`);
+            return;
+          }
           loadPatientIntoForm(key);
           renderCardAndWa();
           closePatientModal();
@@ -4686,7 +4718,8 @@
       ? 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-kbMagenta shadow-md flex items-center justify-center gap-2 transition'
       : 'py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-2 transition';
   }
-const headerSub = document.querySelector('#mainAppHeader p');
+
+  const headerSub = document.querySelector('#mainAppHeader p');
   const headerInner = document.querySelector('#mainAppHeader > div');
   if (headerSub) headerSub.classList.toggle('hidden', !isKb);
   if (headerInner) {
@@ -4697,6 +4730,7 @@ const headerSub = document.querySelector('#mainAppHeader p');
       headerInner.classList.add('py-2.5', 'sm:py-3');
     }
   }
+
   if (isKb) {
     kbNav?.classList.remove('hidden');
     persWrapper?.classList.add('hidden');
@@ -4710,107 +4744,8 @@ const headerSub = document.querySelector('#mainAppHeader p');
     if (tglEl && !tglEl.value) {
       tglEl.value = new Date().toISOString().slice(0, 10);
     }
-    try {
-      const rawState = localStorage.getItem('ekartu_kb_app_v14');
-      if (rawState) {
-        const st = JSON.parse(rawState);
-        const key = st.activePreset && st.patients && st.patients[st.activePreset]
-          ? st.activePreset
-          : Object.keys((st && st.patients) || {})[0];
-        const p = key ? st.patients[key] : null;
-        if (p) {
-          const namaEl = document.getElementById('mchNamaIbu');
-          const suamiEl = document.getElementById('mchNamaSuami');
-          const waEl = document.getElementById('mchWa');
-          if (namaEl && !namaEl.value) namaEl.value = p.nama || '';
-          if (suamiEl && !suamiEl.value) suamiEl.value = p.suami || '';
-          if (waEl && !waEl.value) waEl.value = p.wa || '';
-        }
-      }
-    } catch (_) {}
   }
 }
-
-function fillMchFromCurrentPatient(forceOverwrite = true) {
-  try {
-    const rawState = localStorage.getItem('ekartu_kb_app_v14');
-    if (!rawState) return;
-    const st = JSON.parse(rawState);
-    const key =
-      st.activePreset && st.patients && st.patients[st.activePreset]
-        ? st.activePreset
-        : Object.keys((st && st.patients) || {})[0];
-    const p = key ? st.patients[key] : null;
-    if (!p) return;
-
-    const setVal = (id, val) => {
-      const el = document.getElementById(id);
-      if (!el || val === undefined || val === null) return;
-      if (forceOverwrite || !el.value) el.value = val;
-    };
-
-    setVal('mchNamaIbu', p.nama || '');
-    setVal('mchNamaSuami', p.suami || '');
-    setVal('mchWa', p.wa || '');
-    setVal('ancAlamatDesa', p.alamat || '');
-    setVal('delAlamat', p.alamat || '');
-    if (p.umur) setVal('ancUmur', p.umur);
-    if (p.hpht) {
-      setVal('ancHpht', p.hpht);
-      if (typeof calcHplFromHpht === 'function') calcHplFromHpht();
-    }
-
-    const tglEl = document.getElementById('mchTglPeriksa');
-    if (tglEl && !tglEl.value) {
-      tglEl.value = new Date().toISOString().slice(0, 10);
-    }
-  } catch (_) {}
-}
-
-window.fillMchFromCurrentPatient = fillMchFromCurrentPatient;
-
-function openPatientModal() {
-  if (typeof fillMchFromCurrentPatient === 'function') {
-    fillMchFromCurrentPatient(true);
-  }
-  const namaVal = document.getElementById('mchNamaIbu')?.value || '';
-  if (!namaVal) {
-    try {
-      const rawState = localStorage.getItem('ekartu_kb_app_v14');
-      if (rawState) {
-        const st = JSON.parse(rawState);
-        const key =
-          st.activePreset && st.patients && st.patients[st.activePreset]
-            ? st.activePreset
-            : Object.keys((st && st.patients) || {})[0];
-        const p = key ? st.patients[key] : null;
-        if (p) {
-          const setVal = (id, val) => {
-            const el = document.getElementById(id);
-            if (el && val !== undefined && val !== null) el.value = val;
-          };
-          setVal('mchNamaIbu', p.nama || '');
-          setVal('mchNamaSuami', p.suami || '');
-          setVal('mchWa', p.wa || '');
-          setVal('ancAlamatDesa', p.alamat || '');
-          setVal('delAlamat', p.alamat || '');
-        }
-      }
-    } catch (_) {}
-  }
-}
-window.openPatientModal = openPatientModal;
-
-document.addEventListener('DOMContentLoaded', () => {
-  const btns = Array.from(document.querySelectorAll('button'));
-  const ambilBtn = btns.find((b) => (b.textContent || '').includes('Ambil Data Pasien'));
-  if (ambilBtn) {
-    ambilBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      fillMchFromCurrentPatient(true);
-    });
-  }
-});
 
 window.switchMainPillar = switchMainPillar;
 let activeMchSubTab = 'anc';
@@ -4827,6 +4762,7 @@ function switchMchSubTab(subKey) {
       : 'mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition';
   });
 }
+
 function calcDelHplFromHpht() {
   const hpht = document.getElementById('delHpht')?.value;
   if (!hpht) return;
@@ -4846,7 +4782,8 @@ function calcHplFromHpht() {
   const dt = new Date(y, m - 1, d);
   dt.setDate(dt.getDate() + 7);
   dt.setMonth(dt.getMonth() + 9);
-  document.getElementById('ancHpl').value = dt.toISOString().slice(0, 10);
+  const hplEl = document.getElementById('ancHpl');
+  if (hplEl) hplEl.value = dt.toISOString().slice(0, 10);
 }
 
 function getMchSummaryText() {
@@ -4854,7 +4791,7 @@ function getMchSummaryText() {
     anc: 'Pemeriksaan Kehamilan (ANC)',
     delivery: 'Persalinan Normal',
     pnc: 'Perawatan Nifas & Menyusui',
-    baby: 'Perawatan Bayi & Anak'
+    baby: 'Perawatan Kehamilan dan Bayi'
   };
   const namaIbu = document.getElementById('mchNamaIbu')?.value.trim() || '-';
   const tgl = document.getElementById('mchTglPeriksa')?.value || '-';
@@ -4867,7 +4804,7 @@ function getMchSummaryText() {
   } else if (activeMchSubTab === 'pnc') {
     detail = `${document.getElementById('pncKunjungan')?.value || ''}, ${document.getElementById('pncLaktasi')?.value || ''}, ${document.getElementById('pncCatatan')?.value || ''}`;
   } else {
-    detail = `Bayi: ${document.getElementById('babyNama')?.value || '-'}, ${document.getElementById('babyPerawatan')?.value || ''}, ${document.getElementById('babyCatatan')?.value || ''}`;
+    detail = `Bayi: ${document.getElementById('babyNama')?.value || '-'}, ${document.getElementById('babyImunisasi')?.value || ''}, ${document.getElementById('babyCatatan')?.value || ''}`;
   }
   return `*${labels[activeMchSubTab]}*\nPasien: *${namaIbu}*\nTanggal: ${tgl}\nHasil: ${detail}\nJadwal Kembali: *${kembali}*\n— ${state.bidan.nama}`;
 }
@@ -4878,25 +4815,49 @@ function handleMchFormSubmit(e) {
     anc: 'Pemeriksaan Kehamilan (ANC)',
     delivery: 'Persalinan Normal',
     pnc: 'Perawatan Nifas & Menyusui',
-    baby: 'Perawatan Bayi & Anak'
+    baby: 'Perawatan Kehamilan dan Bayi'
   };
   const namaIbu = document.getElementById('mchNamaIbu').value.trim();
+  const namaSuami = document.getElementById('mchNamaSuami').value.trim();
+  const wa = document.getElementById('mchWa').value.trim();
+  const alamat = (document.getElementById('ancAlamatDesa')?.value || document.getElementById('delAlamat')?.value || '').trim();
   const tgl = document.getElementById('mchTglPeriksa').value;
   const kembali = document.getElementById('mchTglKembali').value || addDaysToIso(tgl, 14);
   const nominal = Number(document.getElementById('mchNominal').value) || 0;
-  const { key } = getCurrentPatientAndLatest();
 
-  if (state.patients[key]) {
-    state.patients[key].history.push({
-      tanggal: tgl,
-      tensi: document.getElementById('ancTensi')?.value || '110/70',
-      bb: document.getElementById('ancBb')?.value || '-',
-      kembali,
+  let targetKey = Object.keys(state.patients).find(
+    (k) => (state.patients[k]?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
+  );
+
+  if (!targetKey) {
+    targetKey = slugifyPatientKey(namaIbu);
+    state.patients[targetKey] = {
+      nama: namaIbu,
+      tglLahir: '1995-01-01',
+      suami: namaSuami || '-',
+      wa: wa || '-',
+      alamat: alamat || '-',
       jenisKb: labels[activeMchSubTab],
-      nominal
-    });
-    saveState();
+      catatan: '',
+      history: []
+    };
+  } else {
+    if (namaSuami) state.patients[targetKey].suami = namaSuami;
+    if (wa) state.patients[targetKey].wa = wa;
+    if (alamat) state.patients[targetKey].alamat = alamat;
   }
+
+  state.patients[targetKey].history.push({
+    tanggal: tgl,
+    tensi: document.getElementById('ancTensi')?.value || '110/70',
+    bb: document.getElementById('ancBb')?.value || '-',
+    kembali,
+    jenisKb: labels[activeMchSubTab],
+    nominal
+  });
+
+  state.activePreset = targetKey;
+  saveState();
   showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan!`);
 }
 
@@ -4966,6 +4927,7 @@ window.sendReferralWa = sendReferralWa;
        13. EKSPOS FUNGSI INLINE HTML & INISIALISASI AWAL
     ----------------------------------------------------------- */
     window.switchTab = switchTab;
+    window.openPatientModal = openPatientModal;
     window.setCardLayoutMode = setCardLayoutMode;
     window.switchWaMessageTab = switchWaMessageTab;
     window.downloadCardAsJpeg = downloadCardAsJpeg;
@@ -4990,7 +4952,7 @@ window.sendReferralWa = sendReferralWa;
       autoCalculateReturnDate();
     });
     document.getElementById('btnAddPatientMode')?.addEventListener('click', startNewPatientMode);
-    document.getElementById('btnOpenPatientList')?.addEventListener('click', openPatientModal);
+    document.getElementById('btnOpenPatientList')?.addEventListener('click', () => openPatientModal('kb'));
     document.getElementById('btnClosePatientModal')?.addEventListener('click', closePatientModal);
     document.getElementById('patientDirectoryModal')?.addEventListener('click', (e) => {
       if (e.target.id === 'patientDirectoryModal') closePatientModal();
@@ -5015,398 +4977,6 @@ window.sendReferralWa = sendReferralWa;
     renderCardAndWa();
     refreshLicenseVerification();
   })();
-
-(function () {
-  function findInput(ids) {
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el) return el;
-    }
-    return null;
-  }
-
-  function pickField(obj, keys) {
-    if (!obj || typeof obj !== 'object') return '';
-    for (const k of keys) {
-      if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
-        return String(obj[k]).trim();
-      }
-    }
-    return '';
-  }
-
-  function extractLatestSavedPatient(st) {
-    if (!st || typeof st !== 'object') return null;
-
-    // 1. Cek riwayat / daftar entri KIA / persalinan / pemeriksaan bila ada
-    const historyArrays = [
-      st.mchHistory,
-      st.mchRecords,
-      st.kiaHistory,
-      st.persalinanHistory,
-      st.ancHistory,
-      st.history,
-      st.exams,
-      st.visits
-    ].filter((arr) => Array.isArray(arr) && arr.length > 0);
-
-    for (const arr of historyArrays) {
-      const lastItem = arr[arr.length - 1];
-      if (lastItem && typeof lastItem === 'object') {
-        const nama = pickField(lastItem, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu']);
-        if (nama) return lastItem;
-      }
-    }
-
-    // 2. Cek draft / state form KIA yang disimpan
-    const draftObjs = [st.mchDraft, st.mchForm, st.mchState, st.kiaForm].filter(
-      (o) => o && typeof o === 'object'
-    );
-    for (const d of draftObjs) {
-      const nama = pickField(d, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu']);
-      if (nama) return d;
-    }
-
-    return null;
-  }
-
-  function extractPresetPatient(st) {
-    if (!st || typeof st !== 'object') return null;
-    const presetKey = st.activePreset || '';
-
-    const candidateMaps = [
-      st.patients,
-      st.presets,
-      st.patientPresets,
-      st.records,
-      st.data
-    ].filter((m) => m && typeof m === 'object');
-
-    for (const map of candidateMaps) {
-      if (presetKey && map[presetKey] && typeof map[presetKey] === 'object') {
-        return map[presetKey];
-      }
-      const lowerKey = String(presetKey).toLowerCase();
-      if (lowerKey) {
-        const foundKey = Object.keys(map).find((k) => k.toLowerCase() === lowerKey);
-        if (foundKey && map[foundKey] && typeof map[foundKey] === 'object') {
-          return map[foundKey];
-        }
-      }
-    }
-
-    if (presetKey && st[presetKey] && typeof st[presetKey] === 'object') {
-      return st[presetKey];
-    }
-
-    for (const map of candidateMaps) {
-      const firstKey = Object.keys(map)[0];
-      if (firstKey && map[firstKey] && typeof map[firstKey] === 'object') {
-        return map[firstKey];
-      }
-    }
-
-    return st.currentPatient || st.patient || null;
-  }
-
-  function isiDataPasienKeForm() {
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      const st = raw ? JSON.parse(raw) : {};
-      const p = extractLatestSavedPatient(st) || extractPresetPatient(st);
-
-      const nama = pickField(p, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu', 'ibu', 'label', 'title']);
-      const suami = pickField(p, ['namaSuami', 'suami', 'nama_suami', 'husband']);
-      const wa = pickField(p, ['wa', 'noWa', 'no_wa', 'whatsapp', 'telepon', 'telp', 'hp']);
-      const alamat = pickField(p, ['alamat', 'alamatLengkap', 'alamat_desa', 'alamatDesa', 'domisili']);
-      const umur = pickField(p, ['umur', 'usia', 'umurIbu', 'umur_ibu']);
-      const hpht = pickField(p, ['hpht', 'tglHpht', 'tgl_hpht']);
-
-      if (!nama && !suami && !wa && !alamat) {
-        alert('Data pasien masih kosong.');
-        return;
-      }
-
-      const setFirst = (ids, val) => {
-        if (!val) return;
-        const el = findInput(ids);
-        if (el) {
-          el.value = val;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      };
-
-      setFirst(['mchNamaIbu', 'mch_nama_ibu', 'namaIbu'], nama);
-      setFirst(['mchNamaSuami', 'mch_nama_suami', 'namaSuami'], suami);
-      setFirst(['mchWa', 'mch_wa', 'noWa'], wa);
-      setFirst(['ancAlamatDesa', 'mchAlamat', 'delAlamat'], alamat);
-      if (umur) setFirst(['ancUmur', 'mchUmur', 'delUmurPasutri'], umur);
-      if (hpht) {
-        const hphtEl = findInput(['ancHpht', 'delHpht']);
-        if (hphtEl) {
-          hphtEl.value = hpht;
-          hphtEl.dispatchEvent(new Event('change', { bubbles: true }));
-          if (typeof calcHplFromHpht === 'function') calcHplFromHpht();
-        }
-      }
-
-      const tglEl = findInput(['mchTglPeriksa', 'mchTglKunjungan']);
-      if (tglEl && !tglEl.value) tglEl.value = new Date().toISOString().slice(0, 10);
-    } catch (err) {
-      alert('Gagal mengambil data pasien: ' + (err && err.message ? err.message : err));
-    }
-  }
-
-  window.openPatientModal = isiDataPasienKeForm;
-  window.fillMchFromCurrentPatient = isiDataPasienKeForm;
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    if ((btn.textContent || '').includes('Ambil Data Pasien')) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      isiDataPasienKeForm();
-    }
-  }, true);
-})();
-// Auto-isi ringan saat halaman dimuat bila kolom biodata utama masih kosong
-  setTimeout(() => {
-    try {
-      const namaEl = findInput(['mchNamaIbu', 'mch_nama_ibu', 'namaIbu']);
-      const alamatEl = findInput(['ancAlamatDesa', 'mchAlamat', 'delAlamat']);
-      if ((namaEl && !namaEl.value) || (alamatEl && !alamatEl.value)) {
-        const raw = localStorage.getItem('ekartu_kb_app_v14');
-        const st = raw ? JSON.parse(raw) : {};
-        const p = extractLatestSavedPatient(st) || extractPresetPatient(st);
-        const nama = pickField(p, ['namaIbu', 'nama', 'namaPasien', 'nama_ibu', 'ibu', 'label', 'title']);
-        const suami = pickField(p, ['namaSuami', 'suami', 'nama_suami', 'husband']);
-        const wa = pickField(p, ['wa', 'noWa', 'no_wa', 'whatsapp', 'telepon', 'telp', 'hp']);
-        const alamat = pickField(p, ['alamat', 'alamatLengkap', 'alamat_desa', 'alamatDesa', 'domisili']);
-
-        const setIfEmpty = (ids, val) => {
-          if (!val) return;
-          const el = findInput(ids);
-          if (el && !el.value) {
-            el.value = val;
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            el.dispatchEvent(new Event('change', { bubbles: true }));
-          }
-        };
-
-        setIfEmpty(['mchNamaIbu', 'mch_nama_ibu', 'namaIbu'], nama);
-        setIfEmpty(['mchNamaSuami', 'mch_nama_suami', 'namaSuami'], suami);
-        setIfEmpty(['mchWa', 'mch_wa', 'noWa'], wa);
-        setIfEmpty(['ancAlamatDesa', 'mchAlamat', 'delAlamat'], alamat);
-      }
-    } catch (_) {}
-  }, 150);
-
-(function () {
-  const KIA_KEY = 'ekartu_kia_mandiri_v2';
-
-  function getKiaSectionInputs() {
-    // Cari input yang berada di area form KIA / Bumil & Persalinan
-    const allInputs = Array.from(document.querySelectorAll('input, textarea, select'));
-    const mchInputs = allInputs.filter((el) => {
-      if (!el || el.type === 'hidden' || el.type === 'checkbox' || el.type === 'radio') return false;
-      const id = (el.id || '').toLowerCase();
-      const ph = (el.placeholder || '').toLowerCase();
-      const inMch = Boolean(el.closest && el.closest('[id*="mch"], [id*="anc"], [id*="del"], [id*="kia"], [data-mch]'));
-      return inMch || id.includes('mch') || id.includes('anc') || id.includes('del') || ph.includes('siti') || ph.includes('sawahan') || ph.includes('kp.');
-    });
-    return mchInputs;
-  }
-
-  function findInputByLabelOrHint(hints) {
-    const inputs = getKiaSectionInputs();
-    for (const el of inputs) {
-      const hay = [
-        el.id || '',
-        el.name || '',
-        el.placeholder || '',
-        el.getAttribute('aria-label') || ''
-      ].join(' ').toLowerCase();
-      if (hints.some((h) => hay.includes(h.toLowerCase()))) {
-        return el;
-      }
-      const label = el.closest('label') || (el.parentElement && el.parentElement.querySelector('label'));
-      const labelText = (label && label.textContent ? label.textContent : '').toLowerCase();
-      if (labelText && hints.some((h) => labelText.includes(h.toLowerCase()))) {
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function getKeyFields() {
-    return {
-      namaIbu: findInputByLabelOrHint(['nama ibu', 'nama pasien', 'mchnamaibu', 'namaibu']),
-      namaSuami: findInputByLabelOrHint(['nama suami', 'mchnamasuami', 'namasuami']),
-      wa: findInputByLabelOrHint(['whatsapp', 'no. wa', 'mchwa', 'nowa']),
-      tgl: findInputByLabelOrHint(['tanggal kunjungan', 'tgl periksa', 'mchtgl']),
-      alamat: findInputByLabelOrHint(['alamat', 'desa', 'alamatdesa', 'delalamat'])
-    };
-  }
-
-  function saveKiaMandiri() {
-    try {
-      const fields = getKeyFields();
-      const payload = {};
-      Object.keys(fields).forEach((k) => {
-        if (fields[k]) payload[k] = fields[k].value;
-      });
-      localStorage.setItem(KIA_KEY, JSON.stringify(payload));
-    } catch (_) {}
-  }
-
-  function loadKiaMandiri() {
-    try {
-      const raw = localStorage.getItem(KIA_KEY);
-      if (!raw) return false;
-      const saved = JSON.parse(raw);
-      if (!saved || typeof saved !== 'object') return false;
-
-      const fields = getKeyFields();
-      let applied = false;
-      Object.keys(saved).forEach((k) => {
-        const el = fields[k];
-        if (el && saved[k] !== undefined && saved[k] !== null) {
-          el.value = saved[k];
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-          applied = true;
-        }
-      });
-      return applied;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function handleAmbilDataMandiri(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
-    }
-    // Simpan isian saat ini dulu jika pengguna baru saja mengetik, lalu pulihkan data mandiri
-    saveKiaMandiri();
-    const ok = loadKiaMandiri();
-    if (!ok) {
-      const fields = getKeyFields();
-      if (fields.tgl && !fields.tgl.value) {
-        fields.tgl.value = new Date().toISOString().slice(0, 10);
-      }
-      saveKiaMandiri();
-    }
-  }
-
-  window.openPatientModal = handleAmbilDataMandiri;
-  window.fillMchFromCurrentPatient = handleAmbilDataMandiri;
-  window.saveKiaMandiri = saveKiaMandiri;
-
-  // Pasang langsung ke tombol Ambil Data Pasien di fase capture agar menimpa handler lama
-  function bindAmbilDataButtons() {
-    document.querySelectorAll('button').forEach((btn) => {
-      if ((btn.textContent || '').includes('Ambil Data Pasien')) {
-        btn.removeAttribute('onclick');
-        if (!btn.dataset.kiaBound) {
-          btn.dataset.kiaBound = '1';
-          btn.addEventListener('click', handleAmbilDataMandiri, true);
-        }
-      }
-    });
-  }
-
-  document.addEventListener('input', (e) => {
-    if (e.target && e.target.matches && e.target.matches('input, textarea, select')) {
-      saveKiaMandiri();
-    }
-  }, true);
-
-  document.addEventListener('change', (e) => {
-    if (e.target && e.target.matches && e.target.matches('input, textarea, select')) {
-      saveKiaMandiri();
-    }
-  }, true);
-
-  setTimeout(() => {
-    bindAmbilDataButtons();
-    loadKiaMandiri();
-  }, 200);
-})();
-(function () {
-  const NAMA_KEY = 'ekartu_kia_nama_mandiri_v1';
-
-  function getEl() {
-    return document.getElementById('inputNama');
-  }
-
-  function readSaved() {
-    try {
-      return String(localStorage.getItem(NAMA_KEY) || '').trim();
-    } catch (_) {
-      return '';
-    }
-  }
-
-  function writeSaved(val) {
-    try {
-      const clean = String(val || '').trim();
-      if (clean && !clean.toLowerCase().includes('siti aminah')) {
-        localStorage.setItem(NAMA_KEY, clean);
-      }
-    } catch (_) {}
-  }
-
-  // Simpan ketikan pengguna langsung saat diketik atau diubah
-  document.addEventListener('input', (e) => {
-    if (e.target && e.target.id === 'inputNama') {
-      writeSaved(e.target.value);
-    }
-  }, true);
-
-  document.addEventListener('change', (e) => {
-    if (e.target && e.target.id === 'inputNama') {
-      writeSaved(e.target.value);
-    }
-  }, true);
-
-  // Saat klik Ambil Data Pasien: simpan ketikan baru jika ada, lalu pulihkan nama mandiri
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn || !(btn.textContent || '').includes('Ambil Data Pasien')) return;
-
-    const el = getEl();
-    if (el) {
-      const cur = String(el.value || '').trim();
-      if (cur && !cur.toLowerCase().includes('siti aminah')) {
-        writeSaved(cur);
-      }
-      const saved = readSaved();
-      if (saved) {
-        setTimeout(() => {
-          el.value = saved;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-        }, 50);
-      }
-    }
-  }, true);
-
-  // Pulihkan saat halaman dimuat bila sudah ada nama mandiri tersimpan
-  setTimeout(() => {
-    const el = getEl();
-    const saved = readSaved();
-    if (el && saved) {
-      el.value = saved;
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-  }, 200);
-})();
   </script>
 </body>
 </html>
