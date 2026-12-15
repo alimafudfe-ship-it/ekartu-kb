@@ -4765,7 +4765,40 @@ function fillMchFromCurrentPatient(forceOverwrite = true) {
     }
   } catch (_) {}
 }
+
 window.fillMchFromCurrentPatient = fillMchFromCurrentPatient;
+
+function openPatientModal() {
+  if (typeof fillMchFromCurrentPatient === 'function') {
+    fillMchFromCurrentPatient(true);
+  }
+  const namaVal = document.getElementById('mchNamaIbu')?.value || '';
+  if (!namaVal) {
+    try {
+      const rawState = localStorage.getItem('ekartu_kb_app_v14');
+      if (rawState) {
+        const st = JSON.parse(rawState);
+        const key =
+          st.activePreset && st.patients && st.patients[st.activePreset]
+            ? st.activePreset
+            : Object.keys((st && st.patients) || {})[0];
+        const p = key ? st.patients[key] : null;
+        if (p) {
+          const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el && val !== undefined && val !== null) el.value = val;
+          };
+          setVal('mchNamaIbu', p.nama || '');
+          setVal('mchNamaSuami', p.suami || '');
+          setVal('mchWa', p.wa || '');
+          setVal('ancAlamatDesa', p.alamat || '');
+          setVal('delAlamat', p.alamat || '');
+        }
+      }
+    } catch (_) {}
+  }
+}
+window.openPatientModal = openPatientModal;
 
 document.addEventListener('DOMContentLoaded', () => {
   const btns = Array.from(document.querySelectorAll('button'));
