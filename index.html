@@ -840,28 +840,63 @@
       </div>
     </div>
 
-    <!-- 3. NIFAS & MENYUSUI -->
+<!-- 3. NIFAS & MENYUSUI (DISESUAIKAN FORMAT ASUHAN KEBIDANAN NIFAS) -->
     <div id="mchPanel-pnc" class="mch-form-panel hidden space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Kunjungan Nifas</label>
-          <select id="pncKunjungan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kunjungan Nifas / KF</label>
+          <select id="pncKunjungan" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold bg-white">
             <option value="KF1 (6 Jam - 2 Hari)">KF1 (6 Jam - 2 Hari)</option>
             <option value="KF2 (Hari ke 3 - 7)">KF2 (Hari ke 3 - 7)</option>
             <option value="KF3 (Hari ke 8 - 28)">KF3 (Hari ke 8 - 28)</option>
             <option value="KF4 (Hari ke 29 - 42)">KF4 (Hari ke 29 - 42)</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan Laktasi</label>
-          <select id="pncLaktasi" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Keluhan Utama &amp; MKB</label>
+          <input type="text" id="pncKeluhan" placeholder="Keluhan / MKB / HIV & HBsAg" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Keadaan Umum &amp; TTV</label>
+          <input type="text" id="pncTtv" placeholder="CM, TD 110/70, N 80, S 36.7°C, RR 20" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan Laktasi &amp; Menyusui</label>
+          <select id="pncLaktasi" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold bg-white">
             <option value="Pijat Laktasi / Oksitosin & ASI Eksklusif">Pijat Laktasi / Oksitosin</option>
-            <option value="Konseling Perlekatan & ASI Eksklusif">Konseling ASI Eksklusif</option>
+            <option value="Konseling Perlekatan & ASI Eksklusif">Konseling Perlekatan &amp; ASI Eksklusif</option>
+            <option value="Perawatan Payudara / Mammae">Perawatan Payudara / Mammae</option>
           </select>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">TFU, Lochea &amp; Catatan</label>
-          <input type="text" id="pncCatatan" value="Involusi baik, lochea normal, ASI lancar." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Payudara / Mammae</label>
+          <input type="text" id="pncPayudara" placeholder="ASI keluar, puting menonjol, bengkak (-)" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">TFU &amp; Kontraksi Uterus</label>
+          <input type="text" id="pncAbdomen" placeholder="TFU 2 jari bpx, kontraksi keras" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Lochea &amp; Luka Perineum</label>
+          <input type="text" id="pncGenetalia" placeholder="Lochea rubra/serosa, perineum baik" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">BAK / BAB &amp; Ekstremitas</label>
+          <input type="text" id="pncEliminasi" placeholder="BAK/BAB lancar, oedema/varises (-)" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Assessment (Diagnosa / Masalah)</label>
+          <input type="text" id="pncAssessment" value="P...A... masa nifas normal dengan laktasi baik." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
+        </div>
+        <div class="min-w-0">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Penatalaksanaan &amp; Catatan Nifas</label>
+          <input type="text" id="pncCatatan" value="Edukasi tanda bahaya nifas, nutrisi/istirahat, perawatan bayi & KB pasca salin." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
         </div>
       </div>
     </div>
