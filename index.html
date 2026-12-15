@@ -558,6 +558,146 @@
     </div>
   </header>
 
+<!-- Modal Aktivasi & Pembelian Lisensi (Dengan Kode Aktivasi Kriptografis) -->
+  <div id="buyAppSubscriptionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4 fade-in max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 border-b border-pink-100 pb-3">
+        <div>
+          <span id="licenseModalBadge" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 mb-1">
+            Aktivasi Lisensi Aplikasi
+          </span>
+          <h3 class="font-extrabold text-slate-800 text-base sm:text-lg leading-snug">Beli &amp; Aktifkan e-Kartu KB Bidan</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Data pasien tetap tersimpan aman di perangkat Anda.</p>
+        </div>
+        <button type="button" id="btnCloseBuyModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- ID Perangkat Unik -->
+      <div class="bg-pink-50/70 border border-pink-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">ID Perangkat Anda (HP / PC)</div>
+          <div id="currentDeviceIdCode" class="font-extrabold text-slate-800 text-xs sm:text-sm tracking-wide truncate">-</div>
+        </div>
+        <button type="button" id="btnCopyDeviceId" class="px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 border border-pink-300 text-kbPinkDark font-extrabold text-[11px] shrink-0 transition">
+          Salin ID
+        </button>
+      </div>
+
+      <!-- Pilihan Paket -->
+      <div class="space-y-2" id="subscriptionPlanOptions">
+        <button type="button" data-plan-id="monthly" class="plan-choice-card w-full p-3 rounded-2xl border text-left transition flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-slate-800">Bulanan (30 Hari)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark">Fleksibel</span>
+            </div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 29.000 / bulan</div>
+          </div>
+          <i class="fa-regular fa-circle text-lg text-slate-300 plan-check-icon"></i>
+        </button>
+
+        <button type="button" data-plan-id="yearly" class="plan-choice-card w-full p-3 rounded-2xl border text-left transition flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-slate-800">Tahunan (365 Hari)</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark">Paling Hemat</span>
+            </div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 199.000 / tahun</div>
+          </div>
+          <i class="fa-regular fa-circle text-lg text-slate-300 plan-check-icon"></i>
+        </button>
+
+        <button type="button" data-plan-id="lifetime" class="plan-choice-card w-full p-3 rounded-2xl border text-left transition flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-slate-800">Permanen</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark">Sekali Bayar</span>
+            </div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 399.000 / permanen</div>
+          </div>
+          <i class="fa-regular fa-circle text-lg text-slate-300 plan-check-icon"></i>
+        </button>
+      </div>
+
+      <!-- Info Pembayaran & Order WA -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 text-xs">
+        <div class="font-extrabold text-slate-800">Langkah 1: Pemesanan &amp; Pembayaran</div>
+        <div class="text-slate-700 font-semibold">Transfer BRI: 091901036207538 (a.n. Ali Mafud)</div>
+        <button type="button" id="btnConfirmOrderWa" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-base"></i>
+          <span>Kirim ID Perangkat &amp; Pesan Paket via WA</span>
+        </button>
+      </div>
+
+      <!-- Input Kode Aktivasi Resmi -->
+      <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-key text-amber-600"></i>
+          <span>Langkah 2: Masukkan Kode Aktivasi</span>
+        </div>
+        <p class="text-[11px] text-slate-500">Masukkan kode aktivasi yang dikirim admin sesuai ID Perangkat di atas.</p>
+        <input type="text" id="inputActivationCode" placeholder="Contoh: EKB-Y-20271212-XXXXXX" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-mono font-extrabold text-xs sm:text-sm uppercase tracking-wider text-slate-800 focus:outline-none focus:ring-2 focus:ring-kbMagenta" />
+        <button type="button" id="btnVerifyActivationCode" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-extrabold text-xs transition">
+          Verifikasi &amp; Aktifkan Lisensi
+        </button>
+      </div>
+
+      <!-- Panel Generator Kode Aktivasi Owner -->
+      <div class="pt-2 border-t border-slate-200 space-y-2.5 text-xs">
+        <button type="button" id="btnToggleOwnerGenerator" class="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-[11px] transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles text-kbMagenta"></i>
+          <span>Generator Kode Aktivasi (Khusus Owner)</span>
+        </button>
+
+        <div id="ownerGeneratorBox" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+          <div>
+            <label for="ownerGenDeviceId" class="block text-[11px] font-bold text-slate-700 mb-1">ID Perangkat Pembeli (HP / PC)</label>
+            <input type="text" id="ownerGenDeviceId" placeholder="Contoh: HP-ABCD1234" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono font-bold text-xs uppercase" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="ownerGenPlan" class="block text-[11px] font-bold text-slate-700 mb-1">Paket Lisensi</label>
+              <select id="ownerGenPlan" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                <option value="monthly">Bulanan (30 Hari)</option>
+                <option value="yearly" selected>Tahunan (365 Hari)</option>
+                <option value="lifetime">Permanen</option>
+              </select>
+            </div>
+            <div>
+              <label for="ownerGenExpiry" class="block text-[11px] font-bold text-slate-700 mb-1">Berlaku Sampai</label>
+              <input type="date" id="ownerGenExpiry" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+            </div>
+          </div>
+
+          <button type="button" id="btnGenerateOwnerToken" class="w-full py-2.5 px-4 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-xs transition">
+            Generate Kode Aktivasi
+          </button>
+
+          <div>
+            <label for="ownerGeneratedTokenOutput" class="block text-[11px] font-bold text-slate-700 mb-1">Hasil Kode Aktivasi</label>
+            <input type="text" id="ownerGeneratedTokenOutput" readonly placeholder="EKB-Y-YYYYMMDD-XXXXXXXX" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/60 font-mono font-extrabold text-xs text-slate-800" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="btnCopyOwnerToken" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-[11px] transition">
+              Salin Kode
+            </button>
+            <button type="button" id="btnCopyOwnerWaReply" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] transition">
+              Salin Balasan WA
+            </button>
+          </div>
+
+          <button type="button" id="btnPasteTokenToStep2" class="w-full py-1.5 px-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-[11px] transition">
+            Tempel ke Langkah 2 (Uji Coba)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Konten Utama -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
 
