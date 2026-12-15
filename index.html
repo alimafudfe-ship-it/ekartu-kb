@@ -4831,21 +4831,15 @@ function getMchSummaryText() {
 
   return buatPesanWaLengkap(data);
 }
-  const namaIbu = document.getElementById('mchNamaIbu')?.value.trim() || '-';
-  const tgl = document.getElementById('mchTglPeriksa')?.value || '-';
-  const kembali = document.getElementById('mchTglKembali')?.value || '-';
-  let detail = '';
-  if (activeMchSubTab === 'anc') {
-    detail = `UK: ${document.getElementById('ancUk')?.value || '-'}, HPL: ${document.getElementById('ancHpl')?.value || '-'}, TD: ${document.getElementById('ancTensi')?.value || '-'}, ${document.getElementById('ancEdukasi')?.value || ''}`;
-  } else if (activeMchSubTab === 'delivery') {
-    detail = `Bayi: ${document.getElementById('delJkBayi')?.value || '-'}, BB: ${document.getElementById('delBbBayi')?.value || '-'}g, PB: ${document.getElementById('delPbBayi')?.value || '-'}cm, ${document.getElementById('delKondisiIbu')?.value || ''}`;
-  } else if (activeMchSubTab === 'pnc') {
-    detail = `${document.getElementById('pncKunjungan')?.value || ''}, ${document.getElementById('pncLaktasi')?.value || ''}, ${document.getElementById('pncCatatan')?.value || ''}`;
-  } else {
-    detail = `Bayi: ${document.getElementById('babyNama')?.value || '-'}, ${document.getElementById('babyImunisasi')?.value || ''}, ${document.getElementById('babyCatatan')?.value || ''}`;
-  }
-  return `*${labels[activeMchSubTab]}*\nPasien: *${namaIbu}*\nTanggal: ${tgl}\nHasil: ${detail}\nJadwal Kembali: *${kembali}*\n— ${state.bidan.nama}`;
-}
+
+function handleMchFormSubmit(e) {
+  e.preventDefault();
+  const labels = {
+    anc: 'Pemeriksaan Kehamilan (ANC)',
+    delivery: 'Persalinan Normal',
+    pnc: 'Perawatan Nifas & Menyusui',
+    baby: 'Perawatan Kehamilan dan Bayi'
+  };
 
 function handleMchFormSubmit(e) {
   e.preventDefault();
