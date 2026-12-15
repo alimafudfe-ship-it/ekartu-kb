@@ -731,8 +731,15 @@
                   <option value="IUD / Spiral">IUD / Spiral (Kontrol 1 Bulan)</option>
                   <option value="__manual__">+ Lainnya (Input Manual)</option>
                 </select>
-                <div id="manualJenisKbWrap" class="mt-2 hidden">
-                  <input type="text" id="inputJenisKbManual" placeholder="Ketik jenis layanan KB manual, misal: Cabut Implan" class="w-full px-3.5 py-2 rounded-xl border-2 border-pink-300 bg-pink-50/40 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold text-slate-800" />
+                <div id="manualJenisKbWrap" class="mt-2 hidden space-y-2">
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input type="text" id="inputJenisKbManual" placeholder="Ketik jenis layanan manual, misal: Persalinan" class="flex-1 px-3.5 py-2 rounded-xl border-2 border-pink-300 bg-pink-50/40 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold text-slate-800" />
+                    <button type="button" id="btnSaveManualJenisKb" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                      <i class="fa-solid fa-check"></i>
+                      <span>Simpan Jenis Layanan</span>
+                    </button>
+                  </div>
+                  <p id="manualJenisKbStatus" class="text-[11px] font-semibold text-slate-500">Ketik nama layanan (contoh: <strong>Persalinan</strong>) lalu klik <strong>Simpan Jenis Layanan</strong> agar otomatis masuk ke daftar pilihan &amp; kartu/riwayat.</p>
                 </div>
               </div>
             </div>
@@ -2878,12 +2885,103 @@
     /* -----------------------------------------------------------
        7. FORM PEMERIKSAAN, MANAJEMEN PASIEN & EDIT/HAPUS RIWAYAT
     ----------------------------------------------------------- */
+    function getCustomServiceOptions() {
+      try {
+        const raw = localStorage.getItem('ekartu_kb_custom_services_v1') || '[]';
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCustomServiceOption(serviceName) {
+      const clean = String(serviceName || '').trim();
+      if (!clean) return;
+      const existing = getCustomServiceOptions();
+      if (!existing.some((item) => item.toLowerCase() === clean.toLowerCase())) {
+        existing.push(clean);
+        localStorage.setItem('ekartu_kb_custom_services_v1', JSON.stringify(existing));
+      }
+    }
+
+    function ensureServiceOptionInSelect(serviceName, shouldSelect = true) {
+      const clean = String(serviceName || '').trim();
+      const selectEl = document.getElementById('inputJenisKb');
+      if (!clean || !selectEl) return;
+
+      const existingOption = Array.from(selectEl.options).find(
+        (opt) => opt.value !== '__manual__' && opt.value.toLowerCase() === clean.toLowerCase()
+      );
+
+      if (existingOption) {
+        if (shouldSelect) selectEl.value = existingOption.value;
+        return;
+      }
+
+      const newOpt = document.createElement('option');
+      newOpt.value = clean;
+      newOpt.textContent = `${clean} (Tersimpan)`;
+      const manualOpt = Array.from(selectEl.options).find((opt) => opt.value === '__manual__');
+      if (manualOpt) {
+        selectEl.insertBefore(newOpt, manualOpt);
+      } else {
+        selectEl.appendChild(newOpt);
+      }
+      if (shouldSelect) selectEl.value = clean;
+    }
+
+    function hydrateCustomServiceOptions() {
+      const customs = getCustomServiceOptions();
+      customs.forEach((svc) => ensureServiceOptionInSelect(svc, false));
+    }
+
+    function saveManualJenisKb() {
+      const manualInput = document.getElementById('inputJenisKbManual');
+      const selectEl = document.getElementById('inputJenisKb');
+      const statusEl = document.getElementById('manualJenisKbStatus');
+      const val = (manualInput?.value || '').trim();
+
+      if (!val) {
+        showToast('Ketik nama jenis layanan terlebih dahulu (contoh: Persalinan).', 'info');
+        manualInput?.focus();
+        return;
+      }
+
+      saveCustomServiceOption(val);
+      ensureServiceOptionInSelect(val, true);
+
+      const { patient } = getCurrentPatientAndLatest();
+      if (!isCreatingNewPatient && patient) {
+        patient.jenisKb = val;
+        if (Array.isArray(patient.history) && patient.history.length > 0) {
+          patient.history[patient.history.length - 1].jenisKb = val;
+        }
+        saveState();
+        renderPatientHistoryManager();
+        renderCardAndWa();
+      }
+
+      if (statusEl) {
+        statusEl.innerHTML = `Jenis layanan <strong class="text-emerald-700">"${val}"</strong> sudah disimpan dan dipilih.`;
+      }
+      if (selectEl && selectEl.value !== val) {
+        selectEl.value = val;
+      }
+      showToast(`Jenis layanan "${val}" berhasil disimpan!`);
+    }
+
     function getResolvedJenisKb() {
       const selectEl = document.getElementById('inputJenisKb');
       const manualInput = document.getElementById('inputJenisKbManual');
       if (!selectEl) return 'Suntik KB 3 Bulan';
       if (selectEl.value === '__manual__') {
-        return (manualInput?.value || '').trim() || 'Layanan KB';
+        const manualVal = (manualInput?.value || '').trim();
+        if (manualVal) {
+          saveCustomServiceOption(manualVal);
+          ensureServiceOptionInSelect(manualVal, true);
+        }
+        return manualVal || 'Layanan KB';
       }
       return selectEl.value || 'Suntik KB 3 Bulan';
     }
@@ -4153,6 +4251,14 @@
 
     document.getElementById('examForm')?.addEventListener('submit', handleExamFormSubmit);
     document.getElementById('inputTglPeriksa')?.addEventListener('change', autoCalculateReturnDate);
+    hydrateCustomServiceOptions();
+    document.getElementById('btnSaveManualJenisKb')?.addEventListener('click', saveManualJenisKb);
+    document.getElementById('inputJenisKbManual')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveManualJenisKb();
+      }
+    });
     document.getElementById('inputJenisKb')?.addEventListener('change', () => {
       syncManualJenisKbVisibility(true);
       autoCalculateReturnDate();
