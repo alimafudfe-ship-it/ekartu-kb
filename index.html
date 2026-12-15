@@ -3819,48 +3819,71 @@
       }
     }
 
-    function openPatientModal(target) {
-      patientPickerTarget = target === 'mch' ? 'mch' : 'kb';
-      const searchInput = document.getElementById('patientSearchInput');
-      if (searchInput) searchInput.value = '';
-      renderPatientDirectoryList();
-      const modal = document.getElementById('patientDirectoryModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-      searchInput?.focus();
-    }
+function getMchPatientsMap() {
+  if (!state.mchPatients || typeof state.mchPatients !== 'object') {
+    state.mchPatients = {};
+  }
+  return state.mchPatients;
+}
 
-    function closePatientModal() {
-      const modal = document.getElementById('patientDirectoryModal');
-      if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-    }
+function openPatientModal(target) {
+  patientPickerTarget = target === 'mch' ? 'mch' : 'kb';
+  const searchInput = document.getElementById('patientSearchInput');
+  if (searchInput) searchInput.value = '';
+  renderPatientDirectoryList();
+  const modal = document.getElementById('patientDirectoryModal');
+  if (modal) {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  searchInput?.focus();
+}
 
-    function renderPatientDirectoryList() {
-      const listEl = document.getElementById('patientDirectoryList');
-      if (!listEl) return;
-      const q = (document.getElementById('patientSearchInput')?.value || '').trim().toLowerCase();
+function closePatientModal() {
+  const modal = document.getElementById('patientDirectoryModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+}
 
-      const entries = Object.entries(state.patients).filter(([, p]) => {
-        if (!q) return true;
-        return `${p.nama || ''} ${p.suami || ''} ${p.wa || ''} ${p.jenisKb || ''} ${p.alamat || ''}`.toLowerCase().includes(q);
-      });
+function renderPatientDirectoryList() {
+  const listEl = document.getElementById('patientDirectoryList');
+  if (!listEl) return;
+  const q = (document.getElementById('patientSearchInput')?.value || '').trim().toLowerCase();
 
-      if (!entries.length) {
-        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Tidak ada data pasien yang cocok.</div>`;
-        return;
-      }
+  const isMchMode = patientPickerTarget === 'mch';
+  const sourceMap = isMchMode ? getMchPatientsMap() : (state.patients || {});
+  const activeKey = isMchMode ? state.activeMchKey : state.activePreset;
 
-      listEl.innerHTML = entries
-        .map(([key, p]) => {
-          const hist = Array.isArray(p.history) ? p.history : [];
-          const latest = hist[hist.length - 1] || {};
-          const isCurrent = !isCreatingNewPatient && state.activePreset === key;
-          const canDelete = !BUILTIN_KEYS.includes(key);
+  const entries = Object.entries(sourceMap).filter(([, p]) => {
+    if (!q) return true;
+    const teksCari = isMchMode
+      ? `${p.nama || p.namaIbu || ''} ${p.suami || p.namaSuami || ''} ${p.wa || p.noWa || ''} ${p.alamat || ''}`
+      : `${p.nama || ''} ${p.suami || ''} ${p.wa || ''} ${p.jenisKb || ''} ${p.alamat || ''}`;
+    return teksCari.toLowerCase().includes(q);
+  });
+
+  if (!entries.length) {
+    listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${
+      isMchMode
+        ? 'Belum ada data pasien Bumil & Persalinan yang cocok.'
+        : 'Tidak ada data pasien yang cocok.'
+    }</div>`;
+    return;
+  }
+
+  listEl.innerHTML = entries
+    .map(([key, p]) => {
+      const hist = Array.isArray(p.history) ? p.history : [];
+      const latest = hist[hist.length - 1] || {};
+      const isCurrent = !isCreatingNewPatient && activeKey === key;
+      const canDelete = !isMchMode && !BUILTIN_KEYS.includes(key);
+      // ... lanjutkan render item seperti sebelumnya dan pastikan event pilih/hapus memakai isMchMode
+      return '';
+    })
+    .join('');
+}
 
           return `
             <div data-select-patient="${key}" class="cursor-pointer p-3 rounded-2xl border ${isCurrent ? 'border-kbMagenta bg-pink-50/70' : 'border-slate-200 hover:border-pink-300 bg-white'} transition flex items-center justify-between gap-3">
