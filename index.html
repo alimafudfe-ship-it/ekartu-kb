@@ -650,28 +650,240 @@
 <!-- KERANGKA UTAMA TAB PERSALINAN -->
 <section id="pillar-persalinan-wrapper" class="hidden fade-in space-y-6">
   <div class="bg-white border border-pink-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
-    <div class="border-b border-pink-100 pb-3">
-      <h2 class="font-extrabold text-slate-800 text-base sm:text-lg">Layanan Persalinan &amp; Kesehatan Ibu-Anak</h2>
-      <p class="text-xs text-slate-500">Pilih kategori layanan di bawah ini (form detail akan kita pasang pada tahap berikutnya):</p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pink-100 pb-3">
+      <div>
+        <h2 class="font-extrabold text-slate-800 text-base sm:text-lg">Layanan Persalinan &amp; Kesehatan Ibu-Anak</h2>
+        <p class="text-xs text-slate-500">Pilih salah satu layanan di bawah, isi data pemeriksaan, lalu simpan atau rujuk ke Sp.OG / RS.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openPatientModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-users"></i><span>Ambil Data Pasien</span>
+        </button>
+        <button type="button" onclick="openReferralModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-truck-medical"></i><span>Buat Surat Rujukan</span>
+        </button>
+      </div>
     </div>
 
-    <!-- 4 Menu Utama Persalinan -->
+    <!-- 4 Tombol Sub-Layanan Aktif -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="p-4 rounded-2xl border-2 border-kbMagenta bg-pink-50/60">
+      <button type="button" data-mch-tab="anc" onclick="switchMchSubTab('anc')" class="mch-sub-btn p-4 rounded-2xl border-2 border-kbMagenta bg-pink-50/70 text-left transition">
         <div class="font-extrabold text-xs sm:text-sm text-kbPinkDark">1. Pemeriksaan Kehamilan (ANC)</div>
         <p class="text-[11px] text-slate-600 mt-1">Pantau tumbuh kembang janin, tekanan darah, &amp; edukasi kehamilan normal.</p>
-      </div>
-      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+      </button>
+
+      <button type="button" data-mch-tab="delivery" onclick="switchMchSubTab('delivery')" class="mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition">
         <div class="font-extrabold text-xs sm:text-sm text-slate-800">2. Persalinan Normal</div>
-        <p class="text-[11px] text-slate-600 mt-1">Pertolongan melahirkan risiko rendah (komplikasi/SC dirujuk ke Sp.OG/RS).</p>
-      </div>
-      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+        <p class="text-[11px] text-slate-500 mt-1">Pertolongan melahirkan risiko rendah (komplikasi/SC dirujuk ke Sp.OG/RS).</p>
+      </button>
+
+      <button type="button" data-mch-tab="pnc" onclick="switchMchSubTab('pnc')" class="mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition">
         <div class="font-extrabold text-xs sm:text-sm text-slate-800">3. Perawatan Nifas &amp; Menyusui</div>
-        <p class="text-[11px] text-slate-600 mt-1">Pemulihan pascamelahirkan, pijat laktasi/oksitosin, &amp; ASI eksklusif.</p>
-      </div>
-      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+        <p class="text-[11px] text-slate-500 mt-1">Pemulihan pascamelahirkan, pijat laktasi/oksitosin, &amp; ASI eksklusif.</p>
+      </button>
+
+      <button type="button" data-mch-tab="baby" onclick="switchMchSubTab('baby')" class="mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition">
         <div class="font-extrabold text-xs sm:text-sm text-slate-800">4. Perawatan Bayi &amp; Anak</div>
-        <p class="text-[11px] text-slate-600 mt-1">Tali pusat, memandikan bayi, pijat bayi, imunisasi dasar, &amp; tumbuh kembang.</p>
+        <p class="text-[11px] text-slate-500 mt-1">Tali pusat, memandikan bayi, pijat bayi, imunisasi dasar, &amp; tumbuh kembang.</p>
+      </button>
+    </div>
+  </div>
+
+  <!-- Form Aktif Persalinan & KIA -->
+  <form id="mchExamForm" onsubmit="handleMchFormSubmit(event)" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-5">
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-pink-50/50 p-4 rounded-2xl border border-pink-100">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ibu / Pasien *</label>
+        <input type="text" id="mchNamaIbu" required placeholder="Ny. ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Suami *</label>
+        <input type="text" id="mchNamaSuami" required placeholder="Tn. ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp *</label>
+        <input type="tel" id="mchWa" required placeholder="08..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kunjungan *</label>
+        <input type="date" id="mchTglPeriksa" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold bg-white" />
+      </div>
+    </div>
+
+    <!-- 1. ANC -->
+    <div id="mchPanel-anc" class="mch-form-panel space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Gravida (G/P/A)</label>
+          <input type="text" id="ancGpa" placeholder="G2P1A0" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">HPHT</label>
+          <input type="date" id="ancHpht" onchange="calcHplFromHpht()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-kbMagenta mb-1">HPL (Otomatis)</label>
+          <input type="date" id="ancHpl" class="w-full px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Usia Kehamilan</label>
+          <input type="text" id="ancUk" placeholder="28 Minggu" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tensi (mmHg)</label>
+          <input type="text" id="ancTensi" placeholder="110/70" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">BB Ibu (kg)</label>
+          <input type="number" step="0.1" id="ancBb" placeholder="58" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">TFU &amp; DJJ</label>
+          <input type="text" id="ancDjj" placeholder="TFU 26cm, DJJ 144" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Edukasi</label>
+          <input type="text" id="ancEdukasi" value="TTD & Kalsium rutin, kehamilan normal." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. PERSALINAN NORMAL -->
+    <div id="mchPanel-delivery" class="mch-form-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jam Lahir</label>
+          <input type="time" id="delJamLahir" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin Bayi</label>
+          <select id="delJkBayi" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Berat Lahir (gram)</label>
+          <input type="number" id="delBbBayi" placeholder="3200" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Panjang Badan (cm)</label>
+          <input type="number" step="0.1" id="delPbBayi" placeholder="49" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Kondisi Ibu, APGAR &amp; IMD</label>
+        <input type="text" id="delKondisiIbu" value="Persalinan normal, kontraksi baik, APGAR 8/9, IMD 1 jam." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+      </div>
+    </div>
+
+    <!-- 3. NIFAS & MENYUSUI -->
+    <div id="mchPanel-pnc" class="mch-form-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kunjungan Nifas</label>
+          <select id="pncKunjungan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
+            <option value="KF1 (6 Jam - 2 Hari)">KF1 (6 Jam - 2 Hari)</option>
+            <option value="KF2 (Hari ke 3 - 7)">KF2 (Hari ke 3 - 7)</option>
+            <option value="KF3 (Hari ke 8 - 28)">KF3 (Hari ke 8 - 28)</option>
+            <option value="KF4 (Hari ke 29 - 42)">KF4 (Hari ke 29 - 42)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan Laktasi</label>
+          <select id="pncLaktasi" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
+            <option value="Pijat Laktasi / Oksitosin & ASI Eksklusif">Pijat Laktasi / Oksitosin</option>
+            <option value="Konseling Perlekatan & ASI Eksklusif">Konseling ASI Eksklusif</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">TFU, Lochea &amp; Catatan</label>
+          <input type="text" id="pncCatatan" value="Involusi baik, lochea normal, ASI lancar." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. BAYI & ANAK -->
+    <div id="mchPanel-baby" class="mch-form-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Bayi / Anak</label>
+          <input type="text" id="babyNama" placeholder="By. Ny. ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Perawatan / Tumbuh Kembang</label>
+          <select id="babyPerawatan" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold bg-white">
+            <option value="Perawatan Tali Pusat & Memandikan Bayi">Tali Pusat &amp; Memandikan</option>
+            <option value="Pijat Bayi & Tumbuh Kembang">Pijat Bayi</option>
+            <option value="Imunisasi Dasar">Imunisasi Dasar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Imunisasi &amp; Catatan</label>
+          <input type="text" id="babyCatatan" value="Tali pusat bersih, BB/PB sesuai usia." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Jadwal Kembali, Biaya & Tombol Aksi -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-pink-100">
+      <div>
+        <label class="block text-xs font-bold text-kbMagenta mb-1">Jadwal Kembali / Kontrol</label>
+        <input type="date" id="mchTglKembali" class="w-full px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Biaya Layanan (Rp)</label>
+        <input type="number" id="mchNominal" min="0" step="5000" placeholder="150000" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold" />
+      </div>
+      <div class="flex items-end gap-2">
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-xs sm:text-sm shadow-md">
+          <i class="fa-solid fa-floppy-disk mr-1"></i>Simpan
+        </button>
+        <button type="button" onclick="sendMchWaSummary()" class="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm shadow-md shrink-0">
+          <i class="fa-brands fa-whatsapp"></i> WA
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Modal Surat Rujukan ke Sp.OG / RS -->
+  <div id="referralModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-rose-200 space-y-3 max-h-[92vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between border-b border-rose-100 pb-2.5">
+        <h3 class="font-extrabold text-slate-800 text-sm sm:text-base"><i class="fa-solid fa-truck-medical text-rose-600 mr-1.5"></i>Surat Rujukan Kebidanan</h3>
+        <button type="button" onclick="closeReferralModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Tujuan RS / Puskesmas PONED &amp; dr. Sp.OG</label>
+        <input type="text" id="refTujuanRs" placeholder="Contoh: IGD Kebidanan / dr. Sp.OG - RSUD ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nama Pasien</label>
+          <input type="text" id="refPasienNama" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tanda Vital (TD / DJJ)</label>
+          <input type="text" id="refVital" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Diagnosa / Alasan Rujukan</label>
+        <input type="text" id="refDiagnosa" placeholder="Contoh: Preeklampsia / Kala II Lama / Indikasi SC" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-rose-50/40 font-bold" />
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Tindakan Awal &amp; BAKSO-KU</label>
+        <input type="text" id="refTindakan" value="Infus/O2/Obat awal siap; Bidan pendamping, alat, keluarga, surat, kendaraan & BPJS siap." class="w-full px-3 py-2 rounded-xl border border-slate-200" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+        <button type="button" onclick="downloadReferralPdf()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-file-pdf"></i><span>Unduh PDF Rujukan</span>
+        </button>
+        <button type="button" onclick="sendReferralWa()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i><span>Kirim via WA</span>
+        </button>
       </div>
     </div>
   </div>
@@ -4307,6 +4519,144 @@
   }
 }
 window.switchMainPillar = switchMainPillar;
+let activeMchSubTab = 'anc';
+
+function switchMchSubTab(subKey) {
+  activeMchSubTab = subKey;
+  document.querySelectorAll('.mch-form-panel').forEach((p) => p.classList.add('hidden'));
+  document.getElementById(`mchPanel-${subKey}`)?.classList.remove('hidden');
+
+  document.querySelectorAll('.mch-sub-btn').forEach((btn) => {
+    const active = btn.getAttribute('data-mch-tab') === subKey;
+    btn.className = active
+      ? 'mch-sub-btn p-4 rounded-2xl border-2 border-kbMagenta bg-pink-50/70 text-left transition'
+      : 'mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition';
+  });
+}
+
+function calcHplFromHpht() {
+  const hpht = document.getElementById('ancHpht')?.value;
+  if (!hpht) return;
+  const [y, m, d] = hpht.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + 7);
+  dt.setMonth(dt.getMonth() + 9);
+  document.getElementById('ancHpl').value = dt.toISOString().slice(0, 10);
+}
+
+function getMchSummaryText() {
+  const labels = {
+    anc: 'Pemeriksaan Kehamilan (ANC)',
+    delivery: 'Persalinan Normal',
+    pnc: 'Perawatan Nifas & Menyusui',
+    baby: 'Perawatan Bayi & Anak'
+  };
+  const namaIbu = document.getElementById('mchNamaIbu')?.value.trim() || '-';
+  const tgl = document.getElementById('mchTglPeriksa')?.value || '-';
+  const kembali = document.getElementById('mchTglKembali')?.value || '-';
+  let detail = '';
+  if (activeMchSubTab === 'anc') {
+    detail = `UK: ${document.getElementById('ancUk')?.value || '-'}, HPL: ${document.getElementById('ancHpl')?.value || '-'}, TD: ${document.getElementById('ancTensi')?.value || '-'}, ${document.getElementById('ancEdukasi')?.value || ''}`;
+  } else if (activeMchSubTab === 'delivery') {
+    detail = `Bayi: ${document.getElementById('delJkBayi')?.value || '-'}, BB: ${document.getElementById('delBbBayi')?.value || '-'}g, PB: ${document.getElementById('delPbBayi')?.value || '-'}cm, ${document.getElementById('delKondisiIbu')?.value || ''}`;
+  } else if (activeMchSubTab === 'pnc') {
+    detail = `${document.getElementById('pncKunjungan')?.value || ''}, ${document.getElementById('pncLaktasi')?.value || ''}, ${document.getElementById('pncCatatan')?.value || ''}`;
+  } else {
+    detail = `Bayi: ${document.getElementById('babyNama')?.value || '-'}, ${document.getElementById('babyPerawatan')?.value || ''}, ${document.getElementById('babyCatatan')?.value || ''}`;
+  }
+  return `*${labels[activeMchSubTab]}*\nPasien: *${namaIbu}*\nTanggal: ${tgl}\nHasil: ${detail}\nJadwal Kembali: *${kembali}*\n— ${state.bidan.nama}`;
+}
+
+function handleMchFormSubmit(e) {
+  e.preventDefault();
+  const labels = {
+    anc: 'Pemeriksaan Kehamilan (ANC)',
+    delivery: 'Persalinan Normal',
+    pnc: 'Perawatan Nifas & Menyusui',
+    baby: 'Perawatan Bayi & Anak'
+  };
+  const namaIbu = document.getElementById('mchNamaIbu').value.trim();
+  const tgl = document.getElementById('mchTglPeriksa').value;
+  const kembali = document.getElementById('mchTglKembali').value || addDaysToIso(tgl, 14);
+  const nominal = Number(document.getElementById('mchNominal').value) || 0;
+  const { key } = getCurrentPatientAndLatest();
+
+  if (state.patients[key]) {
+    state.patients[key].history.push({
+      tanggal: tgl,
+      tensi: document.getElementById('ancTensi')?.value || '110/70',
+      bb: document.getElementById('ancBb')?.value || '-',
+      kembali,
+      jenisKb: labels[activeMchSubTab],
+      nominal
+    });
+    saveState();
+  }
+  showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan!`);
+}
+
+function sendMchWaSummary() {
+  const rawWa = (document.getElementById('mchWa')?.value || '').replace(/\D/g, '');
+  const waNum = rawWa.startsWith('0') ? '62' + rawWa.slice(1) : rawWa;
+  const text = encodeURIComponent(getMchSummaryText());
+  openExternalUrl(waNum ? `https://wa.me/${waNum}?text=${text}` : `https://wa.me/?text=${text}`);
+}
+
+function openReferralModal() {
+  document.getElementById('refPasienNama').value = document.getElementById('mchNamaIbu')?.value || '';
+  document.getElementById('refVital').value = `TD: ${document.getElementById('ancTensi')?.value || '110/70'}, ${document.getElementById('ancDjj')?.value || ''}`;
+  const m = document.getElementById('referralModal');
+  m?.classList.remove('hidden');
+  m?.classList.add('flex');
+}
+
+function closeReferralModal() {
+  const m = document.getElementById('referralModal');
+  m?.classList.add('hidden');
+  m?.classList.remove('flex');
+}
+
+function downloadReferralPdf() {
+  const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
+  if (!jsPdfLib) return;
+  const pdf = new jsPdfLib({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  pdf.setFont('helvetica', 'bold').setFontSize(13);
+  pdf.text(`SURAT RUJUKAN KEBIDANAN - ${state.bidan.nama.toUpperCase()}`, 105, 18, { align: 'center' });
+  pdf.setFont('helvetica', 'normal').setFontSize(10);
+  pdf.text([
+    `Tujuan RS / Sp.OG : ${document.getElementById('refTujuanRs').value || '-'}`,
+    `Nama Pasien      : ${document.getElementById('refPasienNama').value || '-'}`,
+    `Tanda Vital      : ${document.getElementById('refVital').value || '-'}`,
+    `Diagnosa/Alasan  : ${document.getElementById('refDiagnosa').value || '-'}`,
+    `Tindakan/BAKSO-KU: ${document.getElementById('refTindakan').value || '-'}`
+  ], 18, 34, { maxWidth: 174, lineHeightFactor: 1.6 });
+  pdf.text(`Hormat kami,\n\n(${state.bidan.nama})`, 140, 120);
+  pdf.save(`Surat_Rujukan_${(document.getElementById('refPasienNama').value || 'Pasien').replace(/\s+/g, '_')}.pdf`);
+  showToast('PDF Surat Rujukan diunduh!');
+}
+
+function sendReferralWa() {
+  const msg = [
+    '*SURAT RUJUKAN KEBIDANAN*',
+    `Pengirim: *${state.bidan.nama}* (${state.bidan.wa})`,
+    `Tujuan: *${document.getElementById('refTujuanRs').value || '-'}*`,
+    `Pasien: *${document.getElementById('refPasienNama').value || '-'}*`,
+    `Vital: ${document.getElementById('refVital').value || '-'}`,
+    `Diagnosa: *${document.getElementById('refDiagnosa').value || '-'}*`,
+    `Tindakan/BAKSO-KU: ${document.getElementById('refTindakan').value || '-'}`
+  ].join('\n');
+  openExternalUrl(`https://wa.me/?text=${encodeURIComponent(msg)}`);
+}
+
+window.switchMchSubTab = switchMchSubTab;
+window.calcHplFromHpht = calcHplFromHpht;
+window.handleMchFormSubmit = handleMchFormSubmit;
+window.sendMchWaSummary = sendMchWaSummary;
+window.openReferralModal = openReferralModal;
+window.closeReferralModal = closeReferralModal;
+window.downloadReferralPdf = downloadReferralPdf;
+window.sendReferralWa = sendReferralWa;
+
     /* -----------------------------------------------------------
        13. EKSPOS FUNGSI INLINE HTML & INISIALISASI AWAL
     ----------------------------------------------------------- */
