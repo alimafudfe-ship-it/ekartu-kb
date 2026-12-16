@@ -6052,19 +6052,19 @@ function tambahPasienBumil() {
   }
 
 function exportJpegFromSnapshot(snap) {
-  const cardEl = document.getElementById('mchDigitalCardCapture');
-  if (!cardEl || typeof html2canvas !== 'function') {
-    alert('Pustaka html2canvas belum siap. Pastikan koneksi internet aktif saat memuat halaman.');
+  const target = document.getElementById('mchDigitalCardCapture');
+  if (!target || typeof html2canvas !== 'function') {
+    alert('Pustaka ekspor gambar belum siap. Pastikan koneksi internet tersedia saat memuat halaman.');
     return;
   }
 
   const computedFont = window.getComputedStyle(document.body).fontFamily;
 
-  html2canvas(cardEl, {
+  html2canvas(target, {
     scale: 2,
     useCORS: true,
     allowTaint: true,
-    backgroundColor: null,
+    backgroundColor: '#FFF5F8',
     onclone: (clonedDoc) => {
       if (computedFont) {
         clonedDoc.body.style.fontFamily = computedFont;
@@ -6073,25 +6073,52 @@ function exportJpegFromSnapshot(snap) {
       const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
       if (!clonedCard) return;
 
-      // Sembunyikan teks "Gulir bila panjang" & elemen .export-hide
-      clonedCard.querySelectorAll('.export-hide').forEach((el) => {
-        el.style.display = 'none';
+      // 1. Hapus elemen yang ditandai untuk disembunyikan saat capture
+      clonedCard.querySelectorAll('[data-capture-hide="true"], .export-hide').forEach((el) => {
+        el.remove();
       });
       clonedCard.querySelectorAll('span, small, div').forEach((el) => {
         if (el.children.length === 0 && el.textContent.trim().toLowerCase() === 'gulir bila panjang') {
-          el.style.display = 'none';
+          el.remove();
         }
       });
 
-      // Buka scroll agar tinggi kartu mengikuti seluruh data yang tampil
+      // 2. Buka scroll agar seluruh isi memanjang ke bawah sesuai data
       clonedCard.querySelectorAll('.overflow-y-auto, .max-h-64, .max-h-60').forEach((box) => {
         box.style.maxHeight = 'none';
         box.style.overflow = 'visible';
       });
 
-      
+      // 3. Samakan perataan pill / badge / banner seperti di captureCardCanvas()
+      clonedCard.querySelectorAll('[data-capture-pill="true"], #mchCardBadgeTitle, .bg-kbMagenta.rounded-xl').forEach((pill) => {
+        pill.style.display = 'inline-flex';
+        pill.style.alignItems = 'center';
+        pill.style.justifyContent = 'center';
+        pill.style.paddingTop = '4px';
+        pill.style.paddingBottom = '8px';
+      });
 
-      // Pastikan nama bidan tampil penuh tanpa terpotong
+      clonedCard.querySelectorAll('[data-capture-pill-text="true"]').forEach((txt) => {
+        txt.style.display = 'inline-block';
+        txt.style.position = 'relative';
+        txt.style.top = '-2px';
+        txt.style.lineHeight = '1.2';
+      });
+
+      // 4. Samakan perataan baris biodata seperti di captureCardCanvas()
+      clonedCard.querySelectorAll('[data-capture-bio-row="true"]').forEach((row) => {
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        const valueSpan = row.children[2];
+        if (valueSpan) {
+          valueSpan.style.display = 'flex';
+          valueSpan.style.alignItems = 'center';
+          valueSpan.style.lineHeight = '1.2';
+          valueSpan.style.paddingBottom = '4px';
+        }
+      });
+
+      // 5. Pastikan nama bidan utuh & memakai font yang sama
       const bidanNama = clonedCard.querySelector('#mchCardBidanNama');
       if (bidanNama) {
         bidanNama.style.whiteSpace = 'normal';
