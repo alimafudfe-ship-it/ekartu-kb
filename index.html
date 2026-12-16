@@ -2829,7 +2829,7 @@
       });
 
 
-      // Trigger tersembunyi khusus Owner: ketuk 5x footer bawah atau buka URL ?owner=1
+// Trigger tersembunyi khusus Owner: ketuk 9x footer bawah atau buka URL ?owner=1
       let footerTapCount = 0;
       let footerTapTimer = null;
       const openOwnerSecretModal = () => {
@@ -2849,7 +2849,7 @@
       document.getElementById('secretOwnerTriggerFooter')?.addEventListener('click', () => {
         footerTapCount += 1;
         clearTimeout(footerTapTimer);
-        if (footerTapCount >= 5) {
+        if (footerTapCount >= 9) {
           footerTapCount = 0;
           openOwnerSecretModal();
         } else {
