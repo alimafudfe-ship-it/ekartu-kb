@@ -6271,9 +6271,50 @@ function exportJpegFromSnapshot(snap) {
       finishDrawing(null);
     }
   }
-  function downloadCardAsJpeg() {
-    renderMchDigitalCard();
-    if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
+async function downloadCardAsJpeg() {
+    if (typeof renderMchDigitalCard === 'function') {
+      renderMchDigitalCard();
+    }
+
+    const cardEl = document.getElementById('mchDigitalCardCapture');
+    if (!cardEl) {
+      alert('Elemen kartu #mchDigitalCardCapture tidak ditemukan.');
+      return;
+    }
+
+    if (typeof html2canvas !== 'function') {
+      alert('Pustaka html2canvas belum siap. Coba muat ulang halaman.');
+      return;
+    }
+
+    try {
+      const canvas = await html2canvas(cardEl, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#FFF5F8',
+        onclone: (clonedDoc) => {
+          const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
+          if (clonedCard) {
+            clonedCard.querySelectorAll('.overflow-y-auto, .max-h-64').forEach((box) => {
+              box.style.maxHeight = 'none';
+              box.style.overflow = 'visible';
+            });
+          }
+        }
+      });
+
+      const safeName = String(latestCardSnapshot?.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const link = document.createElement('a');
+      link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
+      link.href = canvas.toDataURL('image/jpeg', 0.95);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      console.error('Gagal ekspor JPEG:', err);
+      alert('Gagal mengunduh kartu JPEG.');
+    }
   }
 
   function printCardAsPdf() {
