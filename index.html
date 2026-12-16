@@ -5683,6 +5683,46 @@ function tambahPasienBumil() {
     }
   };
 
+  function formatDateToDmy(rawValue) {
+    const str = String(rawValue ?? '').trim();
+    if (!str || str === '-' || str === '...') return '...';
+
+    // Jika persis YYYY-MM-DD atau YYYY/MM/DD
+    const exactIso = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (exactIso) {
+      const dd = exactIso[3].padStart(2, '0');
+      const mm = exactIso[2].padStart(2, '0');
+      const yyyy = exactIso[1];
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    // Jika persis DD/MM/YYYY
+    const exactSlashDmy = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (exactSlashDmy) {
+      const dd = exactSlashDmy[1].padStart(2, '0');
+      const mm = exactSlashDmy[2].padStart(2, '0');
+      const yyyy = exactSlashDmy[3];
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    // Jika ada pola YYYY-MM-DD di dalam teks campuran
+    const replacedText = str.replace(/\b(\d{4})[-/](\d{1,2})[-/](\d{1,2})\b/g, (_, y, m, d) => {
+      return `${d.padStart(2, '0')}-${m.padStart(2, '0')}-${y}`;
+    });
+
+    return replacedText;
+  }
+
+  function formatFieldValue(id, val) {
+    const cleaned = String(val ?? '').trim();
+    if (!cleaned || cleaned === '-' || cleaned === '...') return '...';
+
+    if (/hpht|hpl|tgl|tanggal|lahirinfo/i.test(id)) {
+      return formatDateToDmy(cleaned);
+    }
+    return formatDateToDmy(cleaned);
+  }
+
   function getAppData() {
     try {
       const raw = localStorage.getItem('ekartu_kb_app_v14');
@@ -5768,8 +5808,12 @@ function tambahPasienBumil() {
     const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim() || (patient?.nama || '').trim() || '...';
     const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim() || (patient?.suami || '').trim() || '...';
     const waPasien = (document.getElementById('mchWa')?.value || '').trim() || (patient?.wa || '').trim() || '...';
-    const tglPeriksa = (document.getElementById('mchTglPeriksa')?.value || '').trim() || (lastHist?.tanggal || '').trim() || '...';
-    const tglKembali = (document.getElementById('mchTglKembali')?.value || '').trim() || (lastHist?.kembali || '').trim() || '...';
+
+    const rawTglPeriksa = (document.getElementById('mchTglPeriksa')?.value || '').trim() || (lastHist?.tanggal || '').trim();
+    const rawTglKembali = (document.getElementById('mchTglKembali')?.value || '').trim() || (lastHist?.kembali || '').trim();
+
+    const tglPeriksa = formatDateToDmy(rawTglPeriksa);
+    const tglKembali = formatDateToDmy(rawTglKembali);
 
     const rawNominal = (document.getElementById('mchNominal')?.value || '').trim();
     const histNominal = (lastHist?.nominal !== undefined && lastHist?.nominal !== null) ? String(lastHist.nominal) : '';
@@ -5806,12 +5850,11 @@ function tambahPasienBumil() {
       }
     }
 
-    // Ambil seluruh field dari layanan aktif; jika kosong / '-', isi dengan "..."
     const serviceRows = Object.entries(cfg.fields).map(([id, label]) => {
       const el = document.getElementById(id);
       const rawVal = (el?.value || '').trim();
-      const cleanedVal = (!rawVal || rawVal === '-') ? getHistoryFallbackForField(id, lastHist) : rawVal;
-      const finalVal = (cleanedVal && cleanedVal !== '-') ? cleanedVal : '...';
+      const fallbackVal = (!rawVal || rawVal === '-') ? getHistoryFallbackForField(id, lastHist) : rawVal;
+      const finalVal = formatFieldValue(id, fallbackVal);
       return { id, label, value: finalVal, isEmpty: finalVal === '...' };
     });
 
@@ -5827,13 +5870,9 @@ function tambahPasienBumil() {
       `Halo ${namaIbu}, berikut ringkasan *${cfg.waTitle}* di *${bidanNama}*:`,
       `• Tanggal: ${tglPeriksa}`,
       `• Suami: ${namaSuami}`,
-      ...serviceRows.map(item => `• ${item.label}: ${item.value}`)
+      ...serviceRows.map(item => `• ${item.label}: ${item.value}`),
+      `• Jadwal Kembali: ${tglKembali}`
     ];
-    if (tglKembali && tglKembali !== '...') {
-      waLines.push(`• Jadwal Kembali: ${tglKembali}`);
-    } else {
-      waLines.push(`• Jadwal Kembali: ...`);
-    }
     if (nominal && nominal !== '0') {
       waLines.push(`• Biaya: Rp ${Number(nominal).toLocaleString('id-ID')}`);
     }
