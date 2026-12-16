@@ -3819,81 +3819,84 @@
       }
     }
 
-function getMchPatientsMap() {
-  if (!state.mchPatients || typeof state.mchPatients !== 'object') {
-    state.mchPatients = {};
-  }
-  return state.mchPatients;
-}
+    function openPatientModal(target) {
+      patientPickerTarget = target === 'mch' ? 'mch' : 'kb';
+      const searchInput = document.getElementById('patientSearchInput');
+      if (searchInput) searchInput.value = '';
+      renderPatientDirectoryList();
+      const modal = document.getElementById('patientDirectoryModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      searchInput?.focus();
+    }
 
-function openPatientModal(target) {
-  patientPickerTarget = target === 'mch' ? 'mch' : 'kb';
-  const searchInput = document.getElementById('patientSearchInput');
-  if (searchInput) searchInput.value = '';
-  renderPatientDirectoryList();
-  const modal = document.getElementById('patientDirectoryModal');
-  if (modal) {
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-  searchInput?.focus();
-}
+    function closePatientModal() {
+      const modal = document.getElementById('patientDirectoryModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
 
-function closePatientModal() {
-  const modal = document.getElementById('patientDirectoryModal');
-  if (modal) {
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-}
+function getMchPatientsStore() {
+      if (!state.mchPatients || typeof state.mchPatients !== 'object') {
+        state.mchPatients = {};
+      }
+      return state.mchPatients;
+    }
 
-function renderPatientDirectoryList() {
-  const listEl = document.getElementById('patientDirectoryList');
-  if (!listEl) return;
-  const q = (document.getElementById('patientSearchInput')?.value || '').trim().toLowerCase();
+    function renderPatientDirectoryList() {
+      const listEl = document.getElementById('patientDirectoryList');
+      if (!listEl) return;
+      const q = (document.getElementById('patientSearchInput')?.value || '').trim().toLowerCase();
 
-  const isMchMode = patientPickerTarget === 'mch';
-  const sourceMap = isMchMode ? getMchPatientsMap() : (state.patients || {});
-  const activeKey = isMchMode ? state.activeMchKey : state.activePreset;
+      const isMchMode = patientPickerTarget === 'mch';
+      const sourceMap = isMchMode ? getMchPatientsStore() : (state.patients || {});
+      const activeKey = isMchMode ? state.activeMchKey : state.activePreset;
 
-  const entries = Object.entries(sourceMap).filter(([, p]) => {
-    if (!q) return true;
-    const teksCari = isMchMode
-      ? `${p.nama || p.namaIbu || ''} ${p.suami || p.namaSuami || ''} ${p.wa || p.noWa || ''} ${p.alamat || ''}`
-      : `${p.nama || ''} ${p.suami || ''} ${p.wa || ''} ${p.jenisKb || ''} ${p.alamat || ''}`;
-    return teksCari.toLowerCase().includes(q);
-  });
+      const entries = Object.entries(sourceMap).filter(([, p]) => {
+        if (!q) return true;
+        const nama = p.nama || p.namaIbu || '';
+        const suami = p.suami || p.namaSuami || '';
+        const wa = p.wa || p.noWa || '';
+        const info = isMchMode ? (p.keluhan || p.layanan || '') : (p.jenisKb || '');
+        const alamat = p.alamat || '';
+        return `${nama} ${suami} ${wa} ${info} ${alamat}`.toLowerCase().includes(q);
+      });
 
-  if (!entries.length) {
-    listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${
-      isMchMode
-        ? 'Belum ada data pasien Bumil & Persalinan yang cocok.'
-        : 'Tidak ada data pasien yang cocok.'
-    }</div>`;
-    return;
-  }
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">${
+          isMchMode
+            ? 'Belum ada data pasien Bumil & Persalinan yang tersimpan.'
+            : 'Tidak ada data pasien yang cocok.'
+        }</div>`;
+        return;
+      }
 
-  listEl.innerHTML = entries
-    .map(([key, p]) => {
-      const hist = Array.isArray(p.history) ? p.history : [];
-      const latest = hist[hist.length - 1] || {};
-      const isCurrent = !isCreatingNewPatient && activeKey === key;
-      const canDelete = !isMchMode && !BUILTIN_KEYS.includes(key);
-      // ... lanjutkan render item seperti sebelumnya dan pastikan event pilih/hapus memakai isMchMode
-      return '';
-    })
-    .join('');
-}
+      listEl.innerHTML = entries
+        .map(([key, p]) => {
+          const hist = Array.isArray(p.history) ? p.history : [];
+          const latest = hist[hist.length - 1] || {};
+          const isCurrent = !isCreatingNewPatient && activeKey === key;
+          const canDelete = isMchMode ? true : !BUILTIN_KEYS.includes(key);
+
+          const namaTampil = p.nama || p.namaIbu || '-';
+          const suamiTampil = p.suami || p.namaSuami || '-';
+          const waTampil = p.wa || p.noWa || '-';
+          const badgeTampil = isMchMode ? (p.layanan || 'BUMIL/KIA') : (p.jenisKb || 'KB');
+          const kembaliTampil = latest.kembali || p.jadwalKembali || '';
 
           return `
             <div data-select-patient="${key}" class="cursor-pointer p-3 rounded-2xl border ${isCurrent ? 'border-kbMagenta bg-pink-50/70' : 'border-slate-200 hover:border-pink-300 bg-white'} transition flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex items-center gap-2">
-                  <span class="font-extrabold text-sm text-slate-800 truncate">${p.nama || '-'}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark shrink-0">${p.jenisKb || 'KB'}</span>
+                  <span class="font-extrabold text-sm text-slate-800 truncate">${namaTampil}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark shrink-0">${badgeTampil}</span>
                 </div>
-                <div class="text-xs text-slate-500 truncate mt-0.5">WA: ${p.wa || '-'} • Suami: ${p.suami || '-'}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Kunjungan: ${hist.length}x${latest.kembali ? ` • Kembali: ${formatDateId(latest.kembali)}` : ''}</div>
+                <div class="text-xs text-slate-500 truncate mt-0.5">WA: ${waTampil} • Suami: ${suamiTampil}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Kunjungan: ${hist.length}x${kembaliTampil ? ` • Kembali: ${formatDateId(kembaliTampil)}` : ''}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${canDelete ? `<button type="button" data-delete-patient="${key}" title="Hapus pasien" class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition"><i class="fa-solid fa-trash-can"></i></button>` : ''}
@@ -3907,16 +3910,24 @@ function renderPatientDirectoryList() {
       listEl.querySelectorAll('[data-select-patient]').forEach((card) => {
         card.addEventListener('click', () => {
           const key = card.getAttribute('data-select-patient');
-          if (patientPickerTarget === 'mch') {
-            applyPatientToMchForm(key);
+          const targetMap = isMchMode ? getMchPatientsStore() : (state.patients || {});
+          const pasien = targetMap[key];
+
+          if (isMchMode) {
+            state.activeMchKey = key;
+            if (typeof applyPatientToMchForm === 'function') {
+              applyPatientToMchForm(key, pasien);
+            }
+            saveState();
             closePatientModal();
-            showToast(`Data pasien ${state.patients[key]?.nama || ''} dimasukkan ke form KIA/Persalinan.`);
+            showToast(`Data pasien ${pasien?.nama || pasien?.namaIbu || ''} dimasukkan ke form KIA/Persalinan.`);
             return;
           }
+
           loadPatientIntoForm(key);
           renderCardAndWa();
           closePatientModal();
-          showToast(`Data pasien ${state.patients[key]?.nama || ''} dimuat.`);
+          showToast(`Data pasien ${pasien?.nama || ''} dimuat.`);
         });
       });
 
@@ -3924,7 +3935,22 @@ function renderPatientDirectoryList() {
         delBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           const key = delBtn.getAttribute('data-delete-patient');
-          if (!key || BUILTIN_KEYS.includes(key)) return;
+          if (!key) return;
+
+          if (isMchMode) {
+            const mchStore = getMchPatientsStore();
+            const nama = mchStore[key]?.nama || mchStore[key]?.namaIbu || key;
+            delete mchStore[key];
+            if (state.activeMchKey === key) {
+              state.activeMchKey = null;
+            }
+            saveState();
+            renderPatientDirectoryList();
+            showToast(`Pasien ${nama} dihapus.`, 'info');
+            return;
+          }
+
+          if (BUILTIN_KEYS.includes(key)) return;
           const nama = state.patients[key]?.nama || key;
           delete state.patients[key];
           if (state.activePreset === key) {
@@ -3936,7 +3962,6 @@ function renderPatientDirectoryList() {
         });
       });
     }
-
     /* -----------------------------------------------------------
        9. RENDER KARTU DIGITAL, LOGO, EDIT JADWAL & EKSPOR
     ----------------------------------------------------------- */
