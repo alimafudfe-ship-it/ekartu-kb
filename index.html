@@ -5896,8 +5896,20 @@ function tambahPasienBumil() {
     return '';
   }
 
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
   function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-    const words = String(text || '').split(/\s+/);
+    const words = String(text || '').split(/\s+/).filter(Boolean);
+    if (!words.length) return y;
     let line = '';
     let curY = y;
 
@@ -5923,8 +5935,7 @@ function tambahPasienBumil() {
     ctx.fillStyle = '#fdf2f8';
     ctx.strokeStyle = '#fbcfe8';
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(cx - 34, cy - 34, 68, 68, 16);
+    roundRectPath(ctx, cx - 34, cy - 34, 68, 68, 16);
     ctx.fill();
     ctx.stroke();
 
@@ -5954,7 +5965,7 @@ function tambahPasienBumil() {
     ctx.restore();
   }
 
-function exportJpegFromSnapshot(snap) {
+  function exportJpegFromSnapshot(snap) {
     const width = 1280;
     const height = 820;
     const canvas = document.createElement('canvas');
@@ -5975,7 +5986,7 @@ function exportJpegFromSnapshot(snap) {
     const colW = (width - pad * 2 - gap) / 2;
     const colH = height - pad * 2;
 
-    // KOLOM KIRI: Rincian Layanan + Jadwal Kembali + Ikon Kalender
+    // KOLOM KIRI
     ctx.fillStyle = '#ffffff';
     roundRectPath(ctx, pad, pad, colW, colH, 22);
     ctx.fill();
@@ -6037,7 +6048,6 @@ function exportJpegFromSnapshot(snap) {
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(snap.tglKembali, pad + 28, footerBoxY + 54);
 
-    // Kotak ikon kalender di kanan bawah kiri
     const calX = pad + colW - 84;
     const calY = footerBoxY + 16;
     ctx.fillStyle = '#ffffff';
@@ -6051,7 +6061,7 @@ function exportJpegFromSnapshot(snap) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(calX + 15, calY + 20, 18, 13);
 
-    // KOLOM KANAN: Logo + Bidan + Badge + Biodata
+    // KOLOM KANAN
     const rightX = pad + colW + gap;
     ctx.fillStyle = '#ffffff';
     roundRectPath(ctx, rightX, pad, colW, colH, 22);
@@ -6168,6 +6178,7 @@ function exportJpegFromSnapshot(snap) {
       finishDrawing(null);
     }
   }
+
   function downloadCardAsJpeg() {
     renderMchDigitalCard();
     if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
@@ -6180,64 +6191,79 @@ function exportJpegFromSnapshot(snap) {
 
     const logoCfg = snap.logoCfg || { mode: 'heart', dataUrl: '' };
     const logoHtml = logoCfg.dataUrl
-      ? `<img src="${logoCfg.dataUrl}" alt="Logo" style="width:48px;height:48px;object-fit:contain;border-radius:10px;border:1px solid #fbcfe8;padding:3px;background:#fff;">`
-      : `<div style="width:48px;height:48px;border-radius:10px;background:#fdf2f8;border:1px solid #fbcfe8;display:flex;align-items:center;justify-content:center;font-weight:900;color:#db2777;font-size:18px;">+</div>`;
+      ? `<img src="${logoCfg.dataUrl}" alt="Logo" style="width:52px;height:52px;object-fit:contain;border-radius:14px;border:1px solid #fbcfe8;padding:4px;background:#fdf2f8;">`
+      : `<div style="width:52px;height:52px;border-radius:14px;background:#fdf2f8;border:1px solid #fbcfe8;display:flex;align-items:center;justify-content:center;font-weight:900;color:#db2777;font-size:20px;">+</div>`;
 
     const rowsHtml = snap.serviceRows.map(r => `
-      <div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px dotted #cbd5e1;font-size:12px;">
-        <span style="width:130px;font-weight:700;color:#334155;flex-shrink:0;">${r.label}</span>
+      <div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px dotted #e2e8f0;font-size:12px;">
+        <span style="width:128px;font-weight:700;color:#334155;flex-shrink:0;">${r.label}</span>
         <span>:</span>
         <span style="flex:1;color:${r.isEmpty ? '#94a3b8' : '#0f172a'};font-weight:600;">${r.value}</span>
       </div>
     `).join('');
 
-    const win = window.open('', '_blank', 'width=860,height=680');
+    const win = window.open('', '_blank', 'width=900,height=720');
     if (!win) return;
     win.document.write(`
       <html>
       <head>
         <title>Kartu Digital Bumil & Persalinan</title>
         <style>
-          body { font-family: Arial, sans-serif; padding: 24px; background: #f8fafc; margin: 0; }
-          .sheet { max-width: 820px; margin: auto; background: #db2777; padding: 16px; border-radius: 20px; }
-          .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-          .col { background: #E8BDBD; border-radius: 14px; padding: 14px; }
-          .card-white { background: #ffffff; border-radius: 12px; padding: 12px; }
-          .badge { display: inline-block; background: #db2777; color: #fff; font-weight: 700; font-size: 11px; padding: 6px 14px; border-radius: 999px; margin-bottom: 10px; }
+          body { font-family: Arial, sans-serif; padding: 24px; background: #fce7f3; margin: 0; }
+          .sheet { max-width: 860px; margin: auto; background: #db2777; padding: 18px; border-radius: 24px; }
+          .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+          .col-left { background: #E8BDBD; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+          .col-right { background: #ffffff; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+          .card-white { background: #ffffff; border-radius: 14px; padding: 12px; }
+          .pastel-box { background: #E8BDBD; padding: 14px; display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: space-between; }
+          .badge { display: inline-block; background: #db2777; color: #fff; font-weight: 800; font-size: 11px; padding: 6px 14px; border-radius: 999px; }
+          .bio-line { display: flex; gap: 6px; padding: 4px 0; border-bottom: 1px dotted #cbd5e1; font-size: 12px; }
+          .footer-box { background: #ffffff; border-radius: 14px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+          .cal-badge { width: 42px; height: 42px; border-radius: 10px; background: #fdf2f8; border: 1px solid #f9a8d4; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #db2777; font-size: 15px; }
+          .bottom-pill { background: #db2777; color: #fff; text-align: center; font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: 10px; }
           @media print { body { background: #fff; padding: 0; } }
         </style>
       </head>
       <body>
         <div class="sheet">
           <div class="grid2">
-            <div class="col">
-              <div class="card-white" style="margin-bottom:10px;">
-                <div style="font-size:11px;font-weight:800;color:#9d174d;margin-bottom:6px;">RINCIAN DATA LAYANAN AKTIF</div>
+            <div class="col-left">
+              <div class="card-white">
+                <div style="font-size:11px;font-weight:800;color:#9d174d;margin-bottom:6px;border-bottom:1px solid #fbcfe8;padding-bottom:4px;">RINCIAN DATA LAYANAN AKTIF</div>
                 ${rowsHtml}
               </div>
-              <div class="card-white" style="font-size:12px;">
-                <strong>Jadwal Kembali:</strong> ${snap.tglKembali}
-                ${snap.nominal && snap.nominal !== '0' ? `<br><strong>Biaya:</strong> Rp ${Number(snap.nominal).toLocaleString('id-ID')}` : ''}
+              <div class="footer-box">
+                <div style="font-size:12px;">
+                  <div style="font-size:10px;font-weight:800;color:#64748b;">JADWAL KEMBALI BERIKUTNYA:</div>
+                  <div style="font-weight:800;font-size:14px;color:#0f172a;margin-top:2px;">${snap.tglKembali}</div>
+                  ${snap.nominal && snap.nominal !== '0' ? `<div style="font-size:11px;font-weight:700;color:#be185d;margin-top:2px;">Biaya: Rp ${Number(snap.nominal).toLocaleString('id-ID')}</div>` : ''}
+                </div>
+                <div class="cal-badge">TGL</div>
               </div>
             </div>
-            <div class="col" style="background:#ffffff;">
-              <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #fbcfe8;padding-bottom:10px;margin-bottom:10px;">
+            <div class="col-right">
+              <div style="display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #fbcfe8;">
                 ${logoHtml}
-                <div>
-                  <div style="font-weight:900;font-size:15px;">BIDAN</div>
-                  <div style="font-weight:800;font-size:13px;">${snap.bidanNama}</div>
-                  <div style="font-size:11px;color:#475569;">${snap.bidanAlamat.replace(/\n/g, '<br>')}</div>
-                  <div style="font-size:11px;font-weight:700;margin-top:4px;">WA/Telp: ${snap.bidanWa}</div>
+                <div style="flex:1;text-align:center;">
+                  <div style="font-weight:900;font-size:15px;color:#0f172a;">BIDAN</div>
+                  <div style="font-weight:800;font-size:13px;color:#1e293b;">${snap.bidanNama}</div>
+                  <div style="font-size:11px;color:#475569;margin-top:2px;">${snap.bidanAlamat.replace(/\n/g, '<br>')}</div>
+                  <div style="font-size:11px;font-weight:800;color:#0f172a;margin-top:4px;">WA/Telp: ${snap.bidanWa}</div>
                 </div>
               </div>
-              <div style="background:#E8BDBD;border-radius:12px;padding:12px;text-align:center;">
-                <div class="badge">${snap.badge}</div>
-                <div class="card-white" style="text-align:left;font-size:12px;line-height:1.7;">
-                  <div><strong>Nama Ibu:</strong> ${snap.namaIbu}</div>
-                  <div><strong>Nama Suami:</strong> ${snap.namaSuami}</div>
-                  <div><strong>No. WA:</strong> ${snap.waPasien}</div>
-                  <div><strong>Tanggal Periksa:</strong> ${snap.tglPeriksa}</div>
+              <div class="pastel-box">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span style="font-size:10px;font-weight:800;color:#9d174d;background:#fff;padding:5px 8px;border-radius:10px;">BUMIL &amp; KIA</span>
+                  <div class="badge">${snap.badge}</div>
+                  <span style="font-size:10px;font-weight:800;color:#9d174d;background:#fff;padding:5px 8px;border-radius:10px;">PERSALINAN</span>
                 </div>
+                <div class="card-white">
+                  <div class="bio-line"><span style="width:105px;font-weight:700;color:#334155;">Nama Ibu</span><span>:</span><strong style="flex:1;color:#0f172a;">${snap.namaIbu}</strong></div>
+                  <div class="bio-line"><span style="width:105px;font-weight:700;color:#334155;">Nama Suami</span><span>:</span><span style="flex:1;color:#1e293b;font-weight:600;">${snap.namaSuami}</span></div>
+                  <div class="bio-line"><span style="width:105px;font-weight:700;color:#334155;">No. WA</span><span>:</span><span style="flex:1;color:#1e293b;font-weight:600;">${snap.waPasien}</span></div>
+                  <div class="bio-line" style="border-bottom:none;"><span style="width:105px;font-weight:700;color:#334155;">Tanggal Periksa</span><span>:</span><span style="flex:1;color:#1e293b;font-weight:600;">${snap.tglPeriksa}</span></div>
+                </div>
+                <div class="bottom-pill">Kartu Digital - Harap Disimpan / Dibawa Saat Periksa</div>
               </div>
             </div>
           </div>
