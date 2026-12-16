@@ -1062,38 +1062,41 @@
     </div>
   </div>
 
-  <!-- Panel Pengaturan Logo Pembeli (Bisa Ganti Gambar / Preset / Reset) -->
-  <div class="bg-pink-50/70 border border-pink-200/80 rounded-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
-    <div class="flex items-center gap-3">
-      <img id="mchLogoPreviewThumb" src="" alt="Logo Utama" class="w-10 h-10 rounded-xl object-contain bg-white border border-pink-200 p-1 hidden">
-      <div id="mchLogoDefaultBadge" class="w-10 h-10 rounded-xl bg-kbMagenta text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
-        <i class="fa-solid fa-heart-pulse"></i>
-      </div>
-      <div>
-        <div class="font-bold text-slate-800">Logo Kartu Pembeli</div>
-        <div class="text-[11px] text-slate-500">Unggah logo praktik/klinik (otomatis tersimpan) atau pilih ikon</div>
-      </div>
+<!-- Panel Pengaturan Logo Pembeli (Tombol Langsung + Unggah Gambar + Reset) -->
+<div class="bg-pink-50/70 border border-pink-200/80 rounded-2xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+  <div class="flex items-center gap-3">
+    <img id="mchLogoPreviewThumb" src="" alt="Logo Utama" class="w-10 h-10 rounded-xl object-contain bg-white border border-pink-200 p-1 hidden">
+    <div id="mchLogoDefaultBadge" class="w-10 h-10 rounded-xl bg-kbMagenta text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+      <i class="fa-solid fa-heart-pulse"></i>
     </div>
-
-    <div class="flex flex-wrap items-center gap-2">
-      <label for="mchUploadLogoInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold transition flex items-center gap-1.5">
-        <i class="fa-solid fa-upload"></i>
-        <span>Ganti Logo</span>
-      </label>
-      <input type="file" id="mchUploadLogoInput" accept="image/*" class="hidden">
-
-      <select id="mchPresetLogoSelect" class="px-2.5 py-1.5 rounded-xl bg-white border border-pink-200 text-xs font-semibold text-slate-700">
-        <option value="custom">Logo Tersimpan / Pilihan</option>
-        <option value="heart">Ikon Medis / Hati</option>
-        <option value="baby">Ikon Ibu &amp; Bayi</option>
-        <option value="clinic">Ikon Klinik / Rumah Sakit</option>
-      </select>
-
-      <button type="button" id="btnMchResetLogo" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
-        Reset
-      </button>
+    <div>
+      <div class="font-bold text-slate-800">Logo Kartu Pembeli</div>
+      <div class="text-[11px] text-slate-500">Pilih ikon cepat, unggah logo sendiri (tersimpan), atau reset</div>
     </div>
   </div>
+
+  <div class="flex flex-wrap items-center gap-1.5">
+    <button type="button" data-logo-preset="heart" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition">
+      Medis / Hati
+    </button>
+    <button type="button" data-logo-preset="baby" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition">
+      Ibu &amp; Bayi
+    </button>
+    <button type="button" data-logo-preset="clinic" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition">
+      Klinik
+    </button>
+
+    <label for="mchUploadLogoInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold transition flex items-center gap-1.5">
+      <i class="fa-solid fa-upload"></i>
+      <span>Ganti Logo</span>
+    </label>
+    <input type="file" id="mchUploadLogoInput" accept="image/*" class="hidden">
+
+    <button type="button" id="btnMchResetLogo" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+      Reset
+    </button>
+  </div>
+</div>
 
   <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
     <!-- KARTU DIGITAL 2 KOLOM (SEPERTI KARTU KB) -->
@@ -5793,55 +5796,62 @@ function tambahPasienBumil() {
     } catch (_) {}
   }
 
-  function applyLogoToUi(logoCfg) {
-    const mode = PRESET_ICONS[logoCfg?.mode] ? logoCfg.mode : 'heart';
-    const dataUrl = logoCfg?.dataUrl || '';
-    const iconClass = PRESET_ICONS[mode];
+function applyLogoToUi(logoCfg) {
+  const mode = PRESET_ICONS[logoCfg?.mode] ? logoCfg.mode : 'heart';
+  const dataUrl = logoCfg?.dataUrl || '';
+  const iconClass = PRESET_ICONS[mode];
 
-    const cardImg = document.getElementById('mchCardLogoImg');
-    const cardIcon = document.getElementById('mchCardLogoIcon');
-    const thumbImg = document.getElementById('mchLogoPreviewThumb');
-    const thumbBadge = document.getElementById('mchLogoDefaultBadge');
-    const selectEl = document.getElementById('mchPresetLogoSelect');
+  const cardImg = document.getElementById('mchCardLogoImg');
+  const cardIcon = document.getElementById('mchCardLogoIcon');
+  const thumbImg = document.getElementById('mchLogoPreviewThumb');
+  const thumbBadge = document.getElementById('mchLogoDefaultBadge');
+  const selectEl = document.getElementById('mchPresetLogoSelect');
 
-    if (selectEl) {
-      selectEl.value = dataUrl ? 'custom' : mode;
+  if (selectEl) {
+    selectEl.value = dataUrl ? 'custom' : mode;
+  }
+
+  document.querySelectorAll('.mch-preset-btn').forEach(btn => {
+    const isActive = !dataUrl && btn.dataset.logoPreset === mode;
+    btn.className = isActive
+      ? 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition'
+      : 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition';
+  });
+
+  if (dataUrl) {
+    if (cardImg) {
+      cardImg.src = dataUrl;
+      cardImg.classList.remove('hidden');
     }
-
-    if (dataUrl) {
-      if (cardImg) {
-        cardImg.src = dataUrl;
-        cardImg.classList.remove('hidden');
-      }
-      if (cardIcon) {
-        cardIcon.classList.add('hidden');
-      }
-      if (thumbImg) {
-        thumbImg.src = dataUrl;
-        thumbImg.classList.remove('hidden');
-      }
-      if (thumbBadge) {
-        thumbBadge.classList.add('hidden');
-      }
-    } else {
-      if (cardImg) {
-        cardImg.removeAttribute('src');
-        cardImg.classList.add('hidden');
-      }
-      if (cardIcon) {
-        cardIcon.className = `${iconClass} text-2xl text-kbMagenta`;
-        cardIcon.classList.remove('hidden');
-      }
-      if (thumbImg) {
-        thumbImg.removeAttribute('src');
-        thumbImg.classList.add('hidden');
-      }
-      if (thumbBadge) {
-        thumbBadge.innerHTML = `<i class="${iconClass}"></i>`;
-        thumbBadge.classList.remove('hidden');
-      }
+    if (cardIcon) {
+      cardIcon.classList.add('hidden');
+    }
+    if (thumbImg) {
+      thumbImg.src = dataUrl;
+      thumbImg.classList.remove('hidden');
+    }
+    if (thumbBadge) {
+      thumbBadge.classList.add('hidden');
+    }
+  } else {
+    if (cardImg) {
+      cardImg.removeAttribute('src');
+      cardImg.classList.add('hidden');
+    }
+    if (cardIcon) {
+      cardIcon.className = `${iconClass} text-2xl text-kbMagenta`;
+      cardIcon.classList.remove('hidden');
+    }
+    if (thumbImg) {
+      thumbImg.removeAttribute('src');
+      thumbImg.classList.add('hidden');
+    }
+    if (thumbBadge) {
+      thumbBadge.innerHTML = `<i class="${iconClass}"></i>`;
+      thumbBadge.classList.remove('hidden');
     }
   }
+}
 
   function findMchPatientRecord(appData) {
     const patients = appData.patients || {};
