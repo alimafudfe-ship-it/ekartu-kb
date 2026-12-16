@@ -1129,42 +1129,42 @@
             </div>
           </div>
 
-          <!-- KOLOM KANAN: LOGO + BIDAN + IKON KIRI/KANAN + BADGE + BIODATA -->
+<!-- KOLOM KANAN: LOGO + BIDAN + IKON KIRI/KANAN + BADGE + BIODATA -->
           <div class="md:col-span-6 bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col">
             <div class="p-3.5 border-b border-pink-100 flex items-center gap-3">
               <div id="mchCardLogoBox" class="w-14 h-14 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center shrink-0 overflow-hidden p-1">
                 <img id="mchCardLogoImg" src="" alt="Logo Bidan" class="w-full h-full object-contain hidden">
-                <i id="mchCardLogoIcon" class="fa-solid fa-heart-pulse text-2xl text-kbMagenta"></i>
+                <i id="mchCardLogoIcon" class="fa-solid fa-heart-pulse text-2xl text-kbMagenta leading-none"></i>
               </div>
               <div class="flex-1 min-w-0 text-center">
-                <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
+                <div class="text-sm sm:text-base font-black tracking-wider text-slate-900 leading-tight">BIDAN</div>
                 <div id="mchCardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 leading-snug break-words">Praktik Bidan</div>
                 <p id="mchCardBidanAlamat" class="text-[11px] font-semibold text-slate-600 mt-0.5 leading-snug">...</p>
-                <div id="mchCardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">...</div>
+                <div id="mchCardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5 leading-snug">...</div>
               </div>
             </div>
 
-            <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-start gap-4">
+            <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-start gap-3">
               <!-- Baris Aksen Kiri & Kanan Seperti Kartu KB -->
               <div class="flex items-center justify-between gap-2 px-1">
                 <div class="flex flex-col items-center gap-1 shrink-0">
-                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
-                    <i class="fa-solid fa-person-pregnant text-base"></i>
+                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 inline-flex items-center justify-center text-kbMagenta shadow-xs">
+                    <i class="fa-solid fa-person-pregnant text-base leading-none"></i>
                   </div>
-                  <span class="text-[9px] font-extrabold uppercase text-kbPinkDark">Bumil &amp; KIA</span>
+                  <span class="text-[9px] font-extrabold uppercase text-kbPinkDark leading-none">Bumil &amp; KIA</span>
                 </div>
 
                 <div class="flex-1 text-center">
-                  <span id="mchCardBadgeTitle" class="inline-block bg-kbMagenta text-white font-extrabold text-[10px] sm:text-[11px] py-1.5 px-3.5 rounded-full tracking-wide leading-tight">
+                  <span id="mchCardBadgeTitle" class="inline-flex items-center justify-center bg-kbMagenta text-white font-extrabold text-[10px] py-2 px-3.5 rounded-full tracking-wide leading-none text-center">
                     KARTU PEMERIKSAAN KEHAMILAN (ANC)
                   </span>
                 </div>
 
                 <div class="flex flex-col items-center gap-1 shrink-0">
-                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
-                    <i class="fa-solid fa-baby text-base"></i>
+                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 inline-flex items-center justify-center text-kbMagenta shadow-xs">
+                    <i class="fa-solid fa-baby text-base leading-none"></i>
                   </div>
-                  <span class="text-[9px] font-extrabold uppercase text-kbPinkDark">Persalinan</span>
+                  <span class="text-[9px] font-extrabold uppercase text-kbPinkDark leading-none">Persalinan</span>
                 </div>
               </div>
 
@@ -1192,13 +1192,25 @@
                 </div>
               </div>
 
-              <div class="bg-kbMagenta text-white text-center text-[10px] font-bold py-2 px-3 rounded-xl">
+              <!-- Banner Tengah/Bawah -->
+              <div class="bg-kbMagenta text-white flex items-center justify-center text-center text-[10px] font-bold py-2 px-3 rounded-xl leading-none">
                 Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
+              </div>
+
+              <!-- Kotak Pengisi Ruang Bawah Agar Seimbang dengan Kolom Kiri -->
+              <div class="bg-white rounded-2xl p-3 text-[10.5px] space-y-1.5 flex-1">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark flex items-center gap-1.5 leading-none">
+                  <i class="fa-solid fa-heart-circle-check leading-none"></i>
+                  <span>Catatan &amp; Anjuran Kehamilan</span>
+                </div>
+                <ul class="space-y-1 text-slate-700 font-medium list-disc pl-4 leading-snug">
+                  <li>Lakukan pemeriksaan kehamilan rutin sesuai jadwal bidan.</li>
+                  <li>Konsumsi tablet Fe / vitamin dan makanan bergizi seimbang.</li>
+                  <li>Segera periksa ke bidan/RS bila muncul tanda bahaya kehamilan.</li>
+                </ul>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
       <!-- BARIS AKSI CETAK / PDF & UNDUH JPEG DI BAWAH KARTU -->
       <div class="bg-pink-50/80 border border-pink-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
@@ -6076,6 +6088,21 @@ function exportJpegFromSnapshot(snap) {
         box.style.maxHeight = 'none';
         box.style.overflow = 'visible';
       });
+
+      // Ratakan posisi ikon & teks badge / banner agar benar-benar center di canvas
+clonedCard.querySelectorAll('#mchCardBadgeTitle, .bg-kbMagenta.rounded-xl').forEach((el) => {
+  el.style.display = 'flex';
+  el.style.alignItems = 'center';
+  el.style.justifyContent = 'center';
+  el.style.lineHeight = '1.2';
+  el.style.paddingTop = '6px';
+  el.style.paddingBottom = '8px';
+});
+
+clonedCard.querySelectorAll('.w-10.h-10 i').forEach((icon) => {
+  icon.style.lineHeight = '1';
+  icon.style.transform = 'translateY(-1px)';
+});
 
       // Pastikan nama bidan tampil penuh tanpa terpotong
       const bidanNama = clonedCard.querySelector('#mchCardBidanNama');
