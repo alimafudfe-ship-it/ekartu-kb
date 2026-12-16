@@ -2697,9 +2697,15 @@
       localStorage.setItem(TRIAL_USED_KEY, String(Math.max(0, Math.floor(count))));
     }
 
-    function refreshTrialBadge() {
+function refreshTrialBadge() {
       const textEl = document.getElementById('trialQuotaText');
       if (!textEl) return;
+
+      const bannerBox = textEl.closest('div.rounded-2xl, div.rounded-xl, div.border') || textEl.parentElement?.parentElement;
+      if (bannerBox) {
+        bannerBox.classList.add('hidden');
+        bannerBox.style.display = 'none';
+      }
 
       if (verifiedLicenseCache && verifiedLicenseCache.active) {
         const expText = verifiedLicenseCache.planId === 'lifetime'
@@ -2713,7 +2719,6 @@
       const sisa = Math.max(0, TRIAL_LIMIT - used);
       textEl.innerHTML = `Uji Coba Gratis: <span class="text-kbPinkDark font-extrabold">${used} / ${TRIAL_LIMIT}</span> input terpakai (Sisa <span class="font-extrabold">${sisa}x</span>)`;
     }
-
     function openPurchaseModal(defaultPlan) {
       if (defaultPlan && PACKAGES[defaultPlan]) {
         selectedPlanId = defaultPlan;
