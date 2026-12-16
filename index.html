@@ -5735,6 +5735,12 @@ function tambahPasienBumil() {
     }
   };
 
+  const PRESET_ICONS = {
+    heart: 'fa-solid fa-heart-pulse',
+    baby: 'fa-solid fa-baby',
+    clinic: 'fa-solid fa-hospital'
+  };
+
   let latestCardSnapshot = null;
 
   function formatDateToDmy(rawValue) {
@@ -5762,6 +5768,78 @@ function tambahPasienBumil() {
       return raw ? JSON.parse(raw) : {};
     } catch (_) {
       return {};
+    }
+  }
+
+  function getLogoConfig(appData) {
+    const cfg = appData?.mchCardLogo;
+    if (!cfg || typeof cfg !== 'object') {
+      return { mode: 'heart', dataUrl: '' };
+    }
+    return {
+      mode: PRESET_ICONS[cfg.mode] ? cfg.mode : 'heart',
+      dataUrl: typeof cfg.dataUrl === 'string' ? cfg.dataUrl : ''
+    };
+  }
+
+  function saveLogoConfig(cfg) {
+    const appData = getAppData();
+    appData.mchCardLogo = {
+      mode: PRESET_ICONS[cfg.mode] ? cfg.mode : 'heart',
+      dataUrl: cfg.dataUrl || ''
+    };
+    try {
+      localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(appData));
+    } catch (_) {}
+  }
+
+  function applyLogoToUi(logoCfg) {
+    const mode = PRESET_ICONS[logoCfg?.mode] ? logoCfg.mode : 'heart';
+    const dataUrl = logoCfg?.dataUrl || '';
+    const iconClass = PRESET_ICONS[mode];
+
+    const cardImg = document.getElementById('mchCardLogoImg');
+    const cardIcon = document.getElementById('mchCardLogoIcon');
+    const thumbImg = document.getElementById('mchLogoPreviewThumb');
+    const thumbBadge = document.getElementById('mchLogoDefaultBadge');
+    const selectEl = document.getElementById('mchPresetLogoSelect');
+
+    if (selectEl) {
+      selectEl.value = dataUrl ? 'custom' : mode;
+    }
+
+    if (dataUrl) {
+      if (cardImg) {
+        cardImg.src = dataUrl;
+        cardImg.classList.remove('hidden');
+      }
+      if (cardIcon) {
+        cardIcon.classList.add('hidden');
+      }
+      if (thumbImg) {
+        thumbImg.src = dataUrl;
+        thumbImg.classList.remove('hidden');
+      }
+      if (thumbBadge) {
+        thumbBadge.classList.add('hidden');
+      }
+    } else {
+      if (cardImg) {
+        cardImg.removeAttribute('src');
+        cardImg.classList.add('hidden');
+      }
+      if (cardIcon) {
+        cardIcon.className = `${iconClass} text-2xl text-kbMagenta`;
+        cardIcon.classList.remove('hidden');
+      }
+      if (thumbImg) {
+        thumbImg.removeAttribute('src');
+        thumbImg.classList.add('hidden');
+      }
+      if (thumbBadge) {
+        thumbBadge.innerHTML = `<i class="${iconClass}"></i>`;
+        thumbBadge.classList.remove('hidden');
+      }
     }
   }
 
@@ -5831,10 +5909,44 @@ function tambahPasienBumil() {
     return curY;
   }
 
-  function downloadCardAsJpeg() {
-    const snap = latestCardSnapshot;
-    if (!snap) return;
+  function drawPresetEmblemOnCanvas(ctx, mode, cx, cy) {
+    ctx.save();
+    ctx.fillStyle = '#fdf2f8';
+    ctx.strokeStyle = '#fbcfe8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(cx - 34, cy - 34, 68, 68, 16);
+    ctx.fill();
+    ctx.stroke();
 
+    ctx.fillStyle = '#db2777';
+    ctx.strokeStyle = '#db2777';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (mode === 'baby') {
+      ctx.beginPath();
+      ctx.arc(cx, cy - 6, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy + 14, 15, Math.PI, 0);
+      ctx.fill();
+    } else if (mode === 'clinic') {
+      ctx.fillRect(cx - 14, cy - 14, 28, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 3, cy - 9, 6, 18);
+      ctx.fillRect(cx - 9, cy - 3, 18, 6);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 15);
+      ctx.bezierCurveTo(cx - 20, cy + 1, cx - 18, cy - 16, cx, cy - 5);
+      ctx.bezierCurveTo(cx + 18, cy - 16, cx + 20, cy + 1, cx, cy + 15);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function exportJpegFromSnapshot(snap) {
     const width = 1280;
     const height = 760;
     const canvas = document.createElement('canvas');
@@ -5843,7 +5955,6 @@ function tambahPasienBumil() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Latar luar magenta
     ctx.fillStyle = '#db2777';
     ctx.fillRect(0, 0, width, height);
 
@@ -5852,7 +5963,7 @@ function tambahPasienBumil() {
     const colW = (width - pad * 2 - gap) / 2;
     const colH = height - pad * 2;
 
-    // Kolom Kiri (Rincian Layanan & Jadwal Kembali)
+    // Kolom Kiri
     ctx.fillStyle = '#E8BDBD';
     ctx.fillRect(pad, pad, colW, colH);
 
@@ -5864,7 +5975,6 @@ function tambahPasienBumil() {
     ctx.fillText('RINCIAN DATA LAYANAN AKTIF', pad + 30, pad + 44);
 
     let yLeft = pad + 72;
-    ctx.font = '14px sans-serif';
     for (const row of snap.serviceRows) {
       if (yLeft > pad + colH - 144) break;
       ctx.fillStyle = '#334155';
@@ -5876,7 +5986,6 @@ function tambahPasienBumil() {
       yLeft = wrapCanvasText(ctx, row.value, pad + 185, yLeft, colW - 230, 18) + 4;
     }
 
-    // Kotak Jadwal Kembali kiri bawah
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(pad + 16, pad + colH - 96, colW - 32, 80);
     ctx.fillStyle = '#64748b';
@@ -5886,81 +5995,116 @@ function tambahPasienBumil() {
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(snap.tglKembali, pad + 30, pad + colH - 40);
 
-    // Kolom Kanan (Header Bidan, Badge & Biodata)
+    // Kolom Kanan
     const rightX = pad + colW + gap;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(rightX, pad, colW, colH);
 
-    ctx.fillStyle = '#0f172a';
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText('BIDAN', rightX + colW / 2, pad + 42);
+    const logoCfg = snap.logoCfg || { mode: 'heart', dataUrl: '' };
+    const finishDrawing = (customImg) => {
+      if (customImg) {
+        ctx.save();
+        ctx.fillStyle = '#fdf2f8';
+        ctx.fillRect(rightX + 24, pad + 22, 72, 72);
+        const scale = Math.min(64 / customImg.width, 64 / customImg.height, 1);
+        const dw = Math.max(1, Math.round(customImg.width * scale));
+        const dh = Math.max(1, Math.round(customImg.height * scale));
+        ctx.drawImage(customImg, rightX + 28 + Math.round((64 - dw) / 2), pad + 26 + Math.round((64 - dh) / 2), dw, dh);
+        ctx.restore();
+      } else {
+        drawPresetEmblemOnCanvas(ctx, logoCfg.mode, rightX + 60, pad + 58);
+      }
 
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(snap.bidanNama, rightX + colW / 2, pad + 68);
+      const infoX = rightX + 112;
+      const infoW = colW - 132;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('BIDAN', infoX, pad + 40);
 
-    ctx.fillStyle = '#475569';
-    ctx.font = '13px sans-serif';
-    wrapCanvasText(ctx, snap.bidanAlamat.replace(/\n/g, ' '), rightX + colW / 2, pad + 92, colW - 48, 18);
-
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(`WA/Telp: ${snap.bidanWa}`, rightX + colW / 2, pad + 136);
-
-    // Area pastel kanan
-    ctx.fillStyle = '#E8BDBD';
-    ctx.fillRect(rightX + 16, pad + 156, colW - 32, colH - 172);
-
-    // Badge
-    ctx.fillStyle = '#db2777';
-    ctx.fillRect(rightX + 54, pad + 176, colW - 108, 36);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText(snap.badge, rightX + colW / 2, pad + 199);
-
-    // Kotak biodata putih
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(rightX + 32, pad + 232, colW - 64, 210);
-    ctx.textAlign = 'left';
-
-    const bioRows = [
-      ['Nama Ibu', snap.namaIbu],
-      ['Nama Suami', snap.namaSuami],
-      ['No. WA', snap.waPasien],
-      ['Tanggal Periksa', snap.tglPeriksa]
-    ];
-    let bioY = pad + 266;
-    for (const [lbl, val] of bioRows) {
-      ctx.fillStyle = '#334155';
       ctx.font = 'bold 14px sans-serif';
-      ctx.fillText(`${lbl}`, rightX + 48, bioY);
-      ctx.fillText(':', rightX + 172, bioY);
+      ctx.fillText(snap.bidanNama, infoX, pad + 62);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '12px sans-serif';
+      const addrEndY = wrapCanvasText(ctx, snap.bidanAlamat.replace(/\n/g, ' '), infoX, pad + 82, infoW, 16);
 
       ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText(val, rightX + 188, bioY);
-      bioY += 44;
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(`WA/Telp: ${snap.bidanWa}`, infoX, Math.max(pad + 124, addrEndY + 4));
+
+      // Area pastel kanan
+      ctx.fillStyle = '#E8BDBD';
+      ctx.fillRect(rightX + 16, pad + 156, colW - 32, colH - 172);
+
+      ctx.fillStyle = '#db2777';
+      ctx.fillRect(rightX + 44, pad + 176, colW - 88, 36);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(snap.badge, rightX + colW / 2, pad + 199);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(rightX + 32, pad + 232, colW - 64, 210);
+      ctx.textAlign = 'left';
+
+      const bioRows = [
+        ['Nama Ibu', snap.namaIbu],
+        ['Nama Suami', snap.namaSuami],
+        ['No. WA', snap.waPasien],
+        ['Tanggal Periksa', snap.tglPeriksa]
+      ];
+      let bioY = pad + 266;
+      for (const [lbl, val] of bioRows) {
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(`${lbl}`, rightX + 48, bioY);
+        ctx.fillText(':', rightX + 172, bioY);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(val, rightX + 188, bioY);
+        bioY += 44;
+      }
+
+      ctx.fillStyle = '#db2777';
+      ctx.fillRect(rightX + 32, pad + colH - 68, colW - 64, 34);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('Kartu Digital - Harap Disimpan / Dibawa Saat Periksa', rightX + colW / 2, pad + colH - 46);
+
+      const safeName = (snap.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const link = document.createElement('a');
+      link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
+      link.href = canvas.toDataURL('image/jpeg', 0.92);
+      link.click();
+    };
+
+    if (logoCfg.dataUrl) {
+      const img = new Image();
+      img.onload = () => finishDrawing(img);
+      img.onerror = () => finishDrawing(null);
+      img.src = logoCfg.dataUrl;
+    } else {
+      finishDrawing(null);
     }
+  }
 
-    // Footer pill kanan
-    ctx.fillStyle = '#db2777';
-    ctx.fillRect(rightX + 32, pad + colH - 68, colW - 64, 34);
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('Kartu Digital - Harap Disimpan / Dibawa Saat Periksa', rightX + colW / 2, pad + colH - 46);
-
-    const safeName = (snap.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
-    const link = document.createElement('a');
-    link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
-    link.href = canvas.toDataURL('image/jpeg', 0.92);
-    link.click();
+  function downloadCardAsJpeg() {
+    if (!latestCardSnapshot) renderMchDigitalCard();
+    if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
   }
 
   function printCardAsPdf() {
+    if (!latestCardSnapshot) renderMchDigitalCard();
     const snap = latestCardSnapshot;
-    const cardEl = document.getElementById('mchDigitalCardCapture');
-    if (!snap || !cardEl) return;
+    if (!snap) return;
+
+    const logoCfg = snap.logoCfg || { mode: 'heart', dataUrl: '' };
+    const logoHtml = logoCfg.dataUrl
+      ? `<img src="${logoCfg.dataUrl}" alt="Logo" style="width:48px;height:48px;object-fit:contain;border-radius:10px;border:1px solid #fbcfe8;padding:3px;background:#fff;">`
+      : `<div style="width:48px;height:48px;border-radius:10px;background:#fdf2f8;border:1px solid #fbcfe8;display:flex;align-items:center;justify-content:center;font-weight:900;color:#db2777;font-size:18px;">+</div>`;
 
     const rowsHtml = snap.serviceRows.map(r => `
       <div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px dotted #cbd5e1;font-size:12px;">
@@ -6000,11 +6144,14 @@ function tambahPasienBumil() {
               </div>
             </div>
             <div class="col" style="background:#ffffff;">
-              <div style="text-align:center;border-bottom:1px solid #fbcfe8;padding-bottom:10px;margin-bottom:10px;">
-                <div style="font-weight:900;font-size:15px;">BIDAN</div>
-                <div style="font-weight:800;font-size:13px;">${snap.bidanNama}</div>
-                <div style="font-size:11px;color:#475569;">${snap.bidanAlamat.replace(/\n/g, '<br>')}</div>
-                <div style="font-size:11px;font-weight:700;margin-top:4px;">WA/Telp: ${snap.bidanWa}</div>
+              <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #fbcfe8;padding-bottom:10px;margin-bottom:10px;">
+                ${logoHtml}
+                <div>
+                  <div style="font-weight:900;font-size:15px;">BIDAN</div>
+                  <div style="font-weight:800;font-size:13px;">${snap.bidanNama}</div>
+                  <div style="font-size:11px;color:#475569;">${snap.bidanAlamat.replace(/\n/g, '<br>')}</div>
+                  <div style="font-size:11px;font-weight:700;margin-top:4px;">WA/Telp: ${snap.bidanWa}</div>
+                </div>
               </div>
               <div style="background:#E8BDBD;border-radius:12px;padding:12px;text-align:center;">
                 <div class="badge">${snap.badge}</div>
@@ -6031,6 +6178,9 @@ function tambahPasienBumil() {
     if (!listEl || !waPreviewEl) return;
 
     const appData = getAppData();
+    const logoCfg = getLogoConfig(appData);
+    applyLogoToUi(logoCfg);
+
     const bidan = appData.bidan || {};
     const patient = findMchPatientRecord(appData);
     const lastHist = patient && Array.isArray(patient.history) && patient.history.length
@@ -6109,6 +6259,7 @@ function tambahPasienBumil() {
     });
 
     latestCardSnapshot = {
+      logoCfg,
       badge: cfg.badge,
       waTitle: cfg.waTitle,
       bidanNama,
@@ -6145,7 +6296,8 @@ function tambahPasienBumil() {
     waPreviewEl.textContent = waLines.join('\n');
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function bindCardControls() {
+    applyLogoToUi(getLogoConfig(getAppData()));
     renderMchDigitalCard();
 
     ['btnMchPrintPdf', 'btnMchPrintPdfBottom'].forEach(id => {
@@ -6154,6 +6306,46 @@ function tambahPasienBumil() {
 
     ['btnMchDownloadJpeg', 'btnMchDownloadJpegBottom'].forEach(id => {
       document.getElementById(id)?.addEventListener('click', downloadCardAsJpeg);
+    });
+
+    document.getElementById('mchUploadLogoInput')?.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const maxDim = 220;
+          const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          const g = c.getContext('2d');
+          if (g) g.drawImage(img, 0, 0, c.width, c.height);
+          const cfg = { mode: 'custom', dataUrl: c.toDataURL('image/png', 0.9) };
+          saveLogoConfig(cfg);
+          applyLogoToUi(cfg);
+          renderMchDigitalCard();
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('mchPresetLogoSelect')?.addEventListener('change', e => {
+      const chosen = e.target.value;
+      if (!PRESET_ICONS[chosen]) return;
+      const cfg = { mode: chosen, dataUrl: '' };
+      saveLogoConfig(cfg);
+      applyLogoToUi(cfg);
+      renderMchDigitalCard();
+    });
+
+    document.getElementById('btnMchResetLogo')?.addEventListener('click', () => {
+      const cfg = { mode: 'heart', dataUrl: '' };
+      saveLogoConfig(cfg);
+      applyLogoToUi(cfg);
+      renderMchDigitalCard();
     });
 
     document.getElementById('btnMchCopyCardWa')?.addEventListener('click', async () => {
@@ -6168,7 +6360,13 @@ function tambahPasienBumil() {
         }
       } catch (_) {}
     });
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindCardControls);
+  } else {
+    bindCardControls();
+  }
 
   document.addEventListener('input', e => {
     if (e.target && e.target.closest('#pillar-persalinan-wrapper')) {
