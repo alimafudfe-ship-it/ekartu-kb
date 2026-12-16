@@ -4837,22 +4837,57 @@ function calcHplFromHpht() {
 }
 
 function getKopDanTtdBidan() {
-  const pick = (...ids) => {
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el && String(el.value || el.textContent || '').trim()) {
-        return String(el.value || el.textContent).trim();
+  const fromObj = (obj, keys) => {
+    if (!obj || typeof obj !== 'object') return '';
+    for (const k of keys) {
+      const val = obj[k];
+      if (val !== undefined && val !== null && String(val).trim() !== '') {
+        return String(val).trim();
       }
     }
     return '';
   };
 
-  // Mengambil dari form/profil praktik bidan jika tersedia, dengan nilai default yang rapi
-  const namaKlinik = pick('profClinicName', 'clinicName', 'namaKlinik', 'cardClinicName') || 'PRAKTIK MANDIRI BIDAN (PMB)';
-  const alamatKlinik = pick('profClinicAddress', 'clinicAddress', 'alamatKlinik', 'cardClinicAddress') || 'Pelayanan Kesehatan Ibu, Anak & KB';
-  const telpKlinik = pick('profClinicPhone', 'clinicPhone', 'telpKlinik', 'cardClinicPhone');
-  const namaBidan = pick('profMidwifeName', 'midwifeName', 'namaBidan', 'cardMidwifeName') || 'Bidan Pemeriksa';
-  const sipb = pick('profSipb', 'sipb', 'noSipb', 'cardSipb');
+  const pick = (...ids) => {
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const raw = 'value' in el && String(el.value || '').trim() !== ''
+        ? el.value
+        : el.textContent;
+      if (raw && String(raw).trim() !== '') {
+        return String(raw).trim();
+      }
+    }
+    return '';
+  };
+
+  const prof =
+    (typeof state !== 'undefined' && (state.profile || state.clinicProfile || state.bidanProfile)) ||
+    (typeof state !== 'undefined' ? state : {});
+
+  const namaKlinik =
+    fromObj(prof, ['clinicName', 'namaKlinik', 'practiceName', 'namaPraktik', 'pmbName', 'kopNama']) ||
+    pick('profClinicName', 'clinicName', 'namaKlinik', 'cardClinicName', 'kopNamaKlinik', 'inputNamaKlinik') ||
+    'PRAKTIK MANDIRI BIDAN (PMB)';
+
+  const alamatKlinik =
+    fromObj(prof, ['clinicAddress', 'alamatKlinik', 'practiceAddress', 'alamat', 'kopAlamat']) ||
+    pick('profClinicAddress', 'clinicAddress', 'alamatKlinik', 'cardClinicAddress', 'kopAlamat', 'inputAlamatKlinik') ||
+    'Pelayanan Kesehatan Ibu, Anak & KB';
+
+  const telpKlinik =
+    fromObj(prof, ['clinicPhone', 'telpKlinik', 'noHp', 'waKlinik', 'phone', 'kopTelp']) ||
+    pick('profClinicPhone', 'clinicPhone', 'telpKlinik', 'cardClinicPhone', 'kopTelp');
+
+  const namaBidan =
+    fromObj(prof, ['midwifeName', 'namaBidan', 'bidanName', 'petugas', 'ttdNama']) ||
+    pick('profMidwifeName', 'midwifeName', 'namaBidan', 'cardMidwifeName', 'ttdNamaBidan', 'inputNamaBidan') ||
+    'Bidan Pemeriksa';
+
+  const sipb =
+    fromObj(prof, ['sipb', 'noSipb', 'str', 'licenseNo']) ||
+    pick('profSipb', 'sipb', 'noSipb', 'cardSipb', 'inputSipb');
 
   return { namaKlinik, alamatKlinik, telpKlinik, namaBidan, sipb };
 }
