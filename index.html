@@ -4418,58 +4418,40 @@ function getMchPatientsStore() {
     }
 
 async function downloadCardAsJpeg() {
-    renderMchDigitalCard();
-    const target = document.getElementById('mchDigitalCardCapture');
-    if (!target || typeof html2canvas !== 'function') {
-      alert('Pustaka ekspor gambar belum siap. Pastikan koneksi internet tersedia.');
+    if (typeof renderMchDigitalCard === 'function') {
+      renderMchDigitalCard();
+    }
+
+    const cardEl = document.getElementById('mchDigitalCardCapture');
+    if (!cardEl) {
+      alert('Elemen kartu #mchDigitalCardCapture tidak ditemukan.');
+      return;
+    }
+
+    if (typeof html2canvas !== 'function') {
+      alert('Pustaka html2canvas belum siap. Cek koneksi internet.');
       return;
     }
 
     try {
-      const canvas = await html2canvas(target, {
+      const canvas = await html2canvas(cardEl, {
         scale: 2,
         useCORS: true,
-        backgroundColor: '#FFF5F8',
-        onclone: (clonedDoc) => {
-          const card = clonedDoc.getElementById('mchDigitalCardCapture');
-          if (!card) return;
-
-          card.style.width = '820px';
-          card.style.maxWidth = '820px';
-
-          const grid = card.querySelector('.grid');
-          if (grid) {
-            grid.style.display = 'grid';
-            grid.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
-            grid.style.gap = '14px';
-          }
-
-          const list = clonedDoc.getElementById('mchCardFilledFieldsList');
-          if (list) {
-            list.style.maxHeight = 'none';
-            list.style.overflow = 'visible';
-          }
-
-          const badge = clonedDoc.getElementById('mchCardBadgeTitle');
-          if (badge) {
-            badge.style.display = 'inline-flex';
-            badge.style.alignItems = 'center';
-            badge.style.justifyContent = 'center';
-            badge.style.paddingTop = '5px';
-            badge.style.paddingBottom = '7px';
-            badge.style.lineHeight = '1.2';
-          }
-        }
+        allowTaint: true,
+        backgroundColor: '#FFF5F8'
       });
 
-      const snap = latestCardSnapshot || {};
-      const safeName = (snap.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const snap = (typeof latestCardSnapshot !== 'undefined' && latestCardSnapshot) ? latestCardSnapshot : {};
+      const safeName = String(snap.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
+
       const link = document.createElement('a');
       link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
       link.href = canvas.toDataURL('image/jpeg', 0.95);
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
     } catch (err) {
-      console.error(err);
+      console.error('Gagal ekspor JPEG:', err);
       alert('Gagal mengunduh kartu JPEG.');
     }
   }
