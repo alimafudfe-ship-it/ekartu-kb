@@ -1099,100 +1099,100 @@
   </div>
 
   <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-    <!-- KARTU DIGITAL 2 KOLOM -->
+<!-- KARTU DIGITAL 2 KOLOM -->
     <div class="xl:col-span-8 space-y-3">
-      <div id="mchDigitalCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-md border-4 border-pink-200/80">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-          <!-- KOLOM KIRI: RINCIAN LAYANAN AKTIF (SCROLL) & JADWAL KEMBALI + IKON KALENDER -->
-          <div class="md:col-span-6 bg-[#E8BDBD] rounded-2xl p-3.5 flex flex-col justify-between gap-3">
-            <div id="mchCardFilledFieldsWrap" class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5 flex-1 flex flex-col">
-              <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-pink-100">
+      <div id="mchDigitalCardCapture" class="bg-kbMagenta p-3 sm:p-3.5 rounded-3xl shadow-md border-4 border-pink-200/80">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+          <!-- KOLOM KIRI: RINCIAN LAYANAN AKTIF & JADWAL KEMBALI + IKON KALENDER -->
+          <div class="md:col-span-6 bg-[#E8BDBD] rounded-2xl p-3 flex flex-col justify-between gap-2.5">
+            <div id="mchCardFilledFieldsWrap" class="bg-white rounded-2xl p-3 text-[11px] flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-pink-100">
                 <span class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">
                   Rincian Data Layanan Aktif
                 </span>
-                <span class="text-[10px] text-slate-400">Gulir bila panjang</span>
+                <span class="export-hide text-[10px] font-medium text-slate-400">Gulir bila panjang</span>
               </div>
-              <div id="mchCardFilledFieldsList" class="max-h-64 overflow-y-auto pr-1 space-y-1.5 divide-y divide-dotted divide-slate-200 flex-1"></div>
+              <div id="mchCardFilledFieldsList" class="max-h-60 overflow-y-auto pr-1 space-y-1 divide-y divide-dotted divide-slate-300 text-slate-700 flex-1"></div>
             </div>
 
-            <div id="mchCardFooterInfo" class="bg-white rounded-2xl p-3 text-[11px] flex items-center justify-between gap-3">
-              <div class="space-y-1 min-w-0">
-                <div class="text-[10px] font-extrabold uppercase text-slate-500">Jadwal Kembali Berikutnya:</div>
-                <div id="mchCardTglKembali" class="font-extrabold text-sm text-slate-900">...</div>
+            <div id="mchCardFooterInfo" class="bg-white rounded-2xl px-3 py-2.5 text-[11px] flex items-center justify-between gap-3">
+              <div class="space-y-0.5 min-w-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Jadwal Kembali Berikutnya:</div>
+                <div id="mchCardTglKembali" class="font-extrabold text-xs sm:text-sm text-slate-900">-</div>
                 <div id="mchCardNominalWrap" class="hidden text-[11px] font-bold text-kbPinkDark">
-                  Biaya: <span id="mchCardNominal">...</span>
+                  Biaya: <span id="mchCardNominal">-</span>
                 </div>
               </div>
-              <div class="w-11 h-11 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-kbMagenta shrink-0">
-                <i class="fa-solid fa-calendar-check text-lg"></i>
+              <div class="w-10 h-10 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-kbMagenta shrink-0">
+                <i class="fa-solid fa-calendar-check text-base"></i>
               </div>
             </div>
           </div>
 
           <!-- KOLOM KANAN: LOGO + BIDAN + IKON KIRI/KANAN + BADGE + BIODATA -->
           <div class="md:col-span-6 bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
-            <div class="p-3.5 border-b border-pink-100 flex items-center gap-3">
-              <div id="mchCardLogoBox" class="w-14 h-14 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center shrink-0 overflow-hidden p-1">
+            <div class="px-3.5 py-3 border-b border-pink-100 flex items-center gap-3">
+              <div id="mchCardLogoBox" class="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center shrink-0 overflow-hidden p-1">
                 <img id="mchCardLogoImg" src="" alt="Logo Bidan" class="w-full h-full object-contain hidden">
-                <i id="mchCardLogoIcon" class="fa-solid fa-heart-pulse text-2xl text-kbMagenta"></i>
+                <i id="mchCardLogoIcon" class="fa-solid fa-heart-pulse text-xl text-kbMagenta"></i>
               </div>
               <div class="flex-1 min-w-0 text-center">
-                <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
-                <div id="mchCardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 truncate">Praktik Bidan</div>
-                <p id="mchCardBidanAlamat" class="text-[11px] font-semibold text-slate-600 mt-0.5 leading-snug">...</p>
-                <div id="mchCardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">...</div>
+                <div class="text-xs sm:text-sm font-black tracking-wider text-slate-900">BIDAN</div>
+                <div id="mchCardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 leading-snug break-words">Praktik Bidan</div>
+                <p id="mchCardBidanAlamat" class="text-[10.5px] font-semibold text-slate-600 mt-0.5 leading-snug">-</p>
+                <div id="mchCardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">-</div>
               </div>
             </div>
 
-            <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+            <div class="bg-[#E8BDBD] p-3 flex-1 flex flex-col justify-between gap-2.5">
               <!-- Baris Aksen Kiri & Kanan Seperti Kartu KB -->
-              <div class="flex items-center justify-between gap-2 px-1">
-                <div class="flex flex-col items-center gap-1">
-                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
-                    <i class="fa-solid fa-person-pregnant text-base"></i>
+              <div class="flex items-center justify-between gap-2 px-0.5">
+                <div class="flex flex-col items-center gap-1 shrink-0">
+                  <div class="w-9 h-9 rounded-xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
+                    <i class="fa-solid fa-person-pregnant text-sm"></i>
                   </div>
                   <span class="text-[9px] font-extrabold uppercase text-kbPinkDark">Bumil &amp; KIA</span>
                 </div>
 
                 <div class="flex-1 text-center">
-                  <span id="mchCardBadgeTitle" class="inline-block bg-kbMagenta text-white font-extrabold text-[10px] sm:text-[11px] py-1.5 px-3.5 rounded-full tracking-wide">
+                  <span id="mchCardBadgeTitle" class="inline-block bg-kbMagenta text-white font-extrabold text-[10px] py-1.5 px-3 rounded-full tracking-wide leading-tight shadow-xs">
                     KARTU PEMERIKSAAN KEHAMILAN (ANC)
                   </span>
                 </div>
 
-                <div class="flex flex-col items-center gap-1">
-                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
-                    <i class="fa-solid fa-baby text-base"></i>
+                <div class="flex flex-col items-center gap-1 shrink-0">
+                  <div class="w-9 h-9 rounded-xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
+                    <i class="fa-solid fa-baby text-sm"></i>
                   </div>
                   <span class="text-[9px] font-extrabold uppercase text-kbPinkDark">Persalinan</span>
                 </div>
               </div>
 
               <!-- Biodata Ibu & Suami -->
-              <div class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
-                <div class="flex items-start gap-1">
+              <div class="bg-white rounded-2xl p-3 text-[11px] space-y-2">
+                <div class="flex items-baseline gap-1.5">
                   <span class="w-24 font-bold text-slate-700 shrink-0">Nama Ibu</span>
-                  <span class="font-bold">:</span>
-                  <span id="mchCardNamaIbu" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
+                  <span class="font-bold text-slate-500">:</span>
+                  <span id="mchCardNamaIbu" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
                 </div>
-                <div class="flex items-start gap-1">
+                <div class="flex items-baseline gap-1.5">
                   <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
-                  <span class="font-bold">:</span>
-                  <span id="mchCardNamaSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
+                  <span class="font-bold text-slate-500">:</span>
+                  <span id="mchCardNamaSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
                 </div>
-                <div class="flex items-start gap-1">
+                <div class="flex items-baseline gap-1.5">
                   <span class="w-24 font-bold text-slate-700 shrink-0">No. WA</span>
-                  <span class="font-bold">:</span>
-                  <span id="mchCardWa" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
+                  <span class="font-bold text-slate-500">:</span>
+                  <span id="mchCardWa" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
                 </div>
-                <div class="flex items-start gap-1">
+                <div class="flex items-baseline gap-1.5">
                   <span class="w-24 font-bold text-slate-700 shrink-0">Tanggal Periksa</span>
-                  <span class="font-bold">:</span>
-                  <span id="mchCardTglPeriksa" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
+                  <span class="font-bold text-slate-500">:</span>
+                  <span id="mchCardTglPeriksa" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
                 </div>
               </div>
 
-              <div class="bg-kbMagenta text-white text-center text-[10px] font-bold py-1.5 px-3 rounded-xl">
+              <div class="bg-kbMagenta text-white text-center text-[10px] font-bold py-2 px-3 rounded-xl tracking-wide">
                 Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
               </div>
             </div>
@@ -1200,15 +1200,15 @@
         </div>
       </div>
 
-      <!-- BARIS AKSI CETAK / PDF & UNDUH JPEG DI BAWAH KARTU -->
-      <div class="bg-pink-50/80 border border-pink-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+ <!-- BARIS AKSI CETAK / PDF & UNDUH JPEG DI BAWAH KARTU -->
+      <div class="export-hide bg-pink-50/80 border border-pink-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-bold text-slate-700">Ekspor Kartu Bumil &amp; Persalinan:</span>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnMchPrintPdfBottom" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5">
+          <button type="button" id="btnMchPrintPdfBottom" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-file-pdf"></i>
             <span>Cetak / Simpan PDF</span>
           </button>
-          <button type="button" id="btnMchDownloadJpegBottom" class="px-3.5 py-1.5 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs font-bold transition flex items-center gap-1.5">
+          <button type="button" id="btnMchDownloadJpegBottom" class="px-3.5 py-1.5 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
             <i class="fa-solid fa-image"></i>
             <span>Unduh JPEG</span>
           </button>
@@ -1223,50 +1223,60 @@
         <span id="mchWaStatusHint" class="text-[11px] text-emerald-700 font-semibold hidden">Tersalin!</span>
       </div>
       <div class="bg-[#ECE5DD] rounded-2xl p-3.5 border border-slate-200">
-        <div id="mchWaPreviewText" class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3 text-xs leading-relaxed whitespace-pre-line shadow-sm"></div>
+        <div id="mchWaPreviewText" class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3 text-xs leading-relaxed whitespace-pre-line shadow-sm max-h-[420px] overflow-y-auto"></div>
       </div>
     </div>
   </div>
 </section>
-  <div id="referralModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-rose-200 space-y-3 max-h-[92vh] overflow-y-auto text-xs">
-      <div class="flex items-center justify-between border-b border-rose-100 pb-2.5">
-        <h3 class="font-extrabold text-slate-800 text-sm sm:text-base"><i class="fa-solid fa-truck-medical text-rose-600 mr-1.5"></i>Surat Rujukan Kebidanan</h3>
-        <button type="button" onclick="closeReferralModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+
+<!-- MODAL SURAT RUJUKAN KEBIDANAN -->
+<div id="referralModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-rose-200 space-y-3 max-h-[92vh] overflow-y-auto text-xs">
+    <div class="flex items-center justify-between border-b border-rose-100 pb-2.5">
+      <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">
+        <i class="fa-solid fa-truck-medical text-rose-600 mr-1.5"></i>Surat Rujukan Kebidanan
+      </h3>
+      <button type="button" onclick="closeReferralModal()" aria-label="Tutup modal" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div>
+      <label for="refTujuanRs" class="block font-bold text-slate-700 mb-1">Tujuan RS / Puskesmas PONED &amp; dr. Sp.OG</label>
+      <input type="text" id="refTujuanRs" placeholder="Contoh: IGD Kebidanan / dr. Sp.OG - RSUD ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-rose-400 focus:outline-none font-semibold" />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div>
+        <label for="refPasienNama" class="block font-bold text-slate-700 mb-1">Nama Pasien</label>
+        <input type="text" id="refPasienNama" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-rose-400 focus:outline-none font-bold" />
       </div>
       <div>
-        <label class="block font-bold text-slate-700 mb-1">Tujuan RS / Puskesmas PONED &amp; dr. Sp.OG</label>
-        <input type="text" id="refTujuanRs" placeholder="Contoh: IGD Kebidanan / dr. Sp.OG - RSUD ..." class="w-full px-3 py-2 rounded-xl border border-slate-200 font-semibold" />
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Pasien</label>
-          <input type="text" id="refPasienNama" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Tanda Vital (TD / DJJ)</label>
-          <input type="text" id="refVital" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold" />
-        </div>
-      </div>
-      <div>
-        <label class="block font-bold text-slate-700 mb-1">Diagnosa / Alasan Rujukan</label>
-        <input type="text" id="refDiagnosa" placeholder="Contoh: Preeklampsia / Kala II Lama / Indikasi SC" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-rose-50/40 font-bold" />
-      </div>
-      <div>
-        <label class="block font-bold text-slate-700 mb-1">Tindakan Awal &amp; BAKSO-KU</label>
-        <input type="text" id="refTindakan" value="Infus/O2/Obat awal siap; Bidan pendamping, alat, keluarga, surat, kendaraan & BPJS siap." class="w-full px-3 py-2 rounded-xl border border-slate-200" />
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-        <button type="button" onclick="downloadReferralPdf()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-file-pdf"></i><span>Unduh PDF Rujukan</span>
-        </button>
-        <button type="button" onclick="sendReferralWa()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-1.5">
-          <i class="fa-brands fa-whatsapp"></i><span>Kirim via WA</span>
-        </button>
+        <label for="refVital" class="block font-bold text-slate-700 mb-1">Tanda Vital (TD / DJJ)</label>
+        <input type="text" id="refVital" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-rose-400 focus:outline-none font-bold" />
       </div>
     </div>
+
+    <div>
+      <label for="refDiagnosa" class="block font-bold text-slate-700 mb-1">Diagnosa / Alasan Rujukan</label>
+      <input type="text" id="refDiagnosa" placeholder="Contoh: Preeklampsia / Kala II Lama / Indikasi SC" class="w-full px-3 py-2 rounded-xl border border-rose-300 bg-rose-50/40 focus:border-rose-500 focus:outline-none font-bold" />
+    </div>
+
+    <div>
+      <label for="refTindakan" class="block font-bold text-slate-700 mb-1">Tindakan Awal &amp; BAKSO-KU</label>
+      <input type="text" id="refTindakan" value="Infus/O2/Obat awal siap; Bidan pendamping, alat, keluarga, surat, kendaraan &amp; BPJS siap." class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-rose-400 focus:outline-none" />
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+      <button type="button" onclick="downloadReferralPdf()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <i class="fa-solid fa-file-pdf"></i><span>Unduh PDF Rujukan</span>
+      </button>
+      <button type="button" onclick="sendReferralWa()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <i class="fa-brands fa-whatsapp"></i><span>Kirim via WA</span>
+      </button>
+    </div>
   </div>
-</section>
+</div>
     <!-- ========================================================= -->
     <!-- TAB 1: INPUT PEMERIKSAAN & DATA PASIEN (UNTUK BIDAN)      -->
     <!-- ========================================================= -->
