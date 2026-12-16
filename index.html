@@ -4845,15 +4845,16 @@ function getKopDanTtdBidan() {
     savedApp = {};
   }
 
-  const findDeep = (obj, matchRegex, depth = 0) => {
-    if (!obj || typeof obj !== 'object' || depth > 4) return '';
-    for (const [k, v] of Object.entries(obj)) {
-      if (matchRegex.test(k) && (typeof v === 'string' || typeof v === 'number') && String(v).trim()) {
-        return String(v).trim();
-      }
-      if (v && typeof v === 'object') {
-        const found = findDeep(v, matchRegex, depth + 1);
-        if (found) return found;
+  const bidanObj =
+    savedApp && typeof savedApp.bidan === 'object' && savedApp.bidan !== null
+      ? savedApp.bidan
+      : {};
+
+  const fromBidan = (...keys) => {
+    for (const k of keys) {
+      const val = bidanObj[k];
+      if (val !== undefined && val !== null && String(val).trim() !== '') {
+        return String(val).trim();
       }
     }
     return '';
@@ -4871,31 +4872,32 @@ function getKopDanTtdBidan() {
     return '';
   };
 
+  const namaBidan =
+    fromBidan('nama', 'name', 'midwifeName', 'namaBidan', 'bidanName') ||
+    pickDom('profMidwifeName', 'midwifeName', 'namaBidan', 'cardMidwifeName') ||
+    'Bidan Pemeriksa';
+
   const namaKlinik =
-    pickDom('profClinicName', 'clinicName', 'namaKlinik', 'cardClinicName', 'kopNamaKlinik') ||
-    findDeep(savedApp, /(clinic|klinik|praktik|pmb).*name|nama.*(clinic|klinik|praktik|pmb)/i) ||
-    'PRAKTIK MANDIRI BIDAN (PMB)';
+    fromBidan('klinik', 'namaKlinik', 'clinicName', 'praktik', 'namaPraktik', 'pmb', 'pmbName', 'fb') ||
+    pickDom('profClinicName', 'clinicName', 'namaKlinik', 'cardClinicName') ||
+    `PRAKTIK MANDIRI ${namaBidan.toUpperCase()}`;
 
   const alamatKlinik =
-    pickDom('profClinicAddress', 'clinicAddress', 'alamatKlinik', 'cardClinicAddress', 'kopAlamat') ||
-    findDeep(savedApp, /(clinic|klinik|praktik|pmb).*addr|alamat.*(clinic|klinik|praktik|pmb)|^alamat$/i) ||
+    fromBidan('alamat', 'clinicAddress', 'alamatKlinik', 'practiceAddress', 'alamatPraktik') ||
+    pickDom('profClinicAddress', 'clinicAddress', 'alamatKlinik', 'cardClinicAddress') ||
     'Pelayanan Kesehatan Ibu, Anak & KB';
 
   const telpKlinik =
-    pickDom('profClinicPhone', 'clinicPhone', 'telpKlinik', 'cardClinicPhone', 'kopTelp') ||
-    findDeep(savedApp, /(clinic|klinik|telp|phone|hp|wa).*(phone|telp|hp|wa|no)?/i);
-
-  const namaBidan =
-    pickDom('profMidwifeName', 'midwifeName', 'namaBidan', 'cardMidwifeName', 'ttdNamaBidan') ||
-    findDeep(savedApp, /(midwife|bidan).*(name|nama)?|(nama|name).*(midwife|bidan)/i) ||
-    'Bidan Pemeriksa';
+    fromBidan('wa', 'noWa', 'telp', 'telepon', 'clinicPhone', 'telpKlinik', 'noHp', 'phone') ||
+    pickDom('profClinicPhone', 'clinicPhone', 'telpKlinik', 'cardClinicPhone');
 
   const sipb =
-    pickDom('profSipb', 'sipb', 'noSipb', 'cardSipb') ||
-    findDeep(savedApp, /sipb|str/i);
+    fromBidan('sipb', 'noSipb', 'str', 'noStr', 'license', 'izin') ||
+    pickDom('profSipb', 'sipb', 'noSipb', 'cardSipb');
 
   return { namaKlinik, alamatKlinik, telpKlinik, namaBidan, sipb };
 }
+
 function formatTanggalIndo(tglStr) {
   if (!tglStr) return '-';
   const d = new Date(tglStr);
