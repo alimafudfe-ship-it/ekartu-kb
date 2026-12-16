@@ -5974,34 +5974,34 @@ function exportJpegFromSnapshot(snap) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Bingkai luar magenta dengan sudut membulat
-    ctx.fillStyle = '#fce7f3';
+    // Latar belakang & bingkai luar magenta
+    ctx.fillStyle = '#fff5f8';
     ctx.fillRect(0, 0, width, height);
 
     ctx.fillStyle = '#db2777';
     roundRectPath(ctx, 18, 18, width - 36, height - 36, 28);
     ctx.fill();
 
-    const pad = 36;
-    const gap = 24;
+    const pad = 34;
+    const gap = 22;
     const colW = (width - pad * 2 - gap) / 2;
     const colH = height - pad * 2;
 
-    // KOLOM KIRI: Rincian Layanan + Jadwal Kembali + Ikon Kalender
-    ctx.fillStyle = '#ffffff';
+    // =====================================================
+    // KOLOM KIRI: RINCIAN DATA LAYANAN AKTIF & JADWAL KEMBALI
+    // =====================================================
+    ctx.fillStyle = '#E8BDBD';
     roundRectPath(ctx, pad, pad, colW, colH, 22);
     ctx.fill();
 
-    const listBoxH = colH - 122;
+    const listBoxH = colH - 120;
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#fbcfe8';
-    ctx.lineWidth = 1.5;
-    roundRectPath(ctx, pad + 14, pad + 14, colW - 28, listBoxH, 16);
+    roundRectPath(ctx, pad + 14, pad + 14, colW - 28, listBoxH, 18);
     ctx.fill();
-    ctx.stroke();
 
     ctx.fillStyle = '#be185d';
     ctx.font = 'bold 14px sans-serif';
+    ctx.textAlign = 'left';
     ctx.fillText('RINCIAN DATA LAYANAN AKTIF', pad + 28, pad + 40);
 
     ctx.fillStyle = '#94a3b8';
@@ -6040,50 +6040,47 @@ function exportJpegFromSnapshot(snap) {
       yLeft = nextY + 5;
     }
 
-    // Kotak Jadwal Kembali bawah kiri
-    const footerBoxY = pad + colH - 94;
+    // Kotak Jadwal Kembali Berikutnya (kiri bawah)
+    const footerBoxY = pad + colH - 92;
     ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#fbcfe8';
-    ctx.lineWidth = 1.5;
-    roundRectPath(ctx, pad + 14, footerBoxY, colW - 28, 80, 16);
+    roundRectPath(ctx, pad + 14, footerBoxY, colW - 28, 78, 18);
     ctx.fill();
-    ctx.stroke();
 
     ctx.fillStyle = '#64748b';
     ctx.font = 'bold 11px sans-serif';
     ctx.fillText('JADWAL KEMBALI BERIKUTNYA:', pad + 28, footerBoxY + 27);
     ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 16px sans-serif';
+    ctx.font = 'bold 16.5px sans-serif';
     ctx.fillText(snap.tglKembali, pad + 28, footerBoxY + 54);
 
-    // Ikon kalender detail di kanan bawah kiri
+    // Ikon kalender di sisi kanan kotak jadwal
     const calX = pad + colW - 86;
-    const calY = footerBoxY + 15;
+    const calY = footerBoxY + 14;
     ctx.fillStyle = '#fdf2f8';
-    ctx.strokeStyle = '#f9a8d4';
-    ctx.lineWidth = 1.5;
-    roundRectPath(ctx, calX, calY, 50, 50, 12);
+    roundRectPath(ctx, calX, calY, 50, 50, 14);
     ctx.fill();
-    ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#db2777';
-    roundRectPath(ctx, calX + 11, calY + 12, 28, 26, 5);
+    ctx.lineWidth = 1.6;
+    roundRectPath(ctx, calX + 12, calY + 12, 26, 26, 5);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#db2777';
-    roundRectPath(ctx, calX + 11, calY + 12, 28, 8, 4);
+    roundRectPath(ctx, calX + 12, calY + 12, 26, 8, 4);
     ctx.fill();
 
     ctx.fillStyle = '#db2777';
-    ctx.fillRect(calX + 15, calY + 24, 5, 4);
-    ctx.fillRect(calX + 22.5, calY + 24, 5, 4);
-    ctx.fillRect(calX + 30, calY + 24, 5, 4);
-    ctx.fillRect(calX + 15, calY + 30, 5, 4);
-    ctx.fillRect(calX + 22.5, calY + 30, 5, 4);
+    ctx.fillRect(calX + 16, calY + 24, 4.5, 4);
+    ctx.fillRect(calX + 22.8, calY + 24, 4.5, 4);
+    ctx.fillRect(calX + 29.5, calY + 24, 4.5, 4);
+    ctx.fillRect(calX + 16, calY + 30, 4.5, 4);
+    ctx.fillRect(calX + 22.8, calY + 30, 4.5, 4);
 
-    // KOLOM KANAN: Logo + Bidan + Aksen Kiri/Kanan + Badge + Biodata
+    // =====================================================
+    // KOLOM KANAN: LOGO + BIDAN + IKON KIRI/KANAN + BADGE + BIODATA
+    // =====================================================
     const rightX = pad + colW + gap;
     ctx.fillStyle = '#ffffff';
     roundRectPath(ctx, rightX, pad, colW, colH, 22);
@@ -6124,72 +6121,68 @@ function exportJpegFromSnapshot(snap) {
       ctx.fillText(`WA/Telp: ${snap.bidanWa}`, infoX, Math.max(pad + 124, addrEndY + 4));
 
       // Area pastel kanan
-      const pastelY = pad + 152;
-      const pastelH = colH - 166;
+      const pastelY = pad + 150;
+      const pastelH = colH - 164;
       ctx.fillStyle = '#E8BDBD';
       roundRectPath(ctx, rightX + 14, pastelY, colW - 28, pastelH, 18);
       ctx.fill();
 
-      // Ikon Kiri: BUMIL & KIA
-      const leftIconCx = rightX + 58;
-      const sideIconCy = pastelY + 38;
+      // Lingkaran ikon kiri: BUMIL & KIA
+      const sideIconY = pastelY + 36;
+      const leftIconCx = rightX + 64;
       ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#fbcfe8';
-      ctx.lineWidth = 1.5;
-      roundRectPath(ctx, leftIconCx - 22, sideIconCy - 22, 44, 44, 14);
+      ctx.beginPath();
+      ctx.arc(leftIconCx, sideIconY, 22, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
 
       ctx.fillStyle = '#db2777';
       ctx.beginPath();
-      ctx.arc(leftIconCx, sideIconCy - 6, 7, 0, Math.PI * 2);
+      ctx.arc(leftIconCx, sideIconY - 5, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.beginPath();
-      ctx.arc(leftIconCx, sideIconCy + 10, 9, Math.PI, 0);
+      ctx.arc(leftIconCx, sideIconY + 9, 8.5, Math.PI, 0);
       ctx.fill();
 
-      ctx.fillStyle = '#9d174d';
+      ctx.fillStyle = '#be185d';
       ctx.font = 'bold 9.5px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('BUMIL & KIA', leftIconCx, sideIconCy + 34);
+      ctx.fillText('BUMIL & KIA', leftIconCx, sideIconY + 34);
 
-      // Badge layanan di tengah
-      const badgeW = colW - 216;
+      // Badge layanan di tengah (ukuran proporsional)
+      const badgeW = 286;
       const badgeX = rightX + (colW - badgeW) / 2;
       ctx.fillStyle = '#db2777';
-      roundRectPath(ctx, badgeX, pastelY + 20, badgeW, 36, 18);
+      roundRectPath(ctx, badgeX, pastelY + 18, badgeW, 36, 18);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 11.5px sans-serif';
-      ctx.fillText(snap.badge, rightX + colW / 2, pastelY + 43);
+      ctx.fillText(snap.badge, rightX + colW / 2, pastelY + 40);
 
-      // Ikon Kanan: PERSALINAN
-      const rightIconCx = rightX + colW - 58;
+      // Lingkaran ikon kanan: PERSALINAN
+      const rightIconCx = rightX + colW - 64;
       ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#fbcfe8';
-      ctx.lineWidth = 1.5;
-      roundRectPath(ctx, rightIconCx - 22, sideIconCy - 22, 44, 44, 14);
+      ctx.beginPath();
+      ctx.arc(rightIconCx, sideIconY, 22, 0, Math.PI * 2);
       ctx.fill();
-      ctx.stroke();
 
       ctx.fillStyle = '#db2777';
       ctx.beginPath();
-      ctx.arc(rightIconCx, sideIconCy - 4, 8, 0, Math.PI * 2);
+      ctx.arc(rightIconCx, sideIconY - 3, 7, 0, Math.PI * 2);
       ctx.fill();
-      ctx.beginPath();
-      ctx.arc(rightIconCx, sideIconCy - 4, 12, 0.2 * Math.PI, 0.8 * Math.PI);
       ctx.strokeStyle = '#db2777';
       ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rightIconCx, sideIconY - 3, 11, 0.2 * Math.PI, 0.8 * Math.PI);
       ctx.stroke();
 
-      ctx.fillStyle = '#9d174d';
+      ctx.fillStyle = '#be185d';
       ctx.font = 'bold 9.5px sans-serif';
-      ctx.fillText('PERSALINAN', rightIconCx, sideIconCy + 34);
+      ctx.fillText('PERSALINAN', rightIconCx, sideIconY + 34);
 
-      // Kotak biodata putih
+      // Kotak biodata putih dengan garis putus-putus di bawah nilai
       const bioBoxY = pastelY + 86;
       ctx.fillStyle = '#ffffff';
-      roundRectPath(ctx, rightX + 28, bioBoxY, colW - 56, 214, 18);
+      roundRectPath(ctx, rightX + 26, bioBoxY, colW - 52, 214, 18);
       ctx.fill();
       ctx.textAlign = 'left';
 
@@ -6204,29 +6197,29 @@ function exportJpegFromSnapshot(snap) {
         const [lbl, val] = bioRows[idx];
         ctx.fillStyle = '#334155';
         ctx.font = 'bold 13.5px sans-serif';
-        ctx.fillText(lbl, rightX + 44, bioY);
-        ctx.fillText(':', rightX + 168, bioY);
+        ctx.fillText(lbl, rightX + 42, bioY);
+        ctx.fillText(':', rightX + 162, bioY);
 
         ctx.fillStyle = '#0f172a';
         ctx.font = idx === 0 ? 'bold 14px sans-serif' : '600 13.5px sans-serif';
-        ctx.fillText(val, rightX + 184, bioY);
+        ctx.fillText(val, rightX + 178, bioY);
 
-        if (idx < bioRows.length - 1) {
-          ctx.strokeStyle = '#e2e8f0';
-          ctx.setLineDash([2, 3]);
-          ctx.beginPath();
-          ctx.moveTo(rightX + 184, bioY + 10);
-          ctx.lineTo(rightX + colW - 44, bioY + 10);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        ctx.moveTo(rightX + 178, bioY + 10);
+        ctx.lineTo(rightX + colW - 42, bioY + 10);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
         bioY += 48;
       }
 
       // Footer pill kanan
       const pillY = pad + colH - 64;
       ctx.fillStyle = '#db2777';
-      roundRectPath(ctx, rightX + 28, pillY, colW - 56, 34, 12);
+      roundRectPath(ctx, rightX + 26, pillY, colW - 52, 34, 12);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
@@ -6249,7 +6242,6 @@ function exportJpegFromSnapshot(snap) {
       finishDrawing(null);
     }
   }
-
   function downloadCardAsJpeg() {
     renderMchDigitalCard();
     if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
