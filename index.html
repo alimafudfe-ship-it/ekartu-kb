@@ -6040,68 +6040,82 @@ function tambahPasienBumil() {
   }
 
 function exportJpegFromSnapshot(snap) {
-    const cardEl = document.getElementById('mchDigitalCardCapture');
-    if (!cardEl || typeof html2canvas !== 'function') {
-      alert('Pustaka html2canvas belum siap. Pastikan koneksi internet aktif saat memuat halaman.');
-      return;
-    }
+  const cardEl = document.getElementById('mchDigitalCardCapture');
+  if (!cardEl || typeof html2canvas !== 'function') {
+    alert('Pustaka html2canvas belum siap. Pastikan koneksi internet aktif saat memuat halaman.');
+    return;
+  }
 
-    html2canvas(cardEl, {
-      scale: 2,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#FFF5F8',
-      onclone: (clonedDoc) => {
-        const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
-        if (!clonedCard) return;
+  const computedFont = window.getComputedStyle(document.body).fontFamily;
 
-        // Kunci lebar agar bentuk 2 kolom (md:grid-cols-12) identik dengan tampilan desktop asli meski diunduh dari HP
-        clonedCard.style.width = '780px';
-        clonedCard.style.maxWidth = '780px';
-        clonedCard.style.boxSizing = 'border-box';
+  html2canvas(cardEl, {
+    scale: 2,
+    useCORS: true,
+    allowTaint: true,
+    backgroundColor: null,
+    onclone: (clonedDoc) => {
+      if (computedFont) {
+        clonedDoc.body.style.fontFamily = computedFont;
+      }
 
-        const gridEl = clonedCard.querySelector('.grid');
-        if (gridEl) {
-          gridEl.style.display = 'grid';
-          gridEl.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
-          gridEl.style.gap = '14px';
-          gridEl.style.alignItems = 'stretch';
-        }
-        clonedCard.querySelectorAll('.md\\:col-span-6').forEach((col) => {
-          col.style.gridColumn = 'span 6 / span 6';
-        });
+      const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
+      if (!clonedCard) return;
 
-        // Hilangkan batas tinggi scroll pada daftar rincian agar seluruh field terisi tidak terpotong
-        const scrollList = clonedCard.querySelector('#mchCardFilledFieldsList');
-        if (scrollList) {
-          scrollList.style.maxHeight = 'none';
-          scrollList.style.overflow = 'visible';
-        }
-
-        // Rapikan posisi vertikal teks di dalam badge pill agar tidak turun saat dirender html2canvas
-        const badgeEl = clonedCard.querySelector('#mchCardBadgeTitle');
-        if (badgeEl) {
-          badgeEl.style.display = 'inline-flex';
-          badgeEl.style.alignItems = 'center';
-          badgeEl.style.justifyContent = 'center';
-          badgeEl.style.lineHeight = '1.25';
-          badgeEl.style.paddingTop = '6px';
-          badgeEl.style.paddingBottom = '8px';
+      // Kunci lebar agar rasio 2 kolom tetap konsisten meski diunduh dari HP
+      const isMobile = window.innerWidth < 768;
+      if (isMobile) {
+        clonedCard.style.width = '880px';
+        clonedCard.style.maxWidth = '880px';
+        const mainGrid = clonedCard.firstElementChild;
+        if (mainGrid) {
+          mainGrid.style.display = 'grid';
+          mainGrid.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
+          mainGrid.style.gap = '14px';
+          mainGrid.style.alignItems = 'stretch';
         }
       }
-    }).then((canvas) => {
-      const safeName = String(snap?.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
-      const link = document.createElement('a');
-      link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.95);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }).catch((err) => {
-      console.error('Gagal ekspor JPEG:', err);
-      alert('Gagal mengunduh kartu JPEG.');
-    });
-  }
+
+      // Sembunyikan teks "Gulir bila panjang" & elemen .export-hide
+      clonedCard.querySelectorAll('.export-hide').forEach((el) => {
+        el.style.display = 'none';
+      });
+      clonedCard.querySelectorAll('span').forEach((el) => {
+        if (el.textContent.trim().toLowerCase() === 'gulir bila panjang') {
+          el.style.display = 'none';
+        }
+      });
+
+      // Buka tinggi scroll agar seluruh data yang tampil ikut terekam utuh
+      clonedCard.querySelectorAll('.overflow-y-auto, .max-h-64, .max-h-60').forEach((box) => {
+        box.style.maxHeight = 'none';
+        box.style.overflow = 'visible';
+      });
+
+      // Cegah nama bidan terpotong atau berubah gaya hurufnya
+      const bidanNama = clonedCard.querySelector('#mchCardBidanNama');
+      if (bidanNama) {
+        bidanNama.style.whiteSpace = 'normal';
+        bidanNama.style.overflow = 'visible';
+        bidanNama.style.textOverflow = 'clip';
+        if (computedFont) {
+          bidanNama.style.fontFamily = computedFont;
+        }
+      }
+    }
+  }).then((canvas) => {
+    const rawNama = String(snap?.namaIbu || latestCardSnapshot?.namaIbu || '').trim();
+    const safeName = rawNama ? rawNama.replace(/[^a-zA-Z0-9_-]+/g, '_') : 'Pasien';
+    const link = document.createElement('a');
+    link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.95);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }).catch((err) => {
+    console.error('Gagal ekspor JPEG:', err);
+    alert('Gagal mengunduh kartu JPEG.');
+  });
+}
 
   function downloadCardAsJpeg() {
     renderMchDigitalCard();
