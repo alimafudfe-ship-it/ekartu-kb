@@ -4434,7 +4434,6 @@ async function downloadCardAsJpeg() {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
           if (!clonedCard) return;
 
-          // Kunci lebar desktop 2 kolom agar tampilan sama persis seperti di layar
           clonedCard.style.width = '820px';
           clonedCard.style.maxWidth = '820px';
 
@@ -4445,14 +4444,12 @@ async function downloadCardAsJpeg() {
             grid.style.gap = '14px';
           }
 
-          // Hilangkan scrollbar & tampilkan seluruh rincian layanan dengan rapi
           const scrollList = clonedDoc.getElementById('mchCardFilledFieldsList');
           if (scrollList) {
             scrollList.style.maxHeight = 'none';
             scrollList.style.overflow = 'visible';
           }
 
-          // Perbaiki perataan vertikal teks di dalam badge pill saat di-render html2canvas
           const badge = clonedDoc.getElementById('mchCardBadgeTitle');
           if (badge) {
             badge.style.display = 'inline-flex';
