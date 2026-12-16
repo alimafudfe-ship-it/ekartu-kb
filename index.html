@@ -1104,6 +1104,17 @@
               </div>
             </div>
 
+<!-- Seluruh Field Layanan Aktif (Terisi & Kosong = "...") dengan Scroll -->
+            <div id="mchCardFilledFieldsWrap" class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">
+                  Rincian Data Layanan Aktif
+                </span>
+                <span class="text-[10px] text-slate-400">Gulir ke bawah bila panjang</span>
+              </div>
+              <div id="mchCardFilledFieldsList" class="max-h-60 overflow-y-auto pr-1 space-y-1.5 divide-y divide-dotted divide-slate-200"></div>
+            </div>
+
             <!-- Seluruh Field Terisi dari ANC / Persalinan / Nifas / Bayi -->
             <div id="mchCardFilledFieldsWrap" class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
               <div class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark mb-1">
@@ -5586,18 +5597,6 @@ function tambahPasienBumil() {
 </script>
 <script>
 (() => {
-  const DEFAULT_VALUES = {
-    ancEdukasi: 'TT / Fe rutin, edukasi kehamilan normal.',
-    delJkBayi: 'Laki-laki',
-    delKondisiIbu: 'Persalinan normal, kontraksi baik, APGAR 8/9, IMD 1 jam.',
-    pncKunjungan: 'KF1 (6 Jam - 2 Hari)',
-    pncLaktasi: 'Pijat Laktasi / Oksitosin & ASI Eksklusif',
-    pncAssessment: 'P...A... masa nifas normal dengan laktasi baik.',
-    pncCatatan: 'Edukasi tanda bahaya nifas, nutrisi/istirahat, perawatan bayi & KB pasca salin.',
-    babyKnKe: 'KN 1 (6 - 48 Jam)',
-    babyCatatan: 'Kesadaran baik, tali pusat bersih, Vit K1/HB0/salep mata & konseling ASI diberikan.'
-  };
-
   const SERVICE_CONFIG = {
     anc: {
       panelId: 'mchPanel-anc',
@@ -5704,7 +5703,6 @@ function tambahPasienBumil() {
     const entries = Object.values(patients).filter(isMchObj);
     if (!entries.length) return null;
 
-    // Utamakan pasien dengan riwayat tanggal paling baru
     return entries.slice().sort((a, b) => {
       const lastA = (a.history && a.history[a.history.length - 1]?.tanggal) || '';
       const lastB = (b.history && b.history[b.history.length - 1]?.tanggal) || '';
@@ -5727,6 +5725,17 @@ function tambahPasienBumil() {
     return 'anc';
   }
 
+  function getHistoryFallbackForField(id, lastHistory) {
+    if (!lastHistory) return '';
+    if (id === 'ancTensi' || id === 'pncTtv') {
+      return lastHistory.tensi && lastHistory.tensi !== '-' ? `${lastHistory.tensi} mmHg` : '';
+    }
+    if (id === 'ancBb' || id === 'babyBb') {
+      return lastHistory.bb && lastHistory.bb !== '-' ? `${lastHistory.bb} kg` : '';
+    }
+    return '';
+  }
+
   function renderMchDigitalCard() {
     const listEl = document.getElementById('mchCardFilledFieldsList');
     const waPreviewEl = document.getElementById('mchWaPreviewText');
@@ -5743,8 +5752,8 @@ function tambahPasienBumil() {
     const cfg = SERVICE_CONFIG[serviceKey] || SERVICE_CONFIG.anc;
 
     const bidanNama = (bidan.nama || 'Praktik Bidan').trim();
-    const bidanAlamat = (bidan.alamat || '-').trim();
-    const bidanWa = (bidan.wa || bidan.telp || '-').trim();
+    const bidanAlamat = (bidan.alamat || '...').trim();
+    const bidanWa = (bidan.wa || bidan.telp || '...').trim();
 
     if (document.getElementById('mchCardBidanNama')) {
       document.getElementById('mchCardBidanNama').textContent = bidanNama;
@@ -5753,14 +5762,14 @@ function tambahPasienBumil() {
       document.getElementById('mchCardBidanAlamat').innerHTML = bidanAlamat.replace(/\n/g, '<br>');
     }
     if (document.getElementById('mchCardBidanWa')) {
-      document.getElementById('mchCardBidanWa').textContent = bidanWa && bidanWa !== '-' ? `WA/Telp: ${bidanWa}` : '-';
+      document.getElementById('mchCardBidanWa').textContent = bidanWa && bidanWa !== '...' ? `WA/Telp: ${bidanWa}` : 'WA/Telp: ...';
     }
 
-    const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim() || (patient?.nama || '').trim() || '-';
-    const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim() || (patient?.suami || '').trim() || '-';
-    const waPasien = (document.getElementById('mchWa')?.value || '').trim() || (patient?.wa || '').trim() || '-';
-    const tglPeriksa = (document.getElementById('mchTglPeriksa')?.value || '').trim() || (lastHist?.tanggal || '').trim() || '-';
-    const tglKembali = (document.getElementById('mchTglKembali')?.value || '').trim() || (lastHist?.kembali || '').trim() || '-';
+    const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim() || (patient?.nama || '').trim() || '...';
+    const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim() || (patient?.suami || '').trim() || '...';
+    const waPasien = (document.getElementById('mchWa')?.value || '').trim() || (patient?.wa || '').trim() || '...';
+    const tglPeriksa = (document.getElementById('mchTglPeriksa')?.value || '').trim() || (lastHist?.tanggal || '').trim() || '...';
+    const tglKembali = (document.getElementById('mchTglKembali')?.value || '').trim() || (lastHist?.kembali || '').trim() || '...';
 
     const rawNominal = (document.getElementById('mchNominal')?.value || '').trim();
     const histNominal = (lastHist?.nominal !== undefined && lastHist?.nominal !== null) ? String(lastHist.nominal) : '';
@@ -5793,59 +5802,37 @@ function tambahPasienBumil() {
         nominalEl.textContent = `Rp ${Number(nominal).toLocaleString('id-ID')}`;
       } else {
         nominalWrap.classList.add('hidden');
-        nominalEl.textContent = '-';
+        nominalEl.textContent = '...';
       }
     }
 
-    const filledItems = [];
-    const hasUserTypedInService = Object.keys(cfg.fields).some(id => {
-      const val = (document.getElementById(id)?.value || '').trim();
-      return val && val !== '-' && val !== DEFAULT_VALUES[id];
+    // Ambil seluruh field dari layanan aktif; jika kosong / '-', isi dengan "..."
+    const serviceRows = Object.entries(cfg.fields).map(([id, label]) => {
+      const el = document.getElementById(id);
+      const rawVal = (el?.value || '').trim();
+      const cleanedVal = (!rawVal || rawVal === '-') ? getHistoryFallbackForField(id, lastHist) : rawVal;
+      const finalVal = (cleanedVal && cleanedVal !== '-') ? cleanedVal : '...';
+      return { id, label, value: finalVal, isEmpty: finalVal === '...' };
     });
 
-    for (const [id, label] of Object.entries(cfg.fields)) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      const val = (el.value || '').trim();
-      if (!val || val === '-') continue;
-      // Sembunyikan nilai default bawaan jika pengguna belum mulai mengisi layanan ini
-      if (!hasUserTypedInService && val === DEFAULT_VALUES[id]) continue;
-      filledItems.push({ id, label, value: val });
-    }
-
-    // Jika form layanan belum diketik manual, sertakan data pemeriksaan dari history terakhir pasien MCH
-    if (!hasUserTypedInService && lastHist && Object.keys(lastHist).length > 0) {
-      if (lastHist.jenisKb && !filledItems.some(x => x.label === 'Jenis Layanan')) {
-        filledItems.unshift({ id: 'histJenis', label: 'Jenis Layanan', value: lastHist.jenisKb });
-      }
-      if (lastHist.tensi && lastHist.tensi !== '-' && !filledItems.some(x => /tekanan darah/i.test(x.label))) {
-        filledItems.push({ id: 'histTensi', label: 'Tekanan Darah', value: `${lastHist.tensi} mmHg` });
-      }
-      if (lastHist.bb && lastHist.bb !== '-' && !filledItems.some(x => /berat badan/i.test(x.label))) {
-        filledItems.push({ id: 'histBb', label: 'Berat Badan', value: `${lastHist.bb} kg` });
-      }
-    }
-
-    if (filledItems.length > 0) {
-      listEl.innerHTML = filledItems.map(item => `
-        <div class="flex items-start gap-1.5 border-b border-dotted border-slate-200 pb-1 last:border-b-0">
-          <span class="w-28 font-bold text-slate-700 shrink-0">${item.label}</span>
-          <span class="font-bold">:</span>
-          <span class="font-semibold text-slate-800 flex-1 leading-snug">${item.value}</span>
-        </div>
-      `).join('');
-    } else {
-      listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic">Belum ada data ${cfg.waTitle.toLowerCase()} yang diisi.</p>`;
-    }
+    listEl.innerHTML = serviceRows.map(item => `
+      <div class="flex items-start gap-1.5 pt-1 first:pt-0">
+        <span class="w-28 font-bold text-slate-700 shrink-0">${item.label}</span>
+        <span class="font-bold">:</span>
+        <span class="flex-1 leading-snug ${item.isEmpty ? 'text-slate-400 tracking-widest font-semibold' : 'font-semibold text-slate-800'}">${item.value}</span>
+      </div>
+    `).join('');
 
     const waLines = [
       `Halo ${namaIbu}, berikut ringkasan *${cfg.waTitle}* di *${bidanNama}*:`,
       `• Tanggal: ${tglPeriksa}`,
       `• Suami: ${namaSuami}`,
-      ...filledItems.map(item => `• ${item.label}: ${item.value}`)
+      ...serviceRows.map(item => `• ${item.label}: ${item.value}`)
     ];
-    if (tglKembali && tglKembali !== '-') {
+    if (tglKembali && tglKembali !== '...') {
       waLines.push(`• Jadwal Kembali: ${tglKembali}`);
+    } else {
+      waLines.push(`• Jadwal Kembali: ...`);
     }
     if (nominal && nominal !== '0') {
       waLines.push(`• Biaya: Rp ${Number(nominal).toLocaleString('id-ID')}`);
