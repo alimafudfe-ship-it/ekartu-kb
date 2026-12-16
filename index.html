@@ -5965,7 +5965,7 @@ function tambahPasienBumil() {
     ctx.restore();
   }
 
-  function exportJpegFromSnapshot(snap) {
+function exportJpegFromSnapshot(snap) {
     const width = 1280;
     const height = 820;
     const canvas = document.createElement('canvas');
@@ -5974,6 +5974,7 @@ function tambahPasienBumil() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    // Bingkai luar magenta dengan sudut membulat
     ctx.fillStyle = '#fce7f3';
     ctx.fillRect(0, 0, width, height);
 
@@ -5986,24 +5987,30 @@ function tambahPasienBumil() {
     const colW = (width - pad * 2 - gap) / 2;
     const colH = height - pad * 2;
 
-    // KOLOM KIRI
+    // KOLOM KIRI: Rincian Layanan + Jadwal Kembali + Ikon Kalender
     ctx.fillStyle = '#ffffff';
     roundRectPath(ctx, pad, pad, colW, colH, 22);
     ctx.fill();
 
     const listBoxH = colH - 122;
-    ctx.fillStyle = '#fdf2f8';
+    ctx.fillStyle = '#ffffff';
     ctx.strokeStyle = '#fbcfe8';
     ctx.lineWidth = 1.5;
     roundRectPath(ctx, pad + 14, pad + 14, colW - 28, listBoxH, 16);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#9d174d';
+    ctx.fillStyle = '#be185d';
     ctx.font = 'bold 14px sans-serif';
     ctx.fillText('RINCIAN DATA LAYANAN AKTIF', pad + 28, pad + 40);
 
-    let yLeft = pad + 64;
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('Gulir bila panjang', pad + colW - 28, pad + 40);
+    ctx.textAlign = 'left';
+
+    let yLeft = pad + 66;
     const maxRowBottom = pad + listBoxH - 14;
     for (let i = 0; i < snap.serviceRows.length; i++) {
       const row = snap.serviceRows[i];
@@ -6033,9 +6040,10 @@ function tambahPasienBumil() {
       yLeft = nextY + 5;
     }
 
+    // Kotak Jadwal Kembali bawah kiri
     const footerBoxY = pad + colH - 94;
-    ctx.fillStyle = '#fdf2f8';
-    ctx.strokeStyle = '#f9a8d4';
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#fbcfe8';
     ctx.lineWidth = 1.5;
     roundRectPath(ctx, pad + 14, footerBoxY, colW - 28, 80, 16);
     ctx.fill();
@@ -6048,20 +6056,34 @@ function tambahPasienBumil() {
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(snap.tglKembali, pad + 28, footerBoxY + 54);
 
-    const calX = pad + colW - 84;
-    const calY = footerBoxY + 16;
-    ctx.fillStyle = '#ffffff';
+    // Ikon kalender detail di kanan bawah kiri
+    const calX = pad + colW - 86;
+    const calY = footerBoxY + 15;
+    ctx.fillStyle = '#fdf2f8';
     ctx.strokeStyle = '#f9a8d4';
-    roundRectPath(ctx, calX, calY, 48, 48, 12);
+    ctx.lineWidth = 1.5;
+    roundRectPath(ctx, calX, calY, 50, 50, 12);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#db2777';
-    roundRectPath(ctx, calX + 12, calY + 14, 24, 22, 4);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(calX + 15, calY + 20, 18, 13);
 
-    // KOLOM KANAN
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#db2777';
+    roundRectPath(ctx, calX + 11, calY + 12, 28, 26, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#db2777';
+    roundRectPath(ctx, calX + 11, calY + 12, 28, 8, 4);
+    ctx.fill();
+
+    ctx.fillStyle = '#db2777';
+    ctx.fillRect(calX + 15, calY + 24, 5, 4);
+    ctx.fillRect(calX + 22.5, calY + 24, 5, 4);
+    ctx.fillRect(calX + 30, calY + 24, 5, 4);
+    ctx.fillRect(calX + 15, calY + 30, 5, 4);
+    ctx.fillRect(calX + 22.5, calY + 30, 5, 4);
+
+    // KOLOM KANAN: Logo + Bidan + Aksen Kiri/Kanan + Badge + Biodata
     const rightX = pad + colW + gap;
     ctx.fillStyle = '#ffffff';
     roundRectPath(ctx, rightX, pad, colW, colH, 22);
@@ -6101,25 +6123,73 @@ function tambahPasienBumil() {
       ctx.font = 'bold 12px sans-serif';
       ctx.fillText(`WA/Telp: ${snap.bidanWa}`, infoX, Math.max(pad + 124, addrEndY + 4));
 
+      // Area pastel kanan
       const pastelY = pad + 152;
       const pastelH = colH - 166;
       ctx.fillStyle = '#E8BDBD';
       roundRectPath(ctx, rightX + 14, pastelY, colW - 28, pastelH, 18);
       ctx.fill();
 
-      // Badge layanan
+      // Ikon Kiri: BUMIL & KIA
+      const leftIconCx = rightX + 58;
+      const sideIconCy = pastelY + 38;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#fbcfe8';
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, leftIconCx - 22, sideIconCy - 22, 44, 44, 14);
+      ctx.fill();
+      ctx.stroke();
+
       ctx.fillStyle = '#db2777';
-      roundRectPath(ctx, rightX + 74, pastelY + 20, colW - 148, 36, 18);
+      ctx.beginPath();
+      ctx.arc(leftIconCx, sideIconCy - 6, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(leftIconCx, sideIconCy + 10, 9, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = '#9d174d';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BUMIL & KIA', leftIconCx, sideIconCy + 34);
+
+      // Badge layanan di tengah
+      const badgeW = colW - 216;
+      const badgeX = rightX + (colW - badgeW) / 2;
+      ctx.fillStyle = '#db2777';
+      roundRectPath(ctx, badgeX, pastelY + 20, badgeW, 36, 18);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 12px sans-serif';
+      ctx.font = 'bold 11.5px sans-serif';
       ctx.fillText(snap.badge, rightX + colW / 2, pastelY + 43);
 
-      // Kotak biodata putih
-      const bioBoxY = pastelY + 74;
+      // Ikon Kanan: PERSALINAN
+      const rightIconCx = rightX + colW - 58;
       ctx.fillStyle = '#ffffff';
-      roundRectPath(ctx, rightX + 28, bioBoxY, colW - 56, 224, 18);
+      ctx.strokeStyle = '#fbcfe8';
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, rightIconCx - 22, sideIconCy - 22, 44, 44, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#db2777';
+      ctx.beginPath();
+      ctx.arc(rightIconCx, sideIconCy - 4, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(rightIconCx, sideIconCy - 4, 12, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.strokeStyle = '#db2777';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#9d174d';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.fillText('PERSALINAN', rightIconCx, sideIconCy + 34);
+
+      // Kotak biodata putih
+      const bioBoxY = pastelY + 86;
+      ctx.fillStyle = '#ffffff';
+      roundRectPath(ctx, rightX + 28, bioBoxY, colW - 56, 214, 18);
       ctx.fill();
       ctx.textAlign = 'left';
 
@@ -6129,7 +6199,7 @@ function tambahPasienBumil() {
         ['No. WA', snap.waPasien],
         ['Tanggal Periksa', snap.tglPeriksa]
       ];
-      let bioY = bioBoxY + 38;
+      let bioY = bioBoxY + 36;
       for (let idx = 0; idx < bioRows.length; idx++) {
         const [lbl, val] = bioRows[idx];
         ctx.fillStyle = '#334155';
@@ -6150,9 +6220,10 @@ function tambahPasienBumil() {
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        bioY += 50;
+        bioY += 48;
       }
 
+      // Footer pill kanan
       const pillY = pad + colH - 64;
       ctx.fillStyle = '#db2777';
       roundRectPath(ctx, rightX + 28, pillY, colW - 56, 34, 12);
