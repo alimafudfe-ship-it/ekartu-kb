@@ -1033,12 +1033,8 @@
     </div>
   </form>
 
-  <!-- Modal Surat Rujukan ke Sp.OG / RS -->
 <!-- ========================================================= -->
-<!-- KARTU DIGITAL KHUSUS BUMIL & PERSALINAN (ANC / DEL / PNC / BAYI) -->
-<!-- ========================================================= -->
-<!-- ========================================================= -->
-<!-- KARTU DIGITAL KHUSUS BUMIL & PERSALINAN (2 KOLOM + PDF & JPEG) -->
+<!-- KARTU DIGITAL KHUSUS BUMIL & PERSALINAN (2 KOLOM + LOGO + PDF/JPEG) -->
 <!-- ========================================================= -->
 <section id="mchDigitalCardSection" class="mt-6 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-200 space-y-5">
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-pink-100 pb-4">
@@ -1062,6 +1058,39 @@
       <button type="button" id="btnMchCopyCardWa" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
         <i class="fa-brands fa-whatsapp text-sm"></i>
         <span>Salin Ringkasan WA</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel Pengaturan Logo Pembeli (Bisa Ganti Gambar / Preset / Reset) -->
+  <div class="bg-pink-50/70 border border-pink-200/80 rounded-2xl p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
+    <div class="flex items-center gap-3">
+      <img id="mchLogoPreviewThumb" src="" alt="Logo Utama" class="w-10 h-10 rounded-xl object-contain bg-white border border-pink-200 p-1 hidden">
+      <div id="mchLogoDefaultBadge" class="w-10 h-10 rounded-xl bg-kbMagenta text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+        <i class="fa-solid fa-heart-pulse"></i>
+      </div>
+      <div>
+        <div class="font-bold text-slate-800">Logo Kartu Pembeli</div>
+        <div class="text-[11px] text-slate-500">Unggah logo praktik/klinik (otomatis tersimpan) atau pilih ikon</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <label for="mchUploadLogoInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-upload"></i>
+        <span>Ganti Logo</span>
+      </label>
+      <input type="file" id="mchUploadLogoInput" accept="image/*" class="hidden">
+
+      <select id="mchPresetLogoSelect" class="px-2.5 py-1.5 rounded-xl bg-white border border-pink-200 text-xs font-semibold text-slate-700">
+        <option value="custom">Logo Tersimpan / Pilihan</option>
+        <option value="heart">Ikon Medis / Hati</option>
+        <option value="baby">Ikon Ibu &amp; Bayi</option>
+        <option value="clinic">Ikon Klinik / Rumah Sakit</option>
+      </select>
+
+      <button type="button" id="btnMchResetLogo" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+        Reset
       </button>
     </div>
   </div>
@@ -1095,13 +1124,19 @@
             </div>
           </div>
 
-          <!-- KOLOM KANAN: IDENTITAS BIDAN, BADGE & BIODATA -->
+          <!-- KOLOM KANAN: LOGO, IDENTITAS BIDAN, BADGE & BIODATA -->
           <div class="md:col-span-6 bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
-            <div class="p-3.5 border-b border-pink-100 text-center">
-              <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
-              <div id="mchCardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5">Praktik Bidan</div>
-              <p id="mchCardBidanAlamat" class="text-[11px] font-semibold text-slate-600 mt-1 leading-snug">...</p>
-              <div id="mchCardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-1">...</div>
+            <div class="p-3.5 border-b border-pink-100 flex items-center gap-3 text-left">
+              <div id="mchCardLogoBox" class="w-14 h-14 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                <img id="mchCardLogoImg" src="" alt="Logo Bidan" class="w-full h-full object-contain hidden">
+                <i id="mchCardLogoIcon" class="fa-solid fa-heart-pulse text-2xl text-kbMagenta"></i>
+              </div>
+              <div class="flex-1 min-w-0 text-center sm:text-left">
+                <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
+                <div id="mchCardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 truncate">Praktik Bidan</div>
+                <p id="mchCardBidanAlamat" class="text-[11px] font-semibold text-slate-600 mt-0.5 leading-snug">...</p>
+                <div id="mchCardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">...</div>
+              </div>
             </div>
 
             <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between gap-3">
@@ -1142,7 +1177,7 @@
         </div>
       </div>
 
-      <!-- BARIS AKSI CETAK / PDF & UNDUH JPEG DI BAWAH KARTU (SEPERTI KOLOM AKSI KARTU KB) -->
+      <!-- BARIS AKSI CETAK / PDF & UNDUH JPEG DI BAWAH KARTU -->
       <div class="bg-pink-50/80 border border-pink-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-bold text-slate-700">Ekspor Kartu Bumil &amp; Persalinan:</span>
         <div class="flex flex-wrap items-center gap-2">
