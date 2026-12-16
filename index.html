@@ -5995,282 +5995,69 @@ function tambahPasienBumil() {
   }
 
 function exportJpegFromSnapshot(snap) {
-    const width = 1280;
-    const height = 820;
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    // Latar belakang & bingkai luar magenta
-    ctx.fillStyle = '#fff5f8';
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.fillStyle = '#db2777';
-    roundRectPath(ctx, 18, 18, width - 36, height - 36, 28);
-    ctx.fill();
-
-    const pad = 34;
-    const gap = 22;
-    const colW = (width - pad * 2 - gap) / 2;
-    const colH = height - pad * 2;
-
-    // =====================================================
-    // KOLOM KIRI: RINCIAN DATA LAYANAN AKTIF & JADWAL KEMBALI
-    // =====================================================
-    ctx.fillStyle = '#E8BDBD';
-    roundRectPath(ctx, pad, pad, colW, colH, 22);
-    ctx.fill();
-
-    const listBoxH = colH - 120;
-    ctx.fillStyle = '#ffffff';
-    roundRectPath(ctx, pad + 14, pad + 14, colW - 28, listBoxH, 18);
-    ctx.fill();
-
-    ctx.fillStyle = '#be185d';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText('RINCIAN DATA LAYANAN AKTIF', pad + 28, pad + 40);
-
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '11px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('Gulir bila panjang', pad + colW - 28, pad + 40);
-    ctx.textAlign = 'left';
-
-    let yLeft = pad + 66;
-    const maxRowBottom = pad + listBoxH - 14;
-    for (let i = 0; i < snap.serviceRows.length; i++) {
-      const row = snap.serviceRows[i];
-      if (yLeft > maxRowBottom) break;
-
-      const startY = yLeft;
-      ctx.fillStyle = '#334155';
-      ctx.font = 'bold 12.5px sans-serif';
-      ctx.fillText(row.label, pad + 28, startY);
-
-      ctx.fillStyle = '#64748b';
-      ctx.fillText(':', pad + 168, startY);
-
-      ctx.fillStyle = row.isEmpty ? '#94a3b8' : '#0f172a';
-      ctx.font = '600 12.5px sans-serif';
-      const nextY = wrapCanvasText(ctx, row.value, pad + 182, startY, colW - 224, 16.5);
-
-      if (i < snap.serviceRows.length - 1 && nextY < maxRowBottom - 4) {
-        ctx.strokeStyle = '#f1f5f9';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(pad + 28, nextY - 2);
-        ctx.lineTo(pad + colW - 28, nextY - 2);
-        ctx.stroke();
-      }
-
-      yLeft = nextY + 5;
+    const cardEl = document.getElementById('mchDigitalCardCapture');
+    if (!cardEl || typeof html2canvas !== 'function') {
+      alert('Pustaka html2canvas belum siap. Pastikan koneksi internet aktif saat memuat halaman.');
+      return;
     }
 
-    // Kotak Jadwal Kembali Berikutnya (kiri bawah)
-    const footerBoxY = pad + colH - 92;
-    ctx.fillStyle = '#ffffff';
-    roundRectPath(ctx, pad + 14, footerBoxY, colW - 28, 78, 18);
-    ctx.fill();
+    html2canvas(cardEl, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: '#FFF5F8',
+      onclone: (clonedDoc) => {
+        const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
+        if (!clonedCard) return;
 
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 11px sans-serif';
-    ctx.fillText('JADWAL KEMBALI BERIKUTNYA:', pad + 28, footerBoxY + 27);
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 16.5px sans-serif';
-    ctx.fillText(snap.tglKembali, pad + 28, footerBoxY + 54);
+        // Kunci lebar agar bentuk 2 kolom (md:grid-cols-12) identik dengan tampilan desktop asli meski diunduh dari HP
+        clonedCard.style.width = '780px';
+        clonedCard.style.maxWidth = '780px';
+        clonedCard.style.boxSizing = 'border-box';
 
-    // Ikon kalender di sisi kanan kotak jadwal
-    const calX = pad + colW - 86;
-    const calY = footerBoxY + 14;
-    ctx.fillStyle = '#fdf2f8';
-    roundRectPath(ctx, calX, calY, 50, 50, 14);
-    ctx.fill();
+        const gridEl = clonedCard.querySelector('.grid');
+        if (gridEl) {
+          gridEl.style.display = 'grid';
+          gridEl.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
+          gridEl.style.gap = '14px';
+          gridEl.style.alignItems = 'stretch';
+        }
+        clonedCard.querySelectorAll('.md\\:col-span-6').forEach((col) => {
+          col.style.gridColumn = 'span 6 / span 6';
+        });
 
-    ctx.fillStyle = '#ffffff';
-    ctx.strokeStyle = '#db2777';
-    ctx.lineWidth = 1.6;
-    roundRectPath(ctx, calX + 12, calY + 12, 26, 26, 5);
-    ctx.fill();
-    ctx.stroke();
+        // Hilangkan batas tinggi scroll pada daftar rincian agar seluruh field terisi tidak terpotong
+        const scrollList = clonedCard.querySelector('#mchCardFilledFieldsList');
+        if (scrollList) {
+          scrollList.style.maxHeight = 'none';
+          scrollList.style.overflow = 'visible';
+        }
 
-    ctx.fillStyle = '#db2777';
-    roundRectPath(ctx, calX + 12, calY + 12, 26, 8, 4);
-    ctx.fill();
-
-    ctx.fillStyle = '#db2777';
-    ctx.fillRect(calX + 16, calY + 24, 4.5, 4);
-    ctx.fillRect(calX + 22.8, calY + 24, 4.5, 4);
-    ctx.fillRect(calX + 29.5, calY + 24, 4.5, 4);
-    ctx.fillRect(calX + 16, calY + 30, 4.5, 4);
-    ctx.fillRect(calX + 22.8, calY + 30, 4.5, 4);
-
-    // =====================================================
-    // KOLOM KANAN: LOGO + BIDAN + IKON KIRI/KANAN + BADGE + BIODATA
-    // =====================================================
-    const rightX = pad + colW + gap;
-    ctx.fillStyle = '#ffffff';
-    roundRectPath(ctx, rightX, pad, colW, colH, 22);
-    ctx.fill();
-
-    const logoCfg = snap.logoCfg || { mode: 'heart', dataUrl: '' };
-    const finishDrawing = (customImg) => {
-      if (customImg) {
-        ctx.save();
-        ctx.fillStyle = '#fdf2f8';
-        roundRectPath(ctx, rightX + 20, pad + 18, 76, 76, 18);
-        ctx.fill();
-        const scale = Math.min(64 / customImg.width, 64 / customImg.height, 1);
-        const dw = Math.max(1, Math.round(customImg.width * scale));
-        const dh = Math.max(1, Math.round(customImg.height * scale));
-        ctx.drawImage(customImg, rightX + 26 + Math.round((64 - dw) / 2), pad + 24 + Math.round((64 - dh) / 2), dw, dh);
-        ctx.restore();
-      } else {
-        drawPresetEmblemOnCanvas(ctx, logoCfg.mode, rightX + 58, pad + 56);
+        // Rapikan posisi vertikal teks di dalam badge pill agar tidak turun saat dirender html2canvas
+        const badgeEl = clonedCard.querySelector('#mchCardBadgeTitle');
+        if (badgeEl) {
+          badgeEl.style.display = 'inline-flex';
+          badgeEl.style.alignItems = 'center';
+          badgeEl.style.justifyContent = 'center';
+          badgeEl.style.lineHeight = '1.25';
+          badgeEl.style.paddingTop = '6px';
+          badgeEl.style.paddingBottom = '8px';
+        }
       }
-
-      const infoX = rightX + 112;
-      const infoW = colW - 134;
-      ctx.textAlign = 'left';
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('BIDAN', infoX, pad + 38);
-
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText(snap.bidanNama, infoX, pad + 60);
-
-      ctx.fillStyle = '#475569';
-      ctx.font = '12px sans-serif';
-      const addrEndY = wrapCanvasText(ctx, snap.bidanAlamat.replace(/\n/g, ' '), infoX, pad + 80, infoW, 16);
-
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(`WA/Telp: ${snap.bidanWa}`, infoX, Math.max(pad + 124, addrEndY + 4));
-
-      // Area pastel kanan
-      const pastelY = pad + 150;
-      const pastelH = colH - 164;
-      ctx.fillStyle = '#E8BDBD';
-      roundRectPath(ctx, rightX + 14, pastelY, colW - 28, pastelH, 18);
-      ctx.fill();
-
-      // Lingkaran ikon kiri: BUMIL & KIA
-      const sideIconY = pastelY + 36;
-      const leftIconCx = rightX + 64;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(leftIconCx, sideIconY, 22, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#db2777';
-      ctx.beginPath();
-      ctx.arc(leftIconCx, sideIconY - 5, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(leftIconCx, sideIconY + 9, 8.5, Math.PI, 0);
-      ctx.fill();
-
-      ctx.fillStyle = '#be185d';
-      ctx.font = 'bold 9.5px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('BUMIL & KIA', leftIconCx, sideIconY + 34);
-
-      // Badge layanan di tengah (ukuran proporsional)
-      const badgeW = 286;
-      const badgeX = rightX + (colW - badgeW) / 2;
-      ctx.fillStyle = '#db2777';
-      roundRectPath(ctx, badgeX, pastelY + 18, badgeW, 36, 18);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 11.5px sans-serif';
-      ctx.fillText(snap.badge, rightX + colW / 2, pastelY + 40);
-
-      // Lingkaran ikon kanan: PERSALINAN
-      const rightIconCx = rightX + colW - 64;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(rightIconCx, sideIconY, 22, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#db2777';
-      ctx.beginPath();
-      ctx.arc(rightIconCx, sideIconY - 3, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#db2777';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(rightIconCx, sideIconY - 3, 11, 0.2 * Math.PI, 0.8 * Math.PI);
-      ctx.stroke();
-
-      ctx.fillStyle = '#be185d';
-      ctx.font = 'bold 9.5px sans-serif';
-      ctx.fillText('PERSALINAN', rightIconCx, sideIconY + 34);
-
-      // Kotak biodata putih dengan garis putus-putus di bawah nilai
-      const bioBoxY = pastelY + 86;
-      ctx.fillStyle = '#ffffff';
-      roundRectPath(ctx, rightX + 26, bioBoxY, colW - 52, 214, 18);
-      ctx.fill();
-      ctx.textAlign = 'left';
-
-      const bioRows = [
-        ['Nama Ibu', snap.namaIbu],
-        ['Nama Suami', snap.namaSuami],
-        ['No. WA', snap.waPasien],
-        ['Tanggal Periksa', snap.tglPeriksa]
-      ];
-      let bioY = bioBoxY + 36;
-      for (let idx = 0; idx < bioRows.length; idx++) {
-        const [lbl, val] = bioRows[idx];
-        ctx.fillStyle = '#334155';
-        ctx.font = 'bold 13.5px sans-serif';
-        ctx.fillText(lbl, rightX + 42, bioY);
-        ctx.fillText(':', rightX + 162, bioY);
-
-        ctx.fillStyle = '#0f172a';
-        ctx.font = idx === 0 ? 'bold 14px sans-serif' : '600 13.5px sans-serif';
-        ctx.fillText(val, rightX + 178, bioY);
-
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([2, 3]);
-        ctx.beginPath();
-        ctx.moveTo(rightX + 178, bioY + 10);
-        ctx.lineTo(rightX + colW - 42, bioY + 10);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        bioY += 48;
-      }
-
-      // Footer pill kanan
-      const pillY = pad + colH - 64;
-      ctx.fillStyle = '#db2777';
-      roundRectPath(ctx, rightX + 26, pillY, colW - 52, 34, 12);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('Kartu Digital - Harap Disimpan / Dibawa Saat Periksa', rightX + colW / 2, pillY + 21);
-
-      const safeName = (snap.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    }).then((canvas) => {
+      const safeName = String(snap?.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
       const link = document.createElement('a');
       link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.92);
+      link.href = canvas.toDataURL('image/jpeg', 0.95);
+      document.body.appendChild(link);
       link.click();
-    };
-
-    if (logoCfg.dataUrl) {
-      const img = new Image();
-      img.onload = () => finishDrawing(img);
-      img.onerror = () => finishDrawing(null);
-      img.src = logoCfg.dataUrl;
-    } else {
-      finishDrawing(null);
-    }
+      document.body.removeChild(link);
+    }).catch((err) => {
+      console.error('Gagal ekspor JPEG:', err);
+      alert('Gagal mengunduh kartu JPEG.');
+    });
   }
+
   function downloadCardAsJpeg() {
     renderMchDigitalCard();
     if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
