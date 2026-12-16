@@ -1062,48 +1062,48 @@
     </div>
   </div>
 
-<!-- Panel Pengaturan Logo Pembeli (Tombol Langsung + Unggah Gambar + Reset) -->
-<div class="bg-pink-50/70 border border-pink-200/80 rounded-2xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
-  <div class="flex items-center gap-3">
-    <img id="mchLogoPreviewThumb" src="" alt="Logo Utama" class="w-10 h-10 rounded-xl object-contain bg-white border border-pink-200 p-1 hidden">
-    <div id="mchLogoDefaultBadge" class="w-10 h-10 rounded-xl bg-kbMagenta text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
-      <i class="fa-solid fa-heart-pulse"></i>
+  <!-- Panel Pengaturan Logo Pembeli -->
+  <div class="bg-pink-50/70 border border-pink-200/80 rounded-2xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
+    <div class="flex items-center gap-3">
+      <img id="mchLogoPreviewThumb" src="" alt="Logo Utama" class="w-10 h-10 rounded-xl object-contain bg-white border border-pink-200 p-1 hidden">
+      <div id="mchLogoDefaultBadge" class="w-10 h-10 rounded-xl bg-kbMagenta text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+        <i class="fa-solid fa-heart-pulse"></i>
+      </div>
+      <div>
+        <div class="font-bold text-slate-800">Logo Kartu Pembeli</div>
+        <div class="text-[11px] text-slate-500">Pilih ikon cepat, unggah logo sendiri (tersimpan), atau reset</div>
+      </div>
     </div>
-    <div>
-      <div class="font-bold text-slate-800">Logo Kartu Pembeli</div>
-      <div class="text-[11px] text-slate-500">Pilih ikon cepat, unggah logo sendiri (tersimpan), atau reset</div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button type="button" data-logo-preset="heart" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition">
+        Medis / Hati
+      </button>
+      <button type="button" data-logo-preset="baby" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition">
+        Ibu &amp; Bayi
+      </button>
+      <button type="button" data-logo-preset="clinic" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition">
+        Klinik
+      </button>
+
+      <label for="mchUploadLogoInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-upload"></i>
+        <span>Ganti Logo</span>
+      </label>
+      <input type="file" id="mchUploadLogoInput" accept="image/*" class="hidden">
+
+      <button type="button" id="btnMchResetLogo" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+        Reset
+      </button>
     </div>
   </div>
-
-  <div class="flex flex-wrap items-center gap-1.5">
-    <button type="button" data-logo-preset="heart" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition">
-      Medis / Hati
-    </button>
-    <button type="button" data-logo-preset="baby" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition">
-      Ibu &amp; Bayi
-    </button>
-    <button type="button" data-logo-preset="clinic" class="mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition">
-      Klinik
-    </button>
-
-    <label for="mchUploadLogoInput" class="cursor-pointer px-3 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-kbPinkDark border border-pink-300 font-bold transition flex items-center gap-1.5">
-      <i class="fa-solid fa-upload"></i>
-      <span>Ganti Logo</span>
-    </label>
-    <input type="file" id="mchUploadLogoInput" accept="image/*" class="hidden">
-
-    <button type="button" id="btnMchResetLogo" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
-      Reset
-    </button>
-  </div>
-</div>
 
   <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-    <!-- KARTU DIGITAL 2 KOLOM (SEPERTI KARTU KB) -->
+    <!-- KARTU DIGITAL 2 KOLOM -->
     <div class="xl:col-span-8 space-y-3">
       <div id="mchDigitalCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-md border-4 border-pink-200/80">
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-          <!-- KOLOM KIRI: RINCIAN DATA LAYANAN AKTIF (SCROLL) & JADWAL KEMBALI -->
+          <!-- KOLOM KIRI: RINCIAN LAYANAN AKTIF (SCROLL) & JADWAL KEMBALI + IKON KALENDER -->
           <div class="md:col-span-6 bg-[#E8BDBD] rounded-2xl p-3.5 flex flex-col justify-between gap-3">
             <div id="mchCardFilledFieldsWrap" class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5 flex-1 flex flex-col">
               <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-pink-100">
@@ -1115,26 +1115,28 @@
               <div id="mchCardFilledFieldsList" class="max-h-64 overflow-y-auto pr-1 space-y-1.5 divide-y divide-dotted divide-slate-200 flex-1"></div>
             </div>
 
-            <div id="mchCardFooterInfo" class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-bold uppercase text-slate-500">Jadwal Kembali Berikutnya:</span>
-                <span id="mchCardTglKembali" class="font-extrabold text-kbPinkDark">...</span>
+            <div id="mchCardFooterInfo" class="bg-white rounded-2xl p-3 text-[11px] flex items-center justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="text-[10px] font-extrabold uppercase text-slate-500">Jadwal Kembali Berikutnya:</div>
+                <div id="mchCardTglKembali" class="font-extrabold text-sm text-slate-900">...</div>
+                <div id="mchCardNominalWrap" class="hidden text-[11px] font-bold text-kbPinkDark">
+                  Biaya: <span id="mchCardNominal">...</span>
+                </div>
               </div>
-              <div id="mchCardNominalWrap" class="hidden flex items-center justify-between gap-2 pt-1 border-t border-dotted border-slate-200">
-                <span class="text-[10px] font-bold uppercase text-slate-500">Biaya / Tarif:</span>
-                <span id="mchCardNominal" class="font-extrabold text-slate-800">...</span>
+              <div class="w-11 h-11 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-kbMagenta shrink-0">
+                <i class="fa-solid fa-calendar-check text-lg"></i>
               </div>
             </div>
           </div>
 
-          <!-- KOLOM KANAN: LOGO, IDENTITAS BIDAN, BADGE & BIODATA -->
+          <!-- KOLOM KANAN: LOGO + BIDAN + IKON KIRI/KANAN + BADGE + BIODATA -->
           <div class="md:col-span-6 bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
-            <div class="p-3.5 border-b border-pink-100 flex items-center gap-3 text-left">
+            <div class="p-3.5 border-b border-pink-100 flex items-center gap-3">
               <div id="mchCardLogoBox" class="w-14 h-14 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center shrink-0 overflow-hidden p-1">
                 <img id="mchCardLogoImg" src="" alt="Logo Bidan" class="w-full h-full object-contain hidden">
                 <i id="mchCardLogoIcon" class="fa-solid fa-heart-pulse text-2xl text-kbMagenta"></i>
               </div>
-              <div class="flex-1 min-w-0 text-center sm:text-left">
+              <div class="flex-1 min-w-0 text-center">
                 <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
                 <div id="mchCardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5 truncate">Praktik Bidan</div>
                 <p id="mchCardBidanAlamat" class="text-[11px] font-semibold text-slate-600 mt-0.5 leading-snug">...</p>
@@ -1142,13 +1144,31 @@
               </div>
             </div>
 
-            <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between gap-3">
-              <div class="flex justify-center">
-                <span id="mchCardBadgeTitle" class="bg-kbMagenta text-white font-extrabold text-[11px] py-1.5 px-4 rounded-full tracking-wide text-center">
-                  KARTU PEMERIKSAAN KEHAMILAN (ANC)
-                </span>
+            <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+              <!-- Baris Aksen Kiri & Kanan Seperti Kartu KB -->
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
+                    <i class="fa-solid fa-person-pregnant text-base"></i>
+                  </div>
+                  <span class="text-[9px] font-extrabold uppercase text-kbPinkDark">Bumil &amp; KIA</span>
+                </div>
+
+                <div class="flex-1 text-center">
+                  <span id="mchCardBadgeTitle" class="inline-block bg-kbMagenta text-white font-extrabold text-[10px] sm:text-[11px] py-1.5 px-3.5 rounded-full tracking-wide">
+                    KARTU PEMERIKSAAN KEHAMILAN (ANC)
+                  </span>
+                </div>
+
+                <div class="flex flex-col items-center gap-1">
+                  <div class="w-10 h-10 rounded-2xl bg-white border border-pink-200 flex items-center justify-center text-kbMagenta shadow-xs">
+                    <i class="fa-solid fa-baby text-base"></i>
+                  </div>
+                  <span class="text-[9px] font-extrabold uppercase text-kbPinkDark">Persalinan</span>
+                </div>
               </div>
 
+              <!-- Biodata Ibu & Suami -->
               <div class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
                 <div class="flex items-start gap-1">
                   <span class="w-24 font-bold text-slate-700 shrink-0">Nama Ibu</span>
@@ -5934,103 +5954,163 @@ function tambahPasienBumil() {
     ctx.restore();
   }
 
-  function exportJpegFromSnapshot(snap) {
+function exportJpegFromSnapshot(snap) {
     const width = 1280;
-    const height = 760;
+    const height = 820;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    ctx.fillStyle = '#db2777';
+    ctx.fillStyle = '#fce7f3';
     ctx.fillRect(0, 0, width, height);
 
-    const pad = 28;
+    ctx.fillStyle = '#db2777';
+    roundRectPath(ctx, 18, 18, width - 36, height - 36, 28);
+    ctx.fill();
+
+    const pad = 36;
     const gap = 24;
     const colW = (width - pad * 2 - gap) / 2;
     const colH = height - pad * 2;
 
-    ctx.fillStyle = '#E8BDBD';
-    ctx.fillRect(pad, pad, colW, colH);
-
+    // KOLOM KIRI: Rincian Layanan + Jadwal Kembali + Ikon Kalender
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(pad + 16, pad + 16, colW - 32, colH - 128);
+    roundRectPath(ctx, pad, pad, colW, colH, 22);
+    ctx.fill();
+
+    const listBoxH = colH - 122;
+    ctx.fillStyle = '#fdf2f8';
+    ctx.strokeStyle = '#fbcfe8';
+    ctx.lineWidth = 1.5;
+    roundRectPath(ctx, pad + 14, pad + 14, colW - 28, listBoxH, 16);
+    ctx.fill();
+    ctx.stroke();
 
     ctx.fillStyle = '#9d174d';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText('RINCIAN DATA LAYANAN AKTIF', pad + 30, pad + 44);
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText('RINCIAN DATA LAYANAN AKTIF', pad + 28, pad + 40);
 
-    let yLeft = pad + 72;
-    for (const row of snap.serviceRows) {
-      if (yLeft > pad + colH - 144) break;
+    let yLeft = pad + 64;
+    const maxRowBottom = pad + listBoxH - 14;
+    for (let i = 0; i < snap.serviceRows.length; i++) {
+      const row = snap.serviceRows[i];
+      if (yLeft > maxRowBottom) break;
+
+      const startY = yLeft;
       ctx.fillStyle = '#334155';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(`${row.label}:`, pad + 30, yLeft);
+      ctx.font = 'bold 12.5px sans-serif';
+      ctx.fillText(row.label, pad + 28, startY);
+
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(':', pad + 168, startY);
 
       ctx.fillStyle = row.isEmpty ? '#94a3b8' : '#0f172a';
-      ctx.font = row.isEmpty ? 'italic 13px sans-serif' : '600 13px sans-serif';
-      yLeft = wrapCanvasText(ctx, row.value, pad + 185, yLeft, colW - 230, 18) + 4;
+      ctx.font = '600 12.5px sans-serif';
+      const nextY = wrapCanvasText(ctx, row.value, pad + 182, startY, colW - 224, 16.5);
+
+      if (i < snap.serviceRows.length - 1 && nextY < maxRowBottom - 4) {
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad + 28, nextY - 2);
+        ctx.lineTo(pad + colW - 28, nextY - 2);
+        ctx.stroke();
+      }
+
+      yLeft = nextY + 5;
     }
 
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(pad + 16, pad + colH - 96, colW - 32, 80);
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.fillText('JADWAL KEMBALI BERIKUTNYA:', pad + 30, pad + colH - 66);
-    ctx.fillStyle = '#be185d';
-    ctx.font = 'bold 16px sans-serif';
-    ctx.fillText(snap.tglKembali, pad + 30, pad + colH - 40);
+    const footerBoxY = pad + colH - 94;
+    ctx.fillStyle = '#fdf2f8';
+    ctx.strokeStyle = '#f9a8d4';
+    ctx.lineWidth = 1.5;
+    roundRectPath(ctx, pad + 14, footerBoxY, colW - 28, 80, 16);
+    ctx.fill();
+    ctx.stroke();
 
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('JADWAL KEMBALI BERIKUTNYA:', pad + 28, footerBoxY + 27);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(snap.tglKembali, pad + 28, footerBoxY + 54);
+
+    // Kotak ikon kalender di kanan bawah kiri
+    const calX = pad + colW - 84;
+    const calY = footerBoxY + 16;
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#f9a8d4';
+    roundRectPath(ctx, calX, calY, 48, 48, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#db2777';
+    roundRectPath(ctx, calX + 12, calY + 14, 24, 22, 4);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(calX + 15, calY + 20, 18, 13);
+
+    // KOLOM KANAN: Logo + Bidan + Badge + Biodata
     const rightX = pad + colW + gap;
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(rightX, pad, colW, colH);
+    roundRectPath(ctx, rightX, pad, colW, colH, 22);
+    ctx.fill();
 
     const logoCfg = snap.logoCfg || { mode: 'heart', dataUrl: '' };
     const finishDrawing = (customImg) => {
       if (customImg) {
         ctx.save();
         ctx.fillStyle = '#fdf2f8';
-        ctx.fillRect(rightX + 24, pad + 22, 72, 72);
+        roundRectPath(ctx, rightX + 20, pad + 18, 76, 76, 18);
+        ctx.fill();
         const scale = Math.min(64 / customImg.width, 64 / customImg.height, 1);
         const dw = Math.max(1, Math.round(customImg.width * scale));
         const dh = Math.max(1, Math.round(customImg.height * scale));
-        ctx.drawImage(customImg, rightX + 28 + Math.round((64 - dw) / 2), pad + 26 + Math.round((64 - dh) / 2), dw, dh);
+        ctx.drawImage(customImg, rightX + 26 + Math.round((64 - dw) / 2), pad + 24 + Math.round((64 - dh) / 2), dw, dh);
         ctx.restore();
       } else {
-        drawPresetEmblemOnCanvas(ctx, logoCfg.mode, rightX + 60, pad + 58);
+        drawPresetEmblemOnCanvas(ctx, logoCfg.mode, rightX + 58, pad + 56);
       }
 
       const infoX = rightX + 112;
-      const infoW = colW - 132;
+      const infoW = colW - 134;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('BIDAN', infoX, pad + 40);
+      ctx.fillText('BIDAN', infoX, pad + 38);
 
       ctx.font = 'bold 14px sans-serif';
-      ctx.fillText(snap.bidanNama, infoX, pad + 62);
+      ctx.fillText(snap.bidanNama, infoX, pad + 60);
 
       ctx.fillStyle = '#475569';
       ctx.font = '12px sans-serif';
-      const addrEndY = wrapCanvasText(ctx, snap.bidanAlamat.replace(/\n/g, ' '), infoX, pad + 82, infoW, 16);
+      const addrEndY = wrapCanvasText(ctx, snap.bidanAlamat.replace(/\n/g, ' '), infoX, pad + 80, infoW, 16);
 
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 12px sans-serif';
       ctx.fillText(`WA/Telp: ${snap.bidanWa}`, infoX, Math.max(pad + 124, addrEndY + 4));
 
+      const pastelY = pad + 152;
+      const pastelH = colH - 166;
       ctx.fillStyle = '#E8BDBD';
-      ctx.fillRect(rightX + 16, pad + 156, colW - 32, colH - 172);
+      roundRectPath(ctx, rightX + 14, pastelY, colW - 28, pastelH, 18);
+      ctx.fill();
 
+      // Badge layanan
       ctx.fillStyle = '#db2777';
-      ctx.fillRect(rightX + 44, pad + 176, colW - 88, 36);
+      roundRectPath(ctx, rightX + 74, pastelY + 20, colW - 148, 36, 18);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(snap.badge, rightX + colW / 2, pad + 199);
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(snap.badge, rightX + colW / 2, pastelY + 43);
 
+      // Kotak biodata putih
+      const bioBoxY = pastelY + 74;
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(rightX + 32, pad + 232, colW - 64, 210);
+      roundRectPath(ctx, rightX + 28, bioBoxY, colW - 56, 224, 18);
+      ctx.fill();
       ctx.textAlign = 'left';
 
       const bioRows = [
@@ -6039,25 +6119,38 @@ function tambahPasienBumil() {
         ['No. WA', snap.waPasien],
         ['Tanggal Periksa', snap.tglPeriksa]
       ];
-      let bioY = pad + 266;
-      for (const [lbl, val] of bioRows) {
+      let bioY = bioBoxY + 38;
+      for (let idx = 0; idx < bioRows.length; idx++) {
+        const [lbl, val] = bioRows[idx];
         ctx.fillStyle = '#334155';
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillText(`${lbl}`, rightX + 48, bioY);
-        ctx.fillText(':', rightX + 172, bioY);
+        ctx.font = 'bold 13.5px sans-serif';
+        ctx.fillText(lbl, rightX + 44, bioY);
+        ctx.fillText(':', rightX + 168, bioY);
 
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 14px sans-serif';
-        ctx.fillText(val, rightX + 188, bioY);
-        bioY += 44;
+        ctx.font = idx === 0 ? 'bold 14px sans-serif' : '600 13.5px sans-serif';
+        ctx.fillText(val, rightX + 184, bioY);
+
+        if (idx < bioRows.length - 1) {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath();
+          ctx.moveTo(rightX + 184, bioY + 10);
+          ctx.lineTo(rightX + colW - 44, bioY + 10);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        bioY += 50;
       }
 
+      const pillY = pad + colH - 64;
       ctx.fillStyle = '#db2777';
-      ctx.fillRect(rightX + 32, pad + colH - 68, colW - 64, 34);
+      roundRectPath(ctx, rightX + 28, pillY, colW - 56, 34, 12);
+      ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.textAlign = 'center';
       ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('Kartu Digital - Harap Disimpan / Dibawa Saat Periksa', rightX + colW / 2, pad + colH - 46);
+      ctx.fillText('Kartu Digital - Harap Disimpan / Dibawa Saat Periksa', rightX + colW / 2, pillY + 21);
 
       const safeName = (snap.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
       const link = document.createElement('a');
@@ -6075,7 +6168,6 @@ function tambahPasienBumil() {
       finishDrawing(null);
     }
   }
-
   function downloadCardAsJpeg() {
     renderMchDigitalCard();
     if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
