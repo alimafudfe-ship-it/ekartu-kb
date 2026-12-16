@@ -1407,7 +1407,7 @@
                     </div>
                   </div>
 
-                  <!-- Kotak Biodata -->
+<!-- Kotak Biodata -->
                   <div class="bg-white rounded-2xl p-3 text-[11px] space-y-2">
                     <div data-capture-bio-row="true" class="flex items-center gap-1">
                       <span class="w-22 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
@@ -1429,6 +1429,9 @@
                       <span class="font-bold">:</span>
                       <span id="cardPasienAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5 leading-snug">Kp. Sawah RT 03/04, Ciputat</span>
                     </div>
+
+                    <!-- Field dinamis khusus data Bumil & Persalinan yang terisi -->
+                    <div id="cardMchDynamicFields" class="hidden space-y-1.5 pt-1.5 border-t border-dashed border-slate-300"></div>
                   </div>
 
                   <!-- Pita Footer -->
@@ -5283,6 +5286,195 @@ function tambahPasienBumil() {
   const firstInput = wrapper.querySelector('input');
   if (firstInput) firstInput.focus();
 }
+</script>
+<script>
+(() => {
+  const MCH_FIELD_LABELS = {
+    ancNoReg: 'No. Reg ANC',
+    ancUmur: 'Umur Ibu',
+    ancTb: 'Tinggi Badan',
+    ancLila: 'LiLA',
+    ancAlamatDesa: 'Alamat / Desa',
+    ancPosyandu: 'Posyandu',
+    ancKeluhan: 'Keluhan ANC',
+    ancGpa: 'GPA',
+    ancHpht: 'HPHT',
+    ancHpl: 'HPL',
+    ancUk: 'Usia Kehamilan',
+    ancRiwayatObstetri: 'Riwayat Obstetri',
+    ancRiwayatKb: 'Riwayat KB',
+    ancTensi: 'TD (ANC)',
+    ancBb: 'BB (ANC)',
+    ancTfu: 'TFU (ANC)',
+    ancDjj: 'DJJ',
+    ancLabKhusus: 'Lab / Khusus',
+    ancEdukasi: 'Edukasi ANC',
+    ancResikoTinggi: 'Risiko Tinggi',
+    delUmurPasutri: 'Umur Pasutri',
+    delGpa: 'GPA Persalinan',
+    delHpht: 'HPHT Persalinan',
+    delHpl: 'HPL Persalinan',
+    delScore: 'Skor Risiko',
+    delTfu: 'TFU Persalinan',
+    delAlamat: 'Alamat Persalinan',
+    delJamLahir: 'Jam Lahir',
+    delJkBayi: 'JK Bayi',
+    delBbBayi: 'BB Bayi',
+    delPbBayi: 'PB Bayi',
+    delTerapi: 'Terapi Persalinan',
+    delKondisiIbu: 'Kondisi Ibu & Bayi',
+    pncKunjungan: 'Kunjungan Nifas',
+    pncKeluhan: 'Keluhan Nifas',
+    pncTtv: 'TTV Nifas',
+    pncLaktasi: 'Laktasi / ASI',
+    pncPayudara: 'Payudara',
+    pncAbdomen: 'Abdomen / TFU',
+    pncGenetalia: 'Genetalia / Lochea',
+    pncEliminasi: 'Eliminasi',
+    pncAssessment: 'Assessment Nifas',
+    pncCatatan: 'Catatan Nifas',
+    babyNoReg: 'No. Reg Bayi',
+    babyNama: 'Nama Bayi',
+    babyKnKe: 'Kunjungan Bayi',
+    babyLahirInfo: 'Info Lahir Bayi',
+    babyBb: 'BB Bayi',
+    babyPb: 'PB Bayi',
+    babyLk: 'LK Bayi',
+    babyVital: 'Vital Bayi',
+    babyTaliPusat: 'Tali Pusat & ASI',
+    babyImunisasi: 'Imunisasi Bayi',
+    babyCatatan: 'Catatan Bayi',
+    babyTandaBahaya: 'Tanda Bahaya Bayi',
+    mchTglKembali: 'Jadwal Kembali',
+    mchNominal: 'Biaya / Tarif'
+  };
+
+  function getActiveMchValues() {
+    const filled = [];
+    for (const [id, label] of Object.entries(MCH_FIELD_LABELS)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const val = (el.value || '').trim();
+      if (!val || val === '-') continue;
+      filled.push({ id, label, value: val });
+    }
+    return filled;
+  }
+
+  function isMchContextActive() {
+    const wrapper = document.getElementById('pillar-persalinan-wrapper');
+    if (wrapper && !wrapper.classList.contains('hidden') && wrapper.offsetParent !== null) {
+      return true;
+    }
+
+    const namaInput = (document.getElementById('mchNamaIbu')?.value || '').trim();
+    if (namaInput) return true;
+
+    const raw = localStorage.getItem('ekartu_kb_app_v14');
+    if (!raw) return false;
+    try {
+      const state = JSON.parse(raw);
+      const p = state.activePreset && state.patients ? state.patients[state.activePreset] : null;
+      const textCheck = `${p?.jenisKb || ''} ${(p?.history || []).map(h => h.jenisKb || '').join(' ')}`;
+      return /kehamilan|anc|persalinan|bersalin|nifas|pnc|bayi|kia|bumil/i.test(textCheck);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setNamaRowLabel(isMch) {
+    const rows = document.querySelectorAll('#digitalCardCapture [data-capture-bio-row="true"]');
+    rows.forEach(row => {
+      const firstSpan = row.querySelector('span');
+      if (!firstSpan) return;
+      const txt = firstSpan.textContent.trim();
+      if (txt === 'Nama Akseptor' || txt === 'Nama Ibu') {
+        firstSpan.textContent = isMch ? 'Nama Ibu' : 'Nama Akseptor';
+      }
+    });
+  }
+
+  function syncDynamicMchCard() {
+    const dynamicBox = document.getElementById('cardMchDynamicFields');
+    if (!dynamicBox) return;
+
+    const mchActive = isMchContextActive();
+    setNamaRowLabel(mchActive);
+
+    const extraFields = getActiveMchValues();
+    const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim();
+    const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim();
+    const waIbu = (document.getElementById('mchWa')?.value || '').trim();
+    const alamatMch = (document.getElementById('ancAlamatDesa')?.value || document.getElementById('delAlamat')?.value || '').trim();
+
+    const pillTexts = [...document.querySelectorAll('#digitalCardCapture [data-capture-pill-text="true"]')];
+    const titlePill = pillTexts.find(el => /KARTU AKSEPTOR KB|KARTU BUMIL|KARTU PERSALINAN|KARTU NIFAS|KARTU BAYI/i.test(el.textContent));
+    const historyTitle = document.getElementById('cardHistoryTitle');
+    const waFileEl = document.getElementById('waAttachmentFileName');
+
+    if (mchActive) {
+      if (namaIbu && document.getElementById('cardPasienNama')) {
+        document.getElementById('cardPasienNama').textContent = namaIbu;
+      }
+      if (namaSuami && document.getElementById('cardPasienSuami')) {
+        document.getElementById('cardPasienSuami').textContent = namaSuami;
+      }
+      if (alamatMch && document.getElementById('cardPasienAlamat')) {
+        document.getElementById('cardPasienAlamat').textContent = alamatMch;
+      }
+      if (waIbu && document.getElementById('waRecipientLabel')) {
+        document.getElementById('waRecipientLabel').textContent = `Tujuan: ${waIbu}`;
+      }
+
+      const hasDelivery = extraFields.some(f => f.id.startsWith('del'));
+      const hasPnc = extraFields.some(f => f.id.startsWith('pnc'));
+      const hasBaby = extraFields.some(f => f.id.startsWith('baby'));
+
+      let cardBadge = 'KARTU BUMIL & KIA';
+      if (hasDelivery) cardBadge = 'KARTU PERSALINAN & KIA';
+      else if (hasPnc) cardBadge = 'KARTU NIFAS (PNC) & KIA';
+      else if (hasBaby) cardBadge = 'KARTU BAYI & KIA';
+
+      if (titlePill) titlePill.textContent = cardBadge;
+      if (historyTitle) historyTitle.textContent = 'Riwayat Kunjungan & Layanan';
+      if (waFileEl) waFileEl.textContent = 'Kartu_Bumil_Persalinan_Pasien.jpg';
+
+      const shown = extraFields.slice(0, 8);
+      if (shown.length > 0) {
+        dynamicBox.classList.remove('hidden');
+        dynamicBox.innerHTML = shown.map(item => `
+          <div data-capture-bio-row="true" class="flex items-start gap-1">
+            <span class="w-22 font-bold text-slate-700 shrink-0">${item.label}</span>
+            <span class="font-bold">:</span>
+            <span class="font-semibold text-slate-800 border-b border-dotted border-slate-300 flex-1 pb-0.5 leading-snug">${item.value}</span>
+          </div>
+        `).join('');
+      } else {
+        dynamicBox.classList.add('hidden');
+        dynamicBox.innerHTML = '';
+      }
+    } else {
+      if (titlePill) titlePill.textContent = 'KARTU AKSEPTOR KB';
+      if (historyTitle) historyTitle.textContent = 'Riwayat Kunjungan KB';
+      if (waFileEl) waFileEl.textContent = 'Kartu_Akseptor_KB_Pasien.jpg';
+      dynamicBox.classList.add('hidden');
+      dynamicBox.innerHTML = '';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', syncDynamicMchCard);
+  document.addEventListener('input', e => {
+    if (e.target && e.target.closest('#mchExamForm')) syncDynamicMchCard();
+  });
+  document.addEventListener('change', e => {
+    if (e.target && (e.target.closest('#mchExamForm') || e.target.closest('#pillar-persalinan-wrapper'))) {
+      syncDynamicMchCard();
+    }
+  });
+  document.addEventListener('click', () => {
+    setTimeout(syncDynamicMchCard, 60);
+  });
+})();
 </script>
 </body>
 </html>
