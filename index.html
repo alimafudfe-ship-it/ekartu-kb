@@ -4445,22 +4445,68 @@ async function downloadCardAsJpeg() {
 
     try {
       const canvas = await html2canvas(cardEl, {
-        scale: 2,
+        scale: 3, // Lebih tajam untuk teks kecil
         useCORS: true,
         allowTaint: true,
-        backgroundColor: '#FFF5F8',
+        backgroundColor: null, // Agar sudut rounded-3xl tidak menyisakan kotak putih pucat di pojok
         onclone: (clonedDoc) => {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
-          if (clonedCard) {
-            clonedCard.querySelectorAll('.overflow-y-auto, .max-h-64').forEach((box) => {
-              box.style.maxHeight = 'none';
-              box.style.overflow = 'visible';
+          if (!clonedCard) return;
+
+          // 1. Paksa ukuran & layout kartu 2 kolom proporsional (meski diunduh dari HP)
+          clonedCard.style.width = '920px';
+          clonedCard.style.maxWidth = '920px';
+          clonedCard.style.margin = '0';
+
+          const mainGrid = clonedCard.firstElementChild;
+          if (mainGrid) {
+            mainGrid.style.display = 'grid';
+            mainGrid.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
+            mainGrid.style.gap = '12px';
+            mainGrid.style.alignItems = 'stretch';
+          }
+
+          // 2. Sembunyikan petunjuk UI seperti "Gulir bila panjang"
+          clonedCard.querySelectorAll('.export-hide').forEach((el) => {
+            el.style.display = 'none';
+          });
+          clonedCard.querySelectorAll('span').forEach((el) => {
+            if (el.textContent.trim().toLowerCase() === 'gulir bila panjang') {
+              el.style.display = 'none';
+            }
+          });
+
+          // 3. Buka scroll daftar kiri & tata jadi 2 kolom agar kartu ringkas (tidak melar ke bawah)
+          const fieldsList = clonedCard.querySelector('#mchCardFilledFieldsList');
+          if (fieldsList) {
+            fieldsList.style.maxHeight = 'none';
+            fieldsList.style.overflow = 'visible';
+            fieldsList.style.display = 'grid';
+            fieldsList.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+            fieldsList.style.columnGap = '12px';
+            fieldsList.style.rowGap = '4px';
+
+            // Rapikan border item dalam mode 2 kolom
+            Array.from(fieldsList.children).forEach((item) => {
+              item.style.borderTop = 'none';
+              item.style.borderBottom = '1px dotted #cbd5e1';
+              item.style.paddingTop = '2px';
+              item.style.paddingBottom = '3px';
             });
+          }
+
+          // 4. Pastikan nama bidan tidak terpotong (truncate) saat ekspor
+          const bidanNama = clonedCard.querySelector('#mchCardBidanNama');
+          if (bidanNama) {
+            bidanNama.style.whiteSpace = 'normal';
+            bidanNama.style.overflow = 'visible';
+            bidanNama.style.textOverflow = 'clip';
           }
         }
       });
 
-      const safeName = String(latestCardSnapshot?.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const rawNama = String(latestCardSnapshot?.namaIbu || '').trim();
+      const safeName = rawNama ? rawNama.replace(/[^a-zA-Z0-9_-]+/g, '_') : 'Pasien';
       const link = document.createElement('a');
       link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
       link.href = canvas.toDataURL('image/jpeg', 0.95);
