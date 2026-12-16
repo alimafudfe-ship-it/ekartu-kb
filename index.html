@@ -4875,7 +4875,7 @@ function getKopDanTtdBidan() {
   const namaBidan =
     fromBidan('nama', 'name', 'midwifeName', 'namaBidan', 'bidanName') ||
     pickDom('profMidwifeName', 'midwifeName', 'namaBidan', 'cardMidwifeName') ||
-    'Bidan Pemeriksa';
+    '';
 
   const namaKlinik =
     fromBidan('klinik', 'namaKlinik', 'clinicName', 'praktik', 'namaPraktik', 'pmb', 'pmbName', 'fb') ||
@@ -5040,7 +5040,7 @@ function buatPesanWaLengkap(data) {
     `Dikeluarkan pada: ${tglSurat}`,
     '',
     'Hormat kami,',
-    'Bidan Pemeriksa,',
+    '',
     '',
     '_(ttd)_',
     `*${kop.namaBidan}*`,
