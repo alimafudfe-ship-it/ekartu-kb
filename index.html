@@ -6061,37 +6061,23 @@ function exportJpegFromSnapshot(snap) {
       const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
       if (!clonedCard) return;
 
-      // Kunci lebar agar rasio 2 kolom tetap konsisten meski diunduh dari HP
-      const isMobile = window.innerWidth < 768;
-      if (isMobile) {
-        clonedCard.style.width = '880px';
-        clonedCard.style.maxWidth = '880px';
-        const mainGrid = clonedCard.firstElementChild;
-        if (mainGrid) {
-          mainGrid.style.display = 'grid';
-          mainGrid.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
-          mainGrid.style.gap = '14px';
-          mainGrid.style.alignItems = 'stretch';
-        }
-      }
-
       // Sembunyikan teks "Gulir bila panjang" & elemen .export-hide
       clonedCard.querySelectorAll('.export-hide').forEach((el) => {
         el.style.display = 'none';
       });
-      clonedCard.querySelectorAll('span').forEach((el) => {
-        if (el.textContent.trim().toLowerCase() === 'gulir bila panjang') {
+      clonedCard.querySelectorAll('span, small, div').forEach((el) => {
+        if (el.children.length === 0 && el.textContent.trim().toLowerCase() === 'gulir bila panjang') {
           el.style.display = 'none';
         }
       });
 
-      // Buka tinggi scroll agar seluruh data yang tampil ikut terekam utuh
+      // Buka scroll agar tinggi kartu mengikuti seluruh data yang tampil
       clonedCard.querySelectorAll('.overflow-y-auto, .max-h-64, .max-h-60').forEach((box) => {
         box.style.maxHeight = 'none';
         box.style.overflow = 'visible';
       });
 
-      // Cegah nama bidan terpotong atau berubah gaya hurufnya
+      // Pastikan nama bidan tampil penuh tanpa terpotong
       const bidanNama = clonedCard.querySelector('#mchCardBidanNama');
       if (bidanNama) {
         bidanNama.style.whiteSpace = 'normal';
@@ -6116,7 +6102,6 @@ function exportJpegFromSnapshot(snap) {
     alert('Gagal mengunduh kartu JPEG.');
   });
 }
-
   function downloadCardAsJpeg() {
     renderMchDigitalCard();
     if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
