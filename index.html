@@ -5796,62 +5796,41 @@ function tambahPasienBumil() {
     } catch (_) {}
   }
 
-function applyLogoToUi(logoCfg) {
-  const mode = PRESET_ICONS[logoCfg?.mode] ? logoCfg.mode : 'heart';
-  const dataUrl = logoCfg?.dataUrl || '';
-  const iconClass = PRESET_ICONS[mode];
+  function applyLogoToUi(logoCfg) {
+    const mode = PRESET_ICONS[logoCfg?.mode] ? logoCfg.mode : 'heart';
+    const dataUrl = logoCfg?.dataUrl || '';
+    const iconClass = PRESET_ICONS[mode];
 
-  const cardImg = document.getElementById('mchCardLogoImg');
-  const cardIcon = document.getElementById('mchCardLogoIcon');
-  const thumbImg = document.getElementById('mchLogoPreviewThumb');
-  const thumbBadge = document.getElementById('mchLogoDefaultBadge');
-  const selectEl = document.getElementById('mchPresetLogoSelect');
+    const cardImg = document.getElementById('mchCardLogoImg');
+    const cardIcon = document.getElementById('mchCardLogoIcon');
+    const thumbImg = document.getElementById('mchLogoPreviewThumb');
+    const thumbBadge = document.getElementById('mchLogoDefaultBadge');
 
-  if (selectEl) {
-    selectEl.value = dataUrl ? 'custom' : mode;
-  }
+    document.querySelectorAll('.mch-preset-btn').forEach(btn => {
+      const isActive = !dataUrl && btn.dataset.logoPreset === mode;
+      btn.className = isActive
+        ? 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition'
+        : 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition';
+    });
 
-  document.querySelectorAll('.mch-preset-btn').forEach(btn => {
-    const isActive = !dataUrl && btn.dataset.logoPreset === mode;
-    btn.className = isActive
-      ? 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition'
-      : 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition';
-  });
-
-  if (dataUrl) {
-    if (cardImg) {
-      cardImg.src = dataUrl;
-      cardImg.classList.remove('hidden');
-    }
-    if (cardIcon) {
-      cardIcon.classList.add('hidden');
-    }
-    if (thumbImg) {
-      thumbImg.src = dataUrl;
-      thumbImg.classList.remove('hidden');
-    }
-    if (thumbBadge) {
-      thumbBadge.classList.add('hidden');
-    }
-  } else {
-    if (cardImg) {
-      cardImg.removeAttribute('src');
-      cardImg.classList.add('hidden');
-    }
-    if (cardIcon) {
-      cardIcon.className = `${iconClass} text-2xl text-kbMagenta`;
-      cardIcon.classList.remove('hidden');
-    }
-    if (thumbImg) {
-      thumbImg.removeAttribute('src');
-      thumbImg.classList.add('hidden');
-    }
-    if (thumbBadge) {
-      thumbBadge.innerHTML = `<i class="${iconClass}"></i>`;
-      thumbBadge.classList.remove('hidden');
+    if (dataUrl) {
+      if (cardImg) { cardImg.src = dataUrl; cardImg.classList.remove('hidden'); }
+      if (cardIcon) { cardIcon.classList.add('hidden'); }
+      if (thumbImg) { thumbImg.src = dataUrl; thumbImg.classList.remove('hidden'); }
+      if (thumbBadge) { thumbBadge.classList.add('hidden'); }
+    } else {
+      if (cardImg) { cardImg.removeAttribute('src'); cardImg.classList.add('hidden'); }
+      if (cardIcon) {
+        cardIcon.className = `${iconClass} text-2xl text-kbMagenta`;
+        cardIcon.classList.remove('hidden');
+      }
+      if (thumbImg) { thumbImg.removeAttribute('src'); thumbImg.classList.add('hidden'); }
+      if (thumbBadge) {
+        thumbBadge.innerHTML = `<i class="${iconClass}"></i>`;
+        thumbBadge.classList.remove('hidden');
+      }
     }
   }
-}
 
   function findMchPatientRecord(appData) {
     const patients = appData.patients || {};
@@ -5930,7 +5909,6 @@ function applyLogoToUi(logoCfg) {
     ctx.stroke();
 
     ctx.fillStyle = '#db2777';
-    ctx.strokeStyle = '#db2777';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
@@ -5973,7 +5951,6 @@ function applyLogoToUi(logoCfg) {
     const colW = (width - pad * 2 - gap) / 2;
     const colH = height - pad * 2;
 
-    // Kolom Kiri
     ctx.fillStyle = '#E8BDBD';
     ctx.fillRect(pad, pad, colW, colH);
 
@@ -6005,7 +5982,6 @@ function applyLogoToUi(logoCfg) {
     ctx.font = 'bold 16px sans-serif';
     ctx.fillText(snap.tglKembali, pad + 30, pad + colH - 40);
 
-    // Kolom Kanan
     const rightX = pad + colW + gap;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(rightX, pad, colW, colH);
@@ -6043,7 +6019,6 @@ function applyLogoToUi(logoCfg) {
       ctx.font = 'bold 12px sans-serif';
       ctx.fillText(`WA/Telp: ${snap.bidanWa}`, infoX, Math.max(pad + 124, addrEndY + 4));
 
-      // Area pastel kanan
       ctx.fillStyle = '#E8BDBD';
       ctx.fillRect(rightX + 16, pad + 156, colW - 32, colH - 172);
 
@@ -6102,12 +6077,12 @@ function applyLogoToUi(logoCfg) {
   }
 
   function downloadCardAsJpeg() {
-    if (!latestCardSnapshot) renderMchDigitalCard();
+    renderMchDigitalCard();
     if (latestCardSnapshot) exportJpegFromSnapshot(latestCardSnapshot);
   }
 
   function printCardAsPdf() {
-    if (!latestCardSnapshot) renderMchDigitalCard();
+    renderMchDigitalCard();
     const snap = latestCardSnapshot;
     if (!snap) return;
 
@@ -6306,20 +6281,64 @@ function applyLogoToUi(logoCfg) {
     waPreviewEl.textContent = waLines.join('\n');
   }
 
-  function bindCardControls() {
-    applyLogoToUi(getLogoConfig(getAppData()));
-    renderMchDigitalCard();
+  document.addEventListener('click', e => {
+    const presetBtn = e.target.closest('.mch-preset-btn');
+    if (presetBtn) {
+      e.preventDefault();
+      const chosen = presetBtn.dataset.logoPreset;
+      if (PRESET_ICONS[chosen]) {
+        const cfg = { mode: chosen, dataUrl: '' };
+        saveLogoConfig(cfg);
+        applyLogoToUi(cfg);
+        renderMchDigitalCard();
+      }
+      return;
+    }
 
-    ['btnMchPrintPdf', 'btnMchPrintPdfBottom'].forEach(id => {
-      document.getElementById(id)?.addEventListener('click', printCardAsPdf);
-    });
+    if (e.target.closest('#btnMchResetLogo')) {
+      e.preventDefault();
+      const cfg = { mode: 'heart', dataUrl: '' };
+      saveLogoConfig(cfg);
+      applyLogoToUi(cfg);
+      renderMchDigitalCard();
+      return;
+    }
 
-    ['btnMchDownloadJpeg', 'btnMchDownloadJpegBottom'].forEach(id => {
-      document.getElementById(id)?.addEventListener('click', downloadCardAsJpeg);
-    });
+    if (e.target.closest('#btnMchPrintPdf') || e.target.closest('#btnMchPrintPdfBottom')) {
+      e.preventDefault();
+      printCardAsPdf();
+      return;
+    }
 
-    document.getElementById('mchUploadLogoInput')?.addEventListener('change', e => {
-      const file = e.target.files?.[0];
+    if (e.target.closest('#btnMchDownloadJpeg') || e.target.closest('#btnMchDownloadJpegBottom')) {
+      e.preventDefault();
+      downloadCardAsJpeg();
+      return;
+    }
+
+    if (e.target.closest('#btnMchCopyCardWa')) {
+      e.preventDefault();
+      const text = document.getElementById('mchWaPreviewText')?.textContent || '';
+      if (!text) return;
+      navigator.clipboard?.writeText(text).then(() => {
+        const hint = document.getElementById('mchWaStatusHint');
+        if (hint) {
+          hint.classList.remove('hidden');
+          setTimeout(() => hint.classList.add('hidden'), 2000);
+        }
+      }).catch(() => {});
+      return;
+    }
+
+    if (e.target && (e.target.closest('#pillar-persalinan-wrapper') || e.target.closest('[data-patient-key]'))) {
+      setTimeout(renderMchDigitalCard, 80);
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const fileInput = e.target.closest('#mchUploadLogoInput');
+    if (fileInput) {
+      const file = fileInput.files && fileInput.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
@@ -6340,59 +6359,25 @@ function applyLogoToUi(logoCfg) {
         img.src = String(reader.result || '');
       };
       reader.readAsDataURL(file);
-    });
+      return;
+    }
 
-    document.getElementById('mchPresetLogoSelect')?.addEventListener('change', e => {
-      const chosen = e.target.value;
-      if (!PRESET_ICONS[chosen]) return;
-      const cfg = { mode: chosen, dataUrl: '' };
-      saveLogoConfig(cfg);
-      applyLogoToUi(cfg);
+    if (e.target && e.target.closest('#pillar-persalinan-wrapper')) {
       renderMchDigitalCard();
-    });
-
-    document.getElementById('btnMchResetLogo')?.addEventListener('click', () => {
-      const cfg = { mode: 'heart', dataUrl: '' };
-      saveLogoConfig(cfg);
-      applyLogoToUi(cfg);
-      renderMchDigitalCard();
-    });
-
-    document.getElementById('btnMchCopyCardWa')?.addEventListener('click', async () => {
-      const text = document.getElementById('mchWaPreviewText')?.textContent || '';
-      if (!text) return;
-      try {
-        await navigator.clipboard.writeText(text);
-        const hint = document.getElementById('mchWaStatusHint');
-        if (hint) {
-          hint.classList.remove('hidden');
-          setTimeout(() => hint.classList.add('hidden'), 2000);
-        }
-      } catch (_) {}
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindCardControls);
-  } else {
-    bindCardControls();
-  }
+    }
+  });
 
   document.addEventListener('input', e => {
     if (e.target && e.target.closest('#pillar-persalinan-wrapper')) {
       renderMchDigitalCard();
     }
   });
-  document.addEventListener('change', e => {
-    if (e.target && e.target.closest('#pillar-persalinan-wrapper')) {
-      renderMchDigitalCard();
-    }
-  });
-  document.addEventListener('click', e => {
-    if (e.target && (e.target.closest('#pillar-persalinan-wrapper') || e.target.closest('[data-patient-key]'))) {
-      setTimeout(renderMchDigitalCard, 80);
-    }
-  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderMchDigitalCard);
+  } else {
+    renderMchDigitalCard();
+  }
 })();
 </script>
 </body>
