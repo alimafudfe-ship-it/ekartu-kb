@@ -4543,21 +4543,81 @@ async function downloadCardAsJpeg() {
       labelEl.textContent = saved ? `Backup terakhir: ${saved}` : 'Belum ada backup';
     }
 
+let activeBackupScope = 'kb'; // 'kb' | 'bumil'
+
+    // Sesuaikan bagian ini dengan nama properti data Bumil di dalam `state` kamu
+    // Misalnya: return state.mchPatients || state.bumil || {};
+    function getBumilCollection(targetState = state) {
+      return targetState.mchPatients || targetState.bumil || {};
+    }
+
+    function setBumilCollection(targetState, incomingData) {
+      if (Object.prototype.hasOwnProperty.call(targetState, 'mchPatients') || !Object.prototype.hasOwnProperty.call(targetState, 'bumil')) {
+        targetState.mchPatients = incomingData;
+      } else {
+        targetState.bumil = incomingData;
+      }
+    }
+
+    function setBackupScope(scope) {
+      activeBackupScope = scope === 'bumil' ? 'bumil' : 'kb';
+      const btnKb = document.getElementById('toggleScopeKb');
+      const btnBumil = document.getElementById('toggleScopeBumil');
+      const isBumil = activeBackupScope === 'bumil';
+
+      if (btnKb) {
+        btnKb.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          !isBumil ? 'bg-kbPinkDark text-white' : 'text-slate-600 hover:bg-slate-100'
+        }`;
+      }
+      if (btnBumil) {
+        btnBumil.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+          isBumil ? 'bg-kbPinkDark text-white' : 'text-slate-600 hover:bg-slate-100'
+        }`;
+      }
+    }
+
+    function updateLastBackupLabel() {
+      const labelEl = document.getElementById('lastBackupTimestamp');
+      if (!labelEl) return;
+      const saved = localStorage.getItem(LAST_BACKUP_KEY);
+      labelEl.textContent = saved ? `Backup terakhir: ${saved}` : 'Belum ada backup';
+    }
+
     function exportBackupJson() {
       const now = new Date();
       const stamp = now.toISOString().slice(0, 10);
-      const payload = {
-        app: 'e-Kartu KB Bidan',
-        version: '1.5',
-        exportedAt: now.toISOString(),
-        data: state
-      };
+      const isBumil = activeBackupScope === 'bumil';
+
+      const payload = isBumil
+        ? {
+            app: 'e-Kartu KB Bidan',
+            version: '1.5',
+            scope: 'bumil',
+            exportedAt: now.toISOString(),
+            data: {
+              bidan: state.bidan || {},
+              bumilRecords: getBumilCollection(state)
+            }
+          }
+        : {
+            app: 'e-Kartu KB Bidan',
+            version: '1.5',
+            scope: 'kb',
+            exportedAt: now.toISOString(),
+            data: {
+              bidan: state.bidan || {},
+              patients: state.patients || {}
+            }
+          };
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `Backup_Data_Pasien_KB_${stamp}.json`;
+      link.download = isBumil
+        ? `Backup_Data_Bumil_Persalinan_${stamp}.json`
+        : `Backup_Data_Pasien_KB_${stamp}.json`;
       link.click();
       URL.revokeObjectURL(url);
 
@@ -4570,16 +4630,73 @@ async function downloadCardAsJpeg() {
       });
       localStorage.setItem(LAST_BACKUP_KEY, formattedTime);
       updateLastBackupLabel();
-      showToast('File backup (.JSON) berhasil diunduh!');
+      showToast(
+        isBumil
+          ? 'File backup Bumil & Persalinan (.JSON) berhasil diunduh!'
+          : 'File backup Kartu KB (.JSON) berhasil diunduh!'
+      );
     }
 
     function exportPatientsCsv() {
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const stamp = new Date().toISOString().slice(0, 10);
+
+      if (activeBackupScope === 'bumil') {
+        const headers = [
+          'Nama Ibu',
+          'Nama Suami',
+          'No WA',
+          'Alamat',
+          'Tanggal Periksa',
+          'Layanan',
+          'Tensi',
+          'BB (kg)',
+          'TFU',
+          'DJJ',
+          'Tanggal Kembali',
+          'Nominal Bayar (Rp)'
+        ];
+        const rows = [headers.join(',')];
+        const source = getBumilCollection(state);
+        const list = Array.isArray(source) ? source : Object.values(source || {});
+
+        list.forEach((item) => {
+          const hist = Array.isArray(item?.history) && item.history.length ? item.history : [item || {}];
+          hist.forEach((h) => {
+            rows.push(
+              [
+                esc(item?.namaIbu || item?.nama || ''),
+                esc(item?.namaSuami || item?.suami || ''),
+                esc(item?.wa || ''),
+                esc((item?.alamat || '').replace(/\n+/g, ' ')),
+                esc(h?.tanggal || item?.tglPeriksa || ''),
+                esc(h?.layanan || h?.jenisLayanan || item?.layanan || ''),
+                esc(h?.tensi || item?.tensi || ''),
+                esc(h?.bb || item?.bb || ''),
+                esc(h?.tfu || item?.tfu || ''),
+                esc(h?.djj || item?.djj || ''),
+                esc(h?.kembali || item?.tglKembali || ''),
+                esc(Number(h?.nominal ?? item?.nominal) || 0)
+              ].join(',')
+            );
+          });
+        });
+
+        const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `Data_Bumil_Persalinan_${stamp}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+        showToast('File CSV Bumil & Persalinan berhasil diunduh!');
+        return;
+      }
+
       const headers = ['Nama Pasien', 'Tanggal Lahir', 'Nama Suami', 'No WA', 'Alamat', 'Tanggal Periksa', 'Jenis Layanan KB', 'Tensi', 'BB (kg)', 'Tanggal Kembali', 'Nominal Bayar (Rp)'];
       const rows = [headers.join(',')];
 
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-
-      Object.values(state.patients).forEach((p) => {
+      Object.values(state.patients || {}).forEach((p) => {
         const hist = Array.isArray(p.history) && p.history.length ? p.history : [{}];
         hist.forEach((h) => {
           rows.push(
@@ -4604,7 +4721,7 @@ async function downloadCardAsJpeg() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `Data_Kunjungan_Pasien_KB_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `Data_Kunjungan_Pasien_KB_${stamp}.csv`;
       link.click();
       URL.revokeObjectURL(url);
       showToast('File Excel/CSV berhasil diunduh!');
@@ -4618,17 +4735,53 @@ async function downloadCardAsJpeg() {
       reader.onload = function (e) {
         try {
           const parsed = JSON.parse(String(e.target.result || '{}'));
-          const restored = parsed.data && parsed.data.patients ? parsed.data : parsed;
-          if (!restored || typeof restored.patients !== 'object') {
-            showToast('Format file backup tidak sesuai.', 'info');
+          const container = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+          const fileScope = parsed.scope || (container.bumilRecords ? 'bumil' : 'kb');
+
+          if (activeBackupScope === 'bumil') {
+            const bumilPayload = container.bumilRecords || container.mchPatients || container.bumil;
+            if (!bumilPayload || typeof bumilPayload !== 'object') {
+              showToast(
+                fileScope === 'kb'
+                  ? 'File ini berisi data Kartu KB. Pindahkan target ke "Data Kartu KB" untuk memulihkannya.'
+                  : 'Format file backup Bumil & Persalinan tidak sesuai.',
+                'info'
+              );
+              return;
+            }
+
+            setBumilCollection(state, bumilPayload);
+            if (container.bidan && typeof container.bidan === 'object') {
+              state.bidan = { ...DEFAULT_STATE.bidan, ...container.bidan };
+            }
+            saveState();
+            populateProfileForm();
+            if (typeof renderMchDigitalCard === 'function') {
+              renderMchDigitalCard();
+            }
+            const count = Array.isArray(bumilPayload)
+              ? bumilPayload.length
+              : Object.keys(bumilPayload).length;
+            showToast(`Berhasil memulihkan ${count} data Bumil & Persalinan!`);
+            return;
+          }
+
+          const restoredPatients = container.patients;
+          if (!restoredPatients || typeof restoredPatients !== 'object') {
+            showToast(
+              fileScope === 'bumil'
+                ? 'File ini berisi data Bumil & Persalinan. Pindahkan target ke "Data Bumil & Persalinan" untuk memulihkannya.'
+                : 'Format file backup Kartu KB tidak sesuai.',
+              'info'
+            );
             return;
           }
 
           state = {
             ...structuredClone(DEFAULT_STATE),
-            ...restored,
-            bidan: { ...DEFAULT_STATE.bidan, ...(restored.bidan || {}) },
-            patients: restored.patients
+            ...container,
+            bidan: { ...DEFAULT_STATE.bidan, ...(container.bidan || {}) },
+            patients: restoredPatients
           };
           saveState();
           const firstKey = Object.keys(state.patients)[0] || 'siti';
@@ -4636,7 +4789,7 @@ async function downloadCardAsJpeg() {
           populateProfileForm();
           renderCardAndWa();
           renderScheduleAndRevenueReport();
-          showToast(`Berhasil memulihkan ${Object.keys(state.patients).length} data pasien!`);
+          showToast(`Berhasil memulihkan ${Object.keys(state.patients).length} data pasien KB!`);
         } catch (err) {
           showToast('Gagal membaca file backup JSON.', 'info');
         } finally {
@@ -4647,9 +4800,12 @@ async function downloadCardAsJpeg() {
     }
 
     function initBackupUi() {
+      document.getElementById('toggleScopeKb')?.addEventListener('click', () => setBackupScope('kb'));
+      document.getElementById('toggleScopeBumil')?.addEventListener('click', () => setBackupScope('bumil'));
       document.getElementById('btnExportBackupJson')?.addEventListener('click', exportBackupJson);
       document.getElementById('btnExportPatientsCsv')?.addEventListener('click', exportPatientsCsv);
       document.getElementById('inputRestoreBackupJson')?.addEventListener('change', handleRestoreBackupJson);
+      setBackupScope(activeBackupScope);
       updateLastBackupLabel();
     }
 
