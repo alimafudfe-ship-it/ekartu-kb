@@ -3636,6 +3636,20 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
       }
     }
 
+function togglePatientHistoryManage(forceOpen = false) {
+      const contentEl = document.getElementById('patientHistoryManageContent');
+      const btnEl = document.getElementById('toggleHistoryManageBtn');
+      if (!contentEl) return;
+
+      const isHidden = contentEl.classList.contains('hidden');
+      const nextShow = forceOpen ? true : isHidden;
+
+      contentEl.classList.toggle('hidden', !nextShow);
+      if (btnEl) {
+        btnEl.textContent = nextShow ? 'Sembunyikan' : 'Tampilkan';
+      }
+    }
+
     function renderPatientHistoryManager() {
       const card = document.getElementById('patientHistoryManageCard');
       const tbody = document.getElementById('patientHistoryManageBody');
