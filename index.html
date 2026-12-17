@@ -4456,21 +4456,7 @@ async function downloadCardAsJpeg() {
           if (computedFont) {
             clonedCard.style.fontFamily = computedFont;
           }
-
-          // Ratakan posisi ikon & teks badge / banner agar benar-benar center di canvas
-clonedCard.querySelectorAll('#mchCardBadgeTitle, .bg-kbMagenta.rounded-xl').forEach((el) => {
-  el.style.display = 'flex';
-  el.style.alignItems = 'center';
-  el.style.justifyContent = 'center';
-  el.style.lineHeight = '1.2';
-  el.style.paddingTop = '6px';
-  el.style.paddingBottom = '8px';
-});
-
-clonedCard.querySelectorAll('.w-10.h-10 i').forEach((icon) => {
-  icon.style.lineHeight = '1';
-  icon.style.transform = 'translateY(-1px)';
-});
+          
 
           const mainGrid = clonedCard.firstElementChild;
           if (mainGrid) {
