@@ -6086,20 +6086,41 @@ async function captureMchCardCanvas() {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
           if (!clonedCard) return;
 
-          // Samakan lebar dengan ukuran asli kartu KB (#digitalCardCapture = 828px)
+          // Samakan lebar dengan ukuran asli Kartu KB (#digitalCardCapture = 828px)
           clonedCard.style.width = '828px';
           clonedCard.style.maxWidth = '828px';
           clonedCard.style.boxSizing = 'border-box';
 
-          // Susun 2 kolom kiri-kanan sejajar seperti #cardLayoutGrid
-          const mainGrid = clonedCard.querySelector('.grid');
-          if (mainGrid) {
-            mainGrid.style.display = 'grid';
-            mainGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
-            mainGrid.style.gap = '14px';
-            mainGrid.style.alignItems = 'stretch';
+          // Paksa 2 panel utama (kiri: rincian data, kanan: identitas bidan/pasien) bersebelahan kiri-kanan
+          const listEl = clonedCard.querySelector('#mchCardFilledFieldsList');
+          const bidanEl = clonedCard.querySelector('#mchCardBidanNama');
+          let wrapper = null;
+
+          if (listEl && bidanEl) {
+            let p = listEl.parentElement;
+            while (p && p !== clonedCard) {
+              if (p.contains(bidanEl)) {
+                wrapper = p;
+                break;
+              }
+              p = p.parentElement;
+            }
           }
 
+          if (wrapper) {
+            wrapper.style.display = 'grid';
+            wrapper.style.gridTemplateColumns = '1fr 1fr';
+            wrapper.style.gap = '14px';
+            wrapper.style.alignItems = 'stretch';
+            Array.from(wrapper.children).forEach((child) => {
+              child.style.gridColumn = 'auto';
+              child.style.width = '100%';
+              child.style.minWidth = '0';
+              child.style.boxSizing = 'border-box';
+            });
+          }
+
+          // Bersihkan teks "Gulir bila panjang" & buka batas scroll
           clonedCard.querySelectorAll('*').forEach((node) => {
             const txt = (node.textContent || '').trim().toLowerCase();
             if (node.children.length === 0 && txt === 'gulir bila panjang') {
