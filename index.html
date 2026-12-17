@@ -5917,66 +5917,6 @@ function tambahPasienBumil() {
     return '';
   }
 
-async function captureMchCardCanvas() {
-    renderMchDigitalCard();
-    const cardEl = document.getElementById('mchDigitalCardCapture');
-    if (!cardEl || typeof html2canvas !== 'function') {
-      throw new Error('Pustaka ekspor gambar belum siap.');
-    }
-    const computedFont = window.getComputedStyle(document.body).fontFamily;
-
-    return await html2canvas(cardEl, {
-      scale: 2,
-      useCORS: true,
-      allowTaint: true,
-      backgroundColor: '#FFF5F8',
-      onclone: (clonedDoc) => {
-        if (computedFont) {
-          clonedDoc.body.style.fontFamily = computedFont;
-        }
-        const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
-        if (!clonedCard) return;
-
-        clonedCard.style.width = '860px';
-        clonedCard.style.maxWidth = '860px';
-        clonedCard.style.boxSizing = 'border-box';
-
-        const gridEl = clonedCard.querySelector('.grid');
-        if (gridEl) {
-          gridEl.style.display = 'grid';
-          gridEl.style.gridTemplateColumns = 'repeat(12, minmax(0, 1fr))';
-          gridEl.style.gap = '14px';
-          gridEl.style.alignItems = 'stretch';
-        }
-        clonedCard.querySelectorAll('.md\\:col-span-6').forEach((col) => {
-          col.style.gridColumn = 'span 6 / span 6';
-        });
-
-        clonedCard.querySelectorAll('span, small, div').forEach((el) => {
-          if (el.children.length === 0 && el.textContent.trim().toLowerCase() === 'gulir bila panjang') {
-            el.remove();
-          }
-        });
-
-        const listBox = clonedCard.querySelector('#mchCardFilledFieldsList');
-        if (listBox) {
-          listBox.style.maxHeight = 'none';
-          listBox.style.overflow = 'visible';
-        }
-
-        const badgeEl = clonedCard.querySelector('#mchCardBadgeTitle');
-        if (badgeEl) {
-          badgeEl.style.display = 'inline-flex';
-          badgeEl.style.alignItems = 'center';
-          badgeEl.style.justifyContent = 'center';
-          badgeEl.style.lineHeight = '1.2';
-          badgeEl.style.paddingTop = '5px';
-          badgeEl.style.paddingBottom = '7px';
-        }
-      }
-    });
-  }
-
   function renderMchDigitalCard() {
     const listEl = document.getElementById('mchCardFilledFieldsList');
     const waPreviewEl = document.getElementById('mchWaPreviewText');
@@ -6116,6 +6056,128 @@ async function captureMchCardCanvas() {
     }
     waLines.push('', `Lokasi: ${bidanAlamat}`, `Kontak: ${bidanWa}`);
     waPreviewEl.textContent = waLines.join('\n');
+  }
+
+  async function captureMchCardCanvas() {
+    renderMchDigitalCard();
+    await new Promise((r) => setTimeout(r, 50));
+
+    const cardEl = document.getElementById('mchDigitalCardCapture');
+    if (!cardEl || typeof html2canvas !== 'function') {
+      throw new Error('Pustaka html2canvas atau elemen kartu tidak ditemukan.');
+    }
+
+    const computedFont = window.getComputedStyle(document.body).fontFamily || 'sans-serif';
+
+    return await html2canvas(cardEl, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      logging: false,
+      backgroundColor: '#FFF5F8',
+      onclone: (clonedDoc) => {
+        try {
+          clonedDoc.body.style.fontFamily = computedFont;
+          const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
+          if (!clonedCard) return;
+
+          clonedCard.style.width = '860px';
+          clonedCard.style.maxWidth = '860px';
+          clonedCard.style.boxSizing = 'border-box';
+
+          clonedCard.querySelectorAll('*').forEach((node) => {
+            const txt = (node.textContent || '').trim().toLowerCase();
+            if (node.children.length === 0 && txt === 'gulir bila panjang') {
+              node.style.display = 'none';
+            }
+            const st = window.getComputedStyle(node);
+            if (st.overflowY === 'auto' || st.overflowY === 'scroll' || st.overflow === 'auto' || st.overflow === 'scroll') {
+              node.style.maxHeight = 'none';
+              node.style.height = 'auto';
+              node.style.overflow = 'visible';
+            }
+          });
+
+          const badgeEl = clonedCard.querySelector('#mchCardBadgeTitle');
+          if (badgeEl) {
+            badgeEl.style.display = 'inline-flex';
+            badgeEl.style.alignItems = 'center';
+            badgeEl.style.justifyContent = 'center';
+            badgeEl.style.lineHeight = '1.2';
+            badgeEl.style.paddingTop = '5px';
+            badgeEl.style.paddingBottom = '7px';
+          }
+        } catch (_) {}
+      }
+    });
+  }
+
+  async function downloadCardAsJpeg() {
+    try {
+      const canvas = await captureMchCardCanvas();
+      const namaRaw = latestCardSnapshot?.namaIbu || document.getElementById('mchNamaIbu')?.value || 'Pasien';
+      const safeName = String(namaRaw).trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Pasien';
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+      const link = document.createElement('a');
+      link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      console.error('Gagal ekspor JPEG:', err);
+      alert('Gagal mengunduh kartu JPEG: ' + (err?.message || err));
+    }
+  }
+
+  async function printCardAsPdf() {
+    try {
+      const canvas = await captureMchCardCanvas();
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
+      const namaRaw = latestCardSnapshot?.namaIbu || document.getElementById('mchNamaIbu')?.value || 'Pasien';
+      const safeName = String(namaRaw).trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Pasien';
+
+      if (jsPdfLib) {
+        const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
+        const pdf = new jsPdfLib({ orientation, unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth();
+        const pageH = pdf.internal.pageSize.getHeight();
+        const margin = 12;
+        const maxW = pageW - margin * 2;
+        const maxH = pageH - margin * 2;
+        const ratio = canvas.height / canvas.width;
+
+        let renderW = maxW;
+        let renderH = renderW * ratio;
+        if (renderH > maxH) {
+          renderH = maxH;
+          renderW = renderH / ratio;
+        }
+
+        const x = (pageW - renderW) / 2;
+        const y = (pageH - renderH) / 2;
+        pdf.addImage(imgData, 'JPEG', x, y, renderW, renderH);
+        pdf.save(`Kartu_Bumil_Persalinan_${safeName}.pdf`);
+        return;
+      }
+
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) return;
+      win.document.write(`
+        <html>
+        <head><title>Kartu Digital Bumil & Persalinan</title></head>
+        <body style="margin:0;padding:24px;background:#FFF5F8;display:flex;justify-content:center;align-items:center;">
+          <img src="${imgData}" style="max-width:100%;height:auto;border-radius:16px;" />
+          <script>window.onload = () => window.print();<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    } catch (err) {
+      console.error('Gagal cetak/PDF:', err);
+      alert('Gagal membuat PDF kartu Bumil & Persalinan: ' + (err?.message || err));
+    }
   }
 
   document.addEventListener('click', (e) => {
