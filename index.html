@@ -2365,7 +2365,7 @@
       lifetime: { id: 'lifetime', code: 'L', name: 'Permanen', priceLabel: 'Rp 399.000 / permanen', days: 36500 }
     };
 
-    const DEFAULT_STATE = {
+const DEFAULT_STATE = {
       cardLayoutMode: 'side-by-side',
       cardTheme: 'pink',
       waMessageTab: 'exam',
@@ -2381,54 +2381,8 @@
         logoRightDataUrl: '',
         logoCalendarDataUrl: ''
       },
-      activePreset: 'siti',
-      patients: {
-        siti: {
-          nama: 'Ny. Siti Aminah',
-          tglLahir: '1995-05-14',
-          suami: 'Tn. Budi Santoso',
-          wa: '081234567890',
-          alamat: 'Kp. Sawah RT 03/04, Ciputat',
-          jenisKb: 'Suntik KB 3 Bulan',
-          catatan: 'Kondisi sehat, tensi normal. Kembali tepat waktu sesuai jadwal.',
-          history: [
-            { tanggal: '2026-03-15', tensi: '110/70', bb: '54', kembali: '2026-06-07', jenisKb: 'Suntik KB 3 Bulan', nominal: 25000 },
-            { tanggal: '2026-06-07', tensi: '112/70', bb: '54.5', kembali: '2026-08-30', jenisKb: 'Suntik KB 3 Bulan', nominal: 25000 },
-            { tanggal: '2026-08-30', tensi: '110/70', bb: '55', kembali: '2026-11-22', jenisKb: 'Suntik KB 3 Bulan', nominal: 25000 },
-            { tanggal: '2026-11-22', tensi: '115/75', bb: '56', kembali: '2027-02-14', jenisKb: 'Suntik KB 3 Bulan', nominal: 25000 }
-          ]
-        },
-        rina: {
-          nama: 'Ny. Rina Marlina',
-          tglLahir: '1998-08-21',
-          suami: 'Tn. Hendra Wijaya',
-          wa: '085678901234',
-          alamat: 'Jl. Kenanga No. 12, Pondok Cabe',
-          jenisKb: 'Suntik KB 1 Bulan',
-          catatan: 'Tidak ada keluhan pusing atau flek. Jaga asupan cairan.',
-          history: [
-            { tanggal: '2026-09-18', tensi: '120/80', bb: '59.5', kembali: '2026-10-16', jenisKb: 'Suntik KB 1 Bulan', nominal: 20000 },
-            { tanggal: '2026-10-16', tensi: '118/78', bb: '59', kembali: '2026-11-13', jenisKb: 'Suntik KB 1 Bulan', nominal: 20000 },
-            { tanggal: '2026-11-13', tensi: '120/80', bb: '59', kembali: '2026-12-11', jenisKb: 'Suntik KB 1 Bulan', nominal: 20000 },
-            { tanggal: '2026-12-11', tensi: '118/78', bb: '58.5', kembali: '2027-01-08', jenisKb: 'Suntik KB 1 Bulan', nominal: 20000 }
-          ]
-        },
-        dewi: {
-          nama: 'Ny. Dewi Lestari',
-          tglLahir: '1993-02-09',
-          suami: 'Tn. Arif Rahman',
-          wa: '087811223344',
-          alamat: 'Perum Griya Asri Blok C4, Pamulang',
-          jenisKb: 'Pil KB',
-          catatan: 'Minum pil secara rutin di jam yang sama setiap hari.',
-          history: [
-            { tanggal: '2026-09-12', tensi: '112/72', bb: '52.5', kembali: '2026-10-12', jenisKb: 'Pil KB', nominal: 15000 },
-            { tanggal: '2026-10-12', tensi: '110/70', bb: '52.8', kembali: '2026-11-11', jenisKb: 'Pil KB', nominal: 15000 },
-            { tanggal: '2026-11-11', tensi: '112/72', bb: '53', kembali: '2026-12-11', jenisKb: 'Pil KB', nominal: 15000 },
-            { tanggal: '2026-12-11', tensi: '114/74', bb: '53.2', kembali: '2027-01-10', jenisKb: 'Pil KB', nominal: 15000 }
-          ]
-        }
-      }
+      activePreset: '',
+      patients: {}
     };
 
     let state = loadState();
