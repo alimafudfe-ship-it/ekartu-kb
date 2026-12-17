@@ -2800,11 +2800,24 @@
       return id;
     }
 
-    async function computeSignatureHex(rawText) {
-      const msgUint8 = new TextEncoder().encode(rawText);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+async function computeSignatureHex(rawText) {
+      if (window.crypto && window.crypto.subtle) {
+        const msgUint8 = new TextEncoder().encode(rawText);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      }
+      // Fallback hash deterministik jika crypto.subtle tidak tersedia
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      const str = String(rawText || '');
+      for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0')).toUpperCase();
     }
 
     async function verifyActivationToken(tokenStr, deviceId) {
@@ -3385,9 +3398,10 @@ function refreshTrialBadge() {
       const target = document.getElementById(tabId);
       if (target) target.classList.remove('hidden');
 
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
+document.querySelectorAll('.tab-btn').forEach((btn) => {
         const isActive = btn.id === 'btn-' + tabId;
         btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-kbMagenta', isActive);
         btn.classList.toggle('text-white', !isActive);
         btn.classList.toggle('shadow-sm', isActive);
         btn.classList.toggle('font-bold', isActive);
@@ -5655,10 +5669,21 @@ window.sendReferralWa = sendReferralWa;
     initReportUi();
     initPwa();
 
-    loadPatientIntoForm(getActivePatientKey());
-    populateProfileForm();
-    renderCardAndWa();
-    refreshLicenseVerification();
+try {
+      switchMainPillar('kb');
+    } catch (e) {
+      switchTab('tab-input');
+    }
+
+    try {
+      loadPatientIntoForm(getActivePatientKey());
+      populateProfileForm();
+      renderCardAndWa();
+      refreshLicenseVerification();
+    } catch (err) {
+      console.error('Init error:', err);
+      document.getElementById('tab-input')?.classList.remove('hidden');
+    }
   
 })();
   </script>
