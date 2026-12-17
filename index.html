@@ -4516,13 +4516,43 @@ async function downloadCardAsJpeg() {
       showToast('Profil bidan berhasil disimpan!');
     }
 
-    function resetDemoData() {
-      state = structuredClone(DEFAULT_STATE);
-      saveState();
-      loadPatientIntoForm('siti');
-      populateProfileForm();
-      renderCardAndWa();
-      showToast('Data dikembalikan ke pengaturan awal.');
+function resetDemoData() {
+      isCreatingNewPatient = true;
+
+      const clearIds = [
+        'inputNama',
+        'inputTglLahir',
+        'inputSuami',
+        'inputWaPasien',
+        'inputAlamat',
+        'inputTensi',
+        'inputBb',
+        'inputTglKembali',
+        'inputNominalBayar',
+        'inputCatatan',
+        'inputJenisKbManual'
+      ];
+
+      clearIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+
+      const jenisKbEl = document.getElementById('inputJenisKb');
+      if (jenisKbEl) {
+        jenisKbEl.value = 'Suntik KB 3 Bulan';
+        syncManualJenisKbVisibility(false);
+      }
+
+      const tglPeriksaEl = document.getElementById('inputTglPeriksa');
+      if (tglPeriksaEl) {
+        tglPeriksaEl.value = new Date().toISOString().slice(0, 10);
+      }
+
+      updatePatientModeBadge();
+      renderPatientHistoryManager();
+      renderScheduleAndRevenueReport();
+      showToast('Kolom input dikosongkan. Data tersimpan tetap aman.');
     }
 
     function updateLastBackupLabel() {
