@@ -5620,7 +5620,7 @@ window.closeReferralModal = closeReferralModal;
 window.downloadReferralPdf = downloadReferralPdf;
 window.sendReferralWa = sendReferralWa;
 
-    /* -----------------------------------------------------------
+/* -----------------------------------------------------------
        13. EKSPOS FUNGSI INLINE HTML & INISIALISASI AWAL
     ----------------------------------------------------------- */
     window.switchTab = switchTab;
@@ -5669,8 +5669,12 @@ window.sendReferralWa = sendReferralWa;
     initReportUi();
     initPwa();
 
-try {
-      switchMainPillar('kb');
+    try {
+      if (typeof switchMainPillar === 'function') {
+        switchMainPillar('kb');
+      } else {
+        switchTab('tab-input');
+      }
     } catch (e) {
       switchTab('tab-input');
     }
@@ -5682,10 +5686,13 @@ try {
       refreshLicenseVerification();
     } catch (err) {
       console.error('Init error:', err);
-      document.getElementById('tab-input')?.classList.remove('hidden');
     }
-  
-})();
+
+    const tabInputEl = document.getElementById('tab-input');
+    if (tabInputEl && !tabInputEl.classList.contains('hidden')) {
+      tabInputEl.style.removeProperty('display');
+    }
+  })();
   </script>
   <script>
 function tambahPasienBumil() {
@@ -5695,9 +5702,11 @@ function tambahPasienBumil() {
     return;
   }
 
+  const todayIso = new Date().toISOString().split('T')[0];
   wrapper.querySelectorAll('input, select, textarea').forEach((el) => {
+    if (el.type === 'hidden') return;
     if (el.type === 'date') {
-      el.value = new Date().toISOString().split('T')[0];
+      el.value = todayIso;
     } else if (el.tagName === 'SELECT') {
       el.selectedIndex = 0;
     } else {
@@ -5705,9 +5714,10 @@ function tambahPasienBumil() {
     }
   });
 
-  const firstInput = wrapper.querySelector('input');
+  const firstInput = wrapper.querySelector('input:not([type="hidden"])');
   if (firstInput) firstInput.focus();
 }
+window.tambahPasienBumil = tambahPasienBumil;
 </script>
 <script>
 (() => {
