@@ -1434,9 +1434,9 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="historyManageCountBadge" class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-kbPinkDark text-xs font-extrabold">0 Kunjungan</span>
-            <button type="button" id="toggleHistoryManageBtn" onclick="togglePatientHistoryManage()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              Sembunyikan
-            </button>
+<button type="button" id="toggleHistoryManageBtn" onclick="(function(btn){ const card = btn.closest('#patientHistoryManageCard'); if (!card) return; const wrap = card.querySelector('.overflow-x-auto'); if (!wrap) return; const hidden = wrap.classList.toggle('hidden'); btn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan'; })(this)" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+  Sembunyikan
+</button>
           </div>
         </div>
 
