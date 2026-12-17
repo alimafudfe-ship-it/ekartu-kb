@@ -6063,158 +6063,392 @@ function tambahPasienBumil() {
     waPreviewEl.textContent = waLines.join('\n');
   }
 
-async function captureMchCardCanvas() {
-    renderMchDigitalCard();
-    await new Promise((r) => setTimeout(r, 50));
-
-    const cardEl = document.getElementById('mchDigitalCardCapture');
-    if (!cardEl || typeof html2canvas !== 'function') {
-      throw new Error('Pustaka html2canvas atau elemen kartu tidak ditemukan.');
-    }
-
-    const computedFont = window.getComputedStyle(document.body).fontFamily || 'sans-serif';
-
-    return await html2canvas(cardEl, {
-      scale: 2,
-      useCORS: true,
-      allowTaint: true,
-      logging: false,
-      backgroundColor: '#FFF5F8',
-      onclone: (clonedDoc) => {
-        try {
-          clonedDoc.body.style.fontFamily = computedFont;
-          const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
-          if (!clonedCard) return;
-
-          // Samakan lebar dengan ukuran asli Kartu KB (#digitalCardCapture = 828px)
-          clonedCard.style.width = '828px';
-          clonedCard.style.maxWidth = '828px';
-          clonedCard.style.boxSizing = 'border-box';
-
-          // Paksa 2 panel utama (kiri: rincian data, kanan: identitas bidan/pasien) bersebelahan kiri-kanan
-          const listEl = clonedCard.querySelector('#mchCardFilledFieldsList');
-          const bidanEl = clonedCard.querySelector('#mchCardBidanNama');
-          let wrapper = null;
-
-          if (listEl && bidanEl) {
-            let p = listEl.parentElement;
-            while (p && p !== clonedCard) {
-              if (p.contains(bidanEl)) {
-                wrapper = p;
-                break;
-              }
-              p = p.parentElement;
-            }
-          }
-
-          if (wrapper) {
-            wrapper.style.display = 'grid';
-            wrapper.style.gridTemplateColumns = '1fr 1fr';
-            wrapper.style.gap = '14px';
-            wrapper.style.alignItems = 'stretch';
-            Array.from(wrapper.children).forEach((child) => {
-              child.style.gridColumn = 'auto';
-              child.style.width = '100%';
-              child.style.minWidth = '0';
-              child.style.boxSizing = 'border-box';
-            });
-          }
-
-          // Bersihkan teks "Gulir bila panjang" & buka batas scroll
-          clonedCard.querySelectorAll('*').forEach((node) => {
-            const txt = (node.textContent || '').trim().toLowerCase();
-            if (node.children.length === 0 && txt === 'gulir bila panjang') {
-              node.style.display = 'none';
-            }
-            const st = window.getComputedStyle(node);
-            if (st.overflowY === 'auto' || st.overflowY === 'scroll' || st.overflow === 'auto' || st.overflow === 'scroll') {
-              node.style.maxHeight = 'none';
-              node.style.height = 'auto';
-              node.style.overflow = 'visible';
-            }
-          });
-
-          const badgeEl = clonedCard.querySelector('#mchCardBadgeTitle');
-          if (badgeEl) {
-            badgeEl.style.display = 'inline-flex';
-            badgeEl.style.alignItems = 'center';
-            badgeEl.style.justifyContent = 'center';
-            badgeEl.style.lineHeight = '1.2';
-            badgeEl.style.paddingTop = '5px';
-            badgeEl.style.paddingBottom = '7px';
-          }
-        } catch (_) {}
-      }
-    });
+function getMchSafeName() {
+    const namaRaw =
+      (typeof latestCardSnapshot !== 'undefined' && latestCardSnapshot?.namaIbu && latestCardSnapshot.namaIbu !== '...')
+        ? latestCardSnapshot.namaIbu
+        : (document.getElementById('mchNamaIbu')?.value || 'Pasien');
+    return String(namaRaw).trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Pasien';
   }
+
+  function collectMchFullData() {
+    if (typeof renderMchDigitalCard === 'function') {
+      renderMchDigitalCard();
+    }
+    const appData = typeof getAppData === 'function' ? getAppData() : {};
+    const bidan = appData.bidan || {};
+    const patient = typeof findMchPatientRecord === 'function' ? findMchPatientRecord(appData) : null;
+    const lastHist = patient && Array.isArray(patient.history) && patient.history.length
+      ? patient.history[patient.history.length - 1]
+      : {};
+
+    const val = (id, fallback = '') => {
+      const el = document.getElementById(id);
+      const v = (el?.value ?? '').trim();
+      if (v && v !== '-') return v;
+      return fallback;
+    };
+
+    const fmtDate = (raw) => {
+      if (typeof formatMchDateId === 'function') return formatMchDateId(raw);
+      return raw || '...';
+    };
+
+    return {
+      bidanNama: (bidan.nama || 'NAMA BIDAN, Amd.Keb').trim(),
+      bidanAlamat: (bidan.alamat || '........................................').trim().replace(/\n/g, ' '),
+      bidanWa: (bidan.wa || bidan.telp || '........................................').trim(),
+      namaIbu: val('mchNamaIbu', patient?.nama || '........................................'),
+      umurIbu: val('ancUmur', patient?.umur || '.........'),
+      namaSuami: val('mchNamaSuami', patient?.suami || '........................................'),
+      alamat: val('ancAlamatDesa', patient?.alamat || '........................................'),
+      waPasien: val('mchWa', patient?.wa || '-'),
+      hpht: fmtDate(val('ancHpht', val('delHpht', lastHist?.hpht || ''))),
+      hpl: fmtDate(val('ancHpl', val('delHpl', lastHist?.hpl || ''))),
+      lila: val('ancLila', '.........'),
+      tb: val('ancTb', '.........'),
+      riwayatKb: val('ancRiwayatKb', '........................................'),
+      riwayatPenyakit: val('ancRiwayatObstetri', '........................................'),
+      riwayatAlergi: '........................................',
+      gpa: val('ancGpa', val('delGpa', '')),
+      keluhan: val('ancKeluhan', lastHist?.keluhan || ''),
+      tensi: val('ancTensi', lastHist?.tensi && lastHist.tensi !== '-' ? `${lastHist.tensi} mmHg` : ''),
+      bb: val('ancBb', lastHist?.bb && lastHist.bb !== '-' ? `${lastHist.bb} kg` : ''),
+      uk: val('ancUk', ''),
+      tfu: val('ancTfu', val('delTfu', '')),
+      djj: val('ancDjj', ''),
+      lab: val('ancLabKhusus', ''),
+      edukasi: val('ancEdukasi', ''),
+      resiko: val('ancResikoTinggi', val('delScore', '')),
+      tglPeriksa: fmtDate(val('mchTglPeriksa', lastHist?.tanggal || '')),
+      tglKembali: fmtDate(val('mchTglKembali', lastHist?.kembali || '')),
+      babyNama: val('babyNama', '........................'),
+      babyLahirInfo: val('babyLahirInfo', '..../..../......')
+    };
+  }
+
+  function buildFrontCardElement(d) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = [
+      'width:1120px',
+      'min-height:760px',
+      'background:#FFFFFF',
+      'padding:22px',
+      'box-sizing:border-box',
+      'font-family:"Plus Jakarta Sans",Arial,sans-serif',
+      'color:#1E293B',
+      'display:grid',
+      'grid-template-columns:1.18fr 0.82fr',
+      'gap:22px',
+      'border:3px solid #1E3A8A',
+      'border-radius:24px'
+    ].join(';');
+
+    const months = ['0','1','2','3','4','5','6','7','8','9','10','11','**12+'];
+    const vaccines = [
+      { name: 'HB O (0-7 Hari)', cells: ['W','G','G','G','G','G','G','G','G','G','G','G','G'] },
+      { name: 'BCG', cells: ['W','W','K','K','K','K','K','K','K','K','K','K','M'] },
+      { name: '*Polio 1', cells: ['W','W','K','K','K','K','K','K','K','K','K','K','M'] },
+      { name: '*DPT/HB 1', cells: ['G','W','K','K','K','K','K','K','K','K','K','K','M'] },
+      { name: '*Polio 2', cells: ['G','W','K','K','K','K','K','K','K','K','K','K','M'] },
+      { name: '*DPT/HB 2', cells: ['G','G','W','K','K','K','K','K','K','K','K','K','M'] },
+      { name: '*Polio 3', cells: ['G','G','W','K','K','K','K','K','K','K','K','K','M'] },
+      { name: '*DPT/HB 3', cells: ['G','G','G','W','K','K','K','K','K','K','K','K','M'] },
+      { name: '*Polio 4', cells: ['G','G','G','W','K','K','K','K','K','K','K','K','M'] },
+      { name: 'Campak', cells: ['G','G','G','G','G','G','G','G','G','W','K','K','M'] }
+    ];
+    const colorMap = { W: '#FFFFFF', K: '#FACC15', G: '#9CA3AF', M: '#EF4444' };
+
+    const matrixRowsHtml = vaccines.map((v) => `
+      <tr>
+        <td style="border:1px solid #334155;padding:3px 6px;font-size:10px;font-weight:700;white-space:nowrap;">${v.name}</td>
+        ${v.cells.map((c) => `<td style="border:1px solid #334155;width:24px;background:${colorMap[c]};"></td>`).join('')}
+      </tr>
+    `).join('');
+
+    wrap.innerHTML = `
+      <div style="display:flex;flex-direction:column;justify-content:space-between;border-right:2px dashed #CBD5E1;padding-right:16px;">
+        <div>
+          <div style="text-align:center;font-size:15px;font-weight:800;letter-spacing:0.5px;margin-bottom:8px;color:#0F172A;">
+            PENCATATAN PEMBERIAN IMUNISASI DASAR LENGKAP
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:8px;gap:8px;">
+            <span>Tanggal Lahir: ${d.babyLahirInfo}</span>
+            <span>Nama Anak : ${d.babyNama}</span>
+            <span>Nama Orang Tua Anak: ${d.namaIbu} / ${d.namaSuami}</span>
+          </div>
+          <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
+            <thead>
+              <tr>
+                <th rowspan="2" style="border:1px solid #334155;font-size:10px;padding:3px;">Vaksin</th>
+                <th colspan="${months.length}" style="border:1px solid #334155;font-size:10px;padding:2px;background:#EFF6FF;">Umur (Bulan) / Tanggal Pemberian Imunisasi</th>
+              </tr>
+              <tr>
+                ${months.map((m) => `<th style="border:1px solid #334155;font-size:9.5px;padding:2px;background:#F8FAFC;">${m}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${matrixRowsHtml}</tbody>
+          </table>
+          <div style="font-size:8.5px;line-height:1.35;color:#334155;margin-bottom:8px;">
+            *Jarak antara (interval) pemberian vaksin DPT/HB minimal 4 minggu (1 bulan) &nbsp; *Jarak antara pemberian vaksin POLIO minimal 4 minggu (1 bulan)<br>
+            **Anak di atas 1 Tahun (12 Bulan) yang belum lengkap imunisasinya tetap harus diberikan imunisasi dasar lengkap. Sakit ringan seperti batuk pilek, diare dan sakit kulit bukan halangan untuk imunisasi.
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;align-items:start;">
+          <div>
+            <div style="font-size:10px;font-weight:800;margin-bottom:3px;">Tambahan</div>
+            <table style="width:100%;border-collapse:collapse;font-size:9.5px;">
+              <tr><th style="border:1px solid #334155;padding:2px;">Vaksin</th><th style="border:1px solid #334155;padding:2px;">Tanggal</th></tr>
+              <tr><td style="border:1px solid #334155;height:18px;"></td><td style="border:1px solid #334155;"></td></tr>
+              <tr><td style="border:1px solid #334155;height:18px;"></td><td style="border:1px solid #334155;"></td></tr>
+              <tr><td style="border:1px solid #334155;height:18px;"></td><td style="border:1px solid #334155;"></td></tr>
+            </table>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:800;margin-bottom:3px;">Vaksin Lain</div>
+            <table style="width:100%;border-collapse:collapse;font-size:9.5px;">
+              <tr><th style="border:1px solid #334155;padding:2px;">Vaksin</th><th style="border:1px solid #334155;padding:2px;">Tanggal</th></tr>
+              <tr><td style="border:1px solid #334155;height:18px;"></td><td style="border:1px solid #334155;"></td></tr>
+              <tr><td style="border:1px solid #334155;height:18px;"></td><td style="border:1px solid #334155;"></td></tr>
+              <tr><td style="border:1px solid #334155;height:18px;"></td><td style="border:1px solid #334155;"></td></tr>
+            </table>
+          </div>
+          <div style="font-size:8.5px;line-height:1.3;display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border:1px solid #334155;background:#FFFFFF;flex-shrink:0;"></span><span>Jadwal tepat pemberian imunisasi dasar lengkap</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border:1px solid #334155;background:#FACC15;flex-shrink:0;"></span><span>Waktu yang masih diperbolehkan untuk imunisasi dasar</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border:1px solid #334155;background:#9CA3AF;flex-shrink:0;"></span><span>Waktu yang tidak diperbolehkan untuk imunisasi dasar</span></div>
+            <div style="display:flex;align-items:center;gap:6px;"><span style="width:14px;height:14px;border:1px solid #334155;background:#EF4444;flex-shrink:0;"></span><span>Anak di atas 12 bulan belum lengkap imunisasinya</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="border:4px solid #1E3A8A;border-radius:28px;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between;background:#F8FAFF;">
+        <div style="display:flex;align-items:flex-start;gap:14px;">
+          <div style="width:68px;height:68px;border-radius:999px;border:2px solid #BE185D;background:#FDF2F8;display:flex;align-items:center;justify-content:center;flex-shrink:0;text-align:center;font-size:10px;font-weight:800;color:#9D174D;line-height:1.15;">
+            KARTU<br>BUMIL
+          </div>
+          <div>
+            <div style="font-size:20px;font-weight:900;color:#0F172A;line-height:1.2;">${d.bidanNama}</div>
+            <div style="font-size:12px;font-weight:600;color:#334155;margin-top:3px;">Alamat : ${d.bidanAlamat}</div>
+            <div style="font-size:12px;font-weight:700;color:#1E3A8A;margin-top:2px;">No. Telp. : ${d.bidanWa}</div>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin:8px 0;">
+          <div style="display:inline-block;background:#1E3A8A;color:#FFFFFF;font-size:20px;font-weight:900;padding:8px 26px;border-radius:14px;letter-spacing:1px;">
+            KARTU IBU HAMIL
+          </div>
+          <div style="margin:12px auto 6px;width:230px;height:112px;border-radius:18px;background:linear-gradient(135deg,#FCE7F3,#DBEAFE);border:2px solid #BFDBFE;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#1E3A8A;">
+            <i class="fa-solid fa-person-pregnant" style="font-size:38px;color:#DB2777;margin-bottom:6px;"></i>
+            <span style="font-size:11px;font-weight:800;letter-spacing:0.5px;">PEMANTAUAN IBU & PERSALINAN</span>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:16px;padding:12px 16px;font-size:13px;line-height:1.75;">
+          <div><strong style="display:inline-block;width:118px;">Nama</strong>: <span style="font-weight:700;">${d.namaIbu}</span></div>
+          <div><strong style="display:inline-block;width:118px;">Usia/Umur</strong>: <span style="font-weight:700;">${d.umurIbu}</span></div>
+          <div><strong style="display:inline-block;width:118px;">Nama Suami</strong>: <span style="font-weight:700;">${d.namaSuami}</span></div>
+          <div><strong style="display:inline-block;width:118px;">Alamat</strong>: <span style="font-weight:700;">${d.alamat}</span></div>
+        </div>
+      </div>
+    `;
+    return wrap;
+  }
+
+  function buildBackCardElement(d) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = [
+      'width:1120px',
+      'min-height:760px',
+      'background:#FFFFFF',
+      'padding:20px 24px',
+      'box-sizing:border-box',
+      'font-family:"Plus Jakarta Sans",Arial,sans-serif',
+      'color:#0F172A',
+      'border:3px solid #1E3A8A',
+      'border-radius:24px',
+      'display:flex',
+      'flex-direction:column',
+      'justify-content:space-between',
+      'gap:12px'
+    ].join(';');
+
+    const visitRows = Array.from({ length: 8 }, (_, idx) => {
+      const isFirst = idx === 0;
+      return `
+        <tr>
+          <td style="border:1px solid #334155;height:26px;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? d.tglPeriksa : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;">${isFirst ? d.keluhan : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? d.tensi : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? d.bb : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? d.uk : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? d.tfu : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? (d.gpa ? 'K/S' : '') : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? d.djj : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">-/+</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;">${isFirst ? d.lab : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;">${isFirst ? d.edukasi : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;">${isFirst ? d.resiko : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;">${isFirst ? d.bidanNama : ''}</td>
+          <td style="border:1px solid #334155;padding:2px 4px;font-size:10px;text-align:center;">${isFirst ? d.tglKembali : ''}</td>
+        </tr>
+      `;
+    }).join('');
+
+    wrap.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:11px;line-height:1.55;">
+        <div>
+          <div style="font-size:16px;font-weight:900;color:#1E3A8A;margin-bottom:6px;">CATATAN KESEHATAN IBU HAMIL</div>
+          <div>Hari Pertama Haid Terakhir (HPHT), Tanggal : <strong>${d.hpht}</strong></div>
+          <div>Hari Taksiran Persalinan (HPT), Tanggal : <strong>${d.hpl}</strong></div>
+          <div>Lingkar Lengan Atas : <strong>${d.lila}</strong> cm &nbsp; Tinggi Badan : <strong>${d.tb}</strong> cm</div>
+          <div>Penggunaan Kontrasepsi Sebelum Kehamilan ini : <strong>${d.riwayatKb}</strong></div>
+          <div>Riwayat Penyakit yang Diderita Ibu : <strong>${d.riwayatPenyakit}</strong></div>
+          <div>Riwayat Alergi : <strong>${d.riwayatAlergi}</strong></div>
+        </div>
+        <div style="padding-top:22px;">
+          <div>Hamil Ke : <strong>${d.gpa || '......'}</strong> &nbsp; Jumlah persalinan : ...... &nbsp; Jumlah keguguran : ......</div>
+          <div>Jumlah anak hidup : ............ &nbsp; Jumlah lahir mati : ............</div>
+          <div>Jumlah anak lahir kurang bulan : ............ anak</div>
+          <div>Jarak kehamilan ini dengan persalinan terakhir : ............................</div>
+          <div>Status imunisasi TT : ............ &nbsp; Imunisasi TT terakhir : ............ (bulan/tahun)</div>
+          <div>Penolong Persalinan Terakhir : ............................................</div>
+          <div>Cara persalinan terakhir** : ( ) Spontan/Normal &nbsp; ( ) Tindakan ............</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:10px;font-weight:700;margin-bottom:4px;color:#334155;">*Beri Tanda (✓) pada kolom yang sesuai</div>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#EFF6FF;font-size:9.5px;font-weight:800;">
+              <th style="border:1px solid #334155;padding:4px;width:68px;">Tgl.</th>
+              <th style="border:1px solid #334155;padding:4px;">Keluhan Sekarang</th>
+              <th style="border:1px solid #334155;padding:4px;width:68px;">Tekanan Darah (mmHg)</th>
+              <th style="border:1px solid #334155;padding:4px;width:54px;">Berat Badan (kg)</th>
+              <th style="border:1px solid #334155;padding:4px;width:60px;">Umur Kehamilan (minggu)</th>
+              <th style="border:1px solid #334155;padding:4px;width:56px;">Tinggi Fundus (cm)</th>
+              <th style="border:1px solid #334155;padding:4px;width:62px;">Letak Janin Kep/Su/Li</th>
+              <th style="border:1px solid #334155;padding:4px;width:64px;">Denyut Jantung Janin/Menit</th>
+              <th style="border:1px solid #334155;padding:4px;width:48px;">Kaki Bengkak</th>
+              <th style="border:1px solid #334155;padding:4px;">Hasil Pemeriksaan Lab</th>
+              <th style="border:1px solid #334155;padding:4px;">Tindakan (Terapi: TT/Fe Rujukan)</th>
+              <th style="border:1px solid #334155;padding:4px;">Nasib / Nasihat Disampaikan</th>
+              <th style="border:1px solid #334155;padding:4px;">Keterangan & Pemeriksa</th>
+              <th style="border:1px solid #334155;padding:4px;width:72px;">Kapan Harus Kembali</th>
+            </tr>
+          </thead>
+          <tbody>${visitRows}</tbody>
+        </table>
+      </div>
+    `;
+    return wrap;
+  }
+
+  async function renderSideCanvas(element) {
+    if (typeof html2canvas !== 'function') {
+      throw new Error('Pustaka html2canvas belum siap.');
+    }
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:fixed;left:-99999px;top:0;z-index:-1;background:#FFFFFF;';
+    stage.appendChild(element);
+    document.body.appendChild(stage);
+    await new Promise((r) => setTimeout(r, 40));
+
+    try {
+      return await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        backgroundColor: '#FFFFFF'
+      });
+    } finally {
+      if (stage.parentNode) {
+        stage.parentNode.removeChild(stage);
+      }
+    }
+  }
+
+  async function captureMchBothSidesCanvas() {
+    const d = collectMchFullData();
+    const frontCanvas = await renderSideCanvas(buildFrontCardElement(d));
+    const backCanvas = await renderSideCanvas(buildBackCardElement(d));
+    return { frontCanvas, backCanvas, safeName: getMchSafeName() };
+  }
+
+  function triggerDataUrlDownload(dataUrl, filename) {
+    const link = document.createElement('a');
+    link.download = filename;
+    link.href = dataUrl;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
   async function downloadCardAsJpeg() {
     try {
-      const canvas = await captureMchCardCanvas();
-      const namaRaw = latestCardSnapshot?.namaIbu || document.getElementById('mchNamaIbu')?.value || 'Pasien';
-      const safeName = String(namaRaw).trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Pasien';
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-      const link = document.createElement('a');
-      link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const { frontCanvas, backCanvas, safeName } = await captureMchBothSidesCanvas();
+      triggerDataUrlDownload(frontCanvas.toDataURL('image/jpeg', 0.95), `Kartu_Bumil_Depan_${safeName}.jpg`);
+      await new Promise((r) => setTimeout(r, 250));
+      triggerDataUrlDownload(backCanvas.toDataURL('image/jpeg', 0.95), `Kartu_Bumil_Belakang_${safeName}.jpg`);
     } catch (err) {
-      console.error('Gagal ekspor JPEG:', err);
-      alert('Gagal mengunduh kartu JPEG: ' + (err?.message || err));
+      console.error('Gagal ekspor JPEG depan-belakang:', err);
+      alert('Gagal mengunduh JPEG depan-belakang: ' + (err?.message || err));
     }
   }
 
   async function printCardAsPdf() {
     try {
-      const canvas = await captureMchCardCanvas();
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const { frontCanvas, backCanvas, safeName } = await captureMchBothSidesCanvas();
       const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
-      const namaRaw = latestCardSnapshot?.namaIbu || document.getElementById('mchNamaIbu')?.value || 'Pasien';
-      const safeName = String(namaRaw).trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Pasien';
 
       if (jsPdfLib) {
-        const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
-        const pdf = new jsPdfLib({ orientation, unit: 'mm', format: 'a4' });
+        const pdf = new jsPdfLib({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
-        const margin = 12;
+        const margin = 10;
         const maxW = pageW - margin * 2;
         const maxH = pageH - margin * 2;
-        const ratio = canvas.height / canvas.width;
 
-        let renderW = maxW;
-        let renderH = renderW * ratio;
-        if (renderH > maxH) {
-          renderH = maxH;
-          renderW = renderH / ratio;
-        }
+        const addFittedPage = (canvas, isFirstPage) => {
+          if (!isFirstPage) pdf.addPage('a4', 'landscape');
+          const ratio = canvas.height / canvas.width;
+          let w = maxW;
+          let h = w * ratio;
+          if (h > maxH) {
+            h = maxH;
+            w = h / ratio;
+          }
+          const x = (pageW - w) / 2;
+          const y = (pageH - h) / 2;
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', x, y, w, h);
+        };
 
-        const x = (pageW - renderW) / 2;
-        const y = (pageH - renderH) / 2;
-        pdf.addImage(imgData, 'JPEG', x, y, renderW, renderH);
-        pdf.save(`Kartu_Bumil_Persalinan_${safeName}.pdf`);
+        addFittedPage(frontCanvas, true);
+        addFittedPage(backCanvas, false);
+        pdf.save(`Kartu_Bumil_Depan_Belakang_${safeName}.pdf`);
         return;
       }
 
-      const win = window.open('', '_blank', 'width=900,height=700');
+      const win = window.open('', '_blank', 'width=1024,height=768');
       if (!win) return;
       win.document.write(`
         <html>
-        <head><title>Kartu Digital Bumil & Persalinan</title></head>
-        <body style="margin:0;padding:24px;background:#FFF5F8;display:flex;justify-content:center;align-items:center;">
-          <img src="${imgData}" style="max-width:100%;height:auto;border-radius:16px;" />
+        <head><title>Kartu Bumil Depan & Belakang</title></head>
+        <body style="margin:0;padding:16px;background:#F1F5F9;display:flex;flex-direction:column;align-items:center;gap:20px;">
+          <img src="${frontCanvas.toDataURL('image/jpeg', 0.95)}" style="max-width:100%;height:auto;page-break-after:always;" />
+          <img src="${backCanvas.toDataURL('image/jpeg', 0.95)}" style="max-width:100%;height:auto;" />
           <script>window.onload = () => window.print();<\/script>
         </body>
         </html>
       `);
       win.document.close();
     } catch (err) {
-      console.error('Gagal cetak/PDF:', err);
-      alert('Gagal membuat PDF kartu Bumil & Persalinan: ' + (err?.message || err));
+      console.error('Gagal membuat PDF depan-belakang:', err);
+      alert('Gagal membuat PDF kartu depan-belakang: ' + (err?.message || err));
     }
   }
-
   document.addEventListener('click', (e) => {
     const presetBtn = e.target.closest('.mch-preset-btn');
     if (presetBtn) {
