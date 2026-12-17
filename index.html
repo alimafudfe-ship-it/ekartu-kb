@@ -6222,6 +6222,7 @@ async function captureMchCardCanvas() {
       return;
     }
 
+    
     if (e.target.closest('#btnMchResetLogo')) {
       e.preventDefault();
       const cfg = { mode: 'heart', dataUrl: '' };
@@ -6242,6 +6243,18 @@ async function captureMchCardCanvas() {
       downloadCardAsJpeg();
       return;
     }
+
+// <-- TAMBAHKAN BLOK INI DI SINI -->
+    if (e.target.closest('#btnMchSendWaTop')) {
+      e.preventDefault();
+      if (typeof renderMchDigitalCard === 'function') {
+        renderMchDigitalCard();
+      }
+      if (typeof sendMchWaSummary === 'function') {
+        sendMchWaSummary();
+      }
+      return;
+    }    
 
     if (e.target.closest('#btnMchCopyCardWa')) {
       e.preventDefault();
