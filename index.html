@@ -6063,7 +6063,7 @@ function tambahPasienBumil() {
     waPreviewEl.textContent = waLines.join('\n');
   }
 
-  async function captureMchCardCanvas() {
+async function captureMchCardCanvas() {
     renderMchDigitalCard();
     await new Promise((r) => setTimeout(r, 50));
 
@@ -6086,9 +6086,18 @@ function tambahPasienBumil() {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
           if (!clonedCard) return;
 
-          clonedCard.style.width = '900px';
-          clonedCard.style.maxWidth = '900px';
+          // Ubah menjadi ukuran Portrait (memanjang ke bawah)
+          clonedCard.style.width = '480px';
+          clonedCard.style.maxWidth = '480px';
           clonedCard.style.boxSizing = 'border-box';
+
+          // Tumpuk panel secara vertikal (Header & Identitas di atas, Rincian Data di bawah)
+          const mainGrid = clonedCard.querySelector('.grid');
+          if (mainGrid) {
+            mainGrid.style.display = 'flex';
+            mainGrid.style.flexDirection = 'column-reverse';
+            mainGrid.style.gap = '12px';
+          }
 
           clonedCard.querySelectorAll('*').forEach((node) => {
             const txt = (node.textContent || '').trim().toLowerCase();
