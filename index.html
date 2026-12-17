@@ -1489,132 +1489,132 @@
             <div class="flex flex-wrap items-center gap-1.5" id="cardColorButtons"></div>
           </div>
 
-          <!-- AREA YANG AKAN DI-CAPTURE MENJADI JPEG / PDF -->
-          <div id="digitalCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-xl border-4 border-pink-300/60 mx-auto transition-all duration-300">
-            <div id="cardLayoutGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+<!-- AREA YANG AKAN DI-CAPTURE MENJADI JPEG / PDF -->
+<div id="digitalCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-xl border-4 border-pink-300/60 mx-auto transition-all duration-300">
+  <div id="cardLayoutGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 items-stretch">
 
-              <!-- SISI DEPAN KARTU -->
-              <div id="cardFrontPanel" class="bg-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm order-1 md:order-2">
-                <div class="p-3.5 bg-white">
-                  <div class="grid grid-cols-[44px_1fr_44px] items-center gap-2">
-                    <div id="cardLogoSlot" title="Klik untuk ganti logo utama" class="cursor-pointer w-11 h-11 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden">
-                      <img id="cardLogoImg" src="" alt="Logo Praktik Bidan" class="w-full h-full object-cover hidden" />
-                      <div id="cardLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center leading-none">
-                        <i class="fa-solid fa-hospital-user text-sm"></i>
-                        <span class="text-[6.5px] font-extrabold uppercase mt-0.5">Logo</span>
-                      </div>
-                    </div>
+    <!-- SISI DEPAN KARTU (PROFIL BIDAN, LENCANA, BIODATA & PITA FOOTER) -->
+    <div id="cardFrontPanel" class="bg-white rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm order-1 md:order-2">
+      <!-- Header Profil Bidan -->
+      <div class="p-3.5 bg-white border-b border-pink-100">
+        <div class="grid grid-cols-[44px_1fr_44px] items-center gap-2">
+          <div id="cardLogoSlot" title="Klik untuk ganti logo utama" class="cursor-pointer w-11 h-11 rounded-2xl border-2 border-pink-200 bg-pink-50 flex items-center justify-center overflow-hidden">
+            <img id="cardLogoImg" src="" alt="Logo Praktik Bidan" class="w-full h-full object-cover hidden" />
+            <div id="cardLogoFallback" class="flex flex-col items-center justify-center text-kbMagenta text-center leading-none">
+              <i class="fa-solid fa-hospital-user text-sm"></i>
+              <span class="text-[6.5px] font-extrabold uppercase mt-0.5">Logo</span>
+            </div>
+          </div>
 
-                    <div class="text-center">
-                      <div class="text-lg sm:text-xl font-black tracking-wider text-slate-900 leading-tight">BIDAN</div>
-                      <div id="cardBidanNama" class="text-xs sm:text-[13px] font-extrabold text-slate-800 mt-0.5 leading-snug">Bidan Rina Kusuma, S.Tr.Keb</div>
-                    </div>
+          <div class="text-center">
+            <div class="text-lg sm:text-xl font-black tracking-wider text-slate-900 leading-tight">BIDAN</div>
+            <div id="cardBidanNama" class="text-xs sm:text-[13px] font-extrabold text-slate-800 mt-0.5 leading-snug">Bidan Rina Kusuma, S.Tr.Keb</div>
+          </div>
 
-                    <div class="w-11 h-11" aria-hidden="true"></div>
-                  </div>
+          <div class="w-11 h-11" aria-hidden="true"></div>
+        </div>
 
-                  <div class="text-center mt-2">
-                    <p id="cardBidanAlamat" class="text-[11px] font-semibold text-slate-600 leading-snug">
-                      Jl. Melati Indah RT 02/RW 05 Ds. Sukamaju<br />Kec. Ciputat, Kota Tangerang Selatan
-                    </p>
-                    <div id="cardBidanWa" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">
-                      WA/Telp: 0812-8899-7766
-                    </div>
-                  </div>
-                </div>
+        <div class="text-center mt-2">
+          <p id="cardBidanAlamat" class="text-[11px] font-semibold text-slate-600 leading-snug">
+            Jl. Melati Indah RT 02/RW 05 Ds. Sukamaju<br />Kec. Ciputat, Kota Tangerang Selatan
+          </p>
+          <div id="cardBidanWa" class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1">
+            WA/Telp: 0812-8899-7766
+          </div>
+        </div>
+      </div>
 
-                <div id="cardFrontPastelBox" class="bg-[#E8BDBD] p-3 flex-1 flex flex-col justify-between gap-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <!-- Slot Logo Kiri Tengah -->
-                    <div class="w-12 h-13 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0 overflow-hidden">
-                      <img id="cardLogoLeftImg" src="" alt="Logo Kiri Kartu" class="w-full h-full object-cover rounded-xl hidden" />
-                      <div id="cardLogoLeftFallback" class="flex flex-col items-center justify-center">
-                        <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
-                          <circle cx="32" cy="32" r="28" fill="#FCE7F3" />
-                          <circle cx="24" cy="21" r="5" fill="#E64980" />
-                          <circle cx="40" cy="22" r="4.5" fill="#DB2777" />
-                          <path d="M16 37 C16 31.5 20.5 28.5 25 28.5 C29.5 28.5 33 31.5 33 37 Z" fill="#E64980" />
-                          <path d="M33 37 C33.5 32.5 37 30 40.5 30 C44.5 30 48 32.5 48 37 Z" fill="#DB2777" />
-                          <path d="M32 52 C24.5 46.5 21 42.5 21 39 C21 36.5 23 34.5 25.5 34.5 C27.5 34.5 29.2 35.6 30 37.2 C30.8 35.6 32.5 34.5 34.5 34.5 C37 34.5 39 36.5 39 39 C39 42.5 35.5 46.5 32 52 Z" fill="#BE185D" />
-                        </svg>
-                        <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">KIA &amp; KB</span>
-                      </div>
-                    </div>
+      <!-- Area Pastel Tengah & Biodata -->
+      <div id="cardFrontPastelBox" class="bg-[#E8BDBD] p-3 flex-1 flex flex-col justify-between gap-2.5">
+        <!-- Baris Ikon Kiri, Sosial Media/Kontak, & Ikon Kanan -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="w-12 h-13 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0 overflow-hidden">
+            <img id="cardLogoLeftImg" src="" alt="Logo Kiri Kartu" class="w-full h-full object-cover rounded-xl hidden" />
+            <div id="cardLogoLeftFallback" class="flex flex-col items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
+                <circle cx="32" cy="32" r="28" fill="#FCE7F3" />
+                <circle cx="24" cy="21" r="5" fill="#E64980" />
+                <circle cx="40" cy="22" r="4.5" fill="#DB2777" />
+                <path d="M16 37 C16 31.5 20.5 28.5 25 28.5 C29.5 28.5 33 31.5 33 37 Z" fill="#E64980" />
+                <path d="M33 37 C33.5 32.5 37 30 40.5 30 C44.5 30 48 32.5 48 37 Z" fill="#DB2777" />
+                <path d="M32 52 C24.5 46.5 21 42.5 21 39 C21 36.5 23 34.5 25.5 34.5 C27.5 34.5 29.2 35.6 30 37.2 C30.8 35.6 32.5 34.5 34.5 34.5 C37 34.5 39 36.5 39 39 C39 42.5 35.5 46.5 32 52 Z" fill="#BE185D" />
+              </svg>
+              <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">KIA &amp; KB</span>
+            </div>
+          </div>
 
-                    <div class="flex-1 text-[10px] font-bold text-slate-800 space-y-1.5 min-w-0">
-                      <div class="flex items-center gap-1.5">
-                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center text-[9px] shrink-0">
-                          <i class="fa-brands fa-instagram"></i>
-                        </span>
-                        <span id="cardBidanIg" class="break-all leading-none">@bidanrina.kb</span>
-                      </div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0">
-                          <i class="fa-brands fa-facebook-f"></i>
-                        </span>
-                        <span id="cardBidanFb" class="leading-none">Praktik Bidan Rina</span>
-                      </div>
-                      <div class="flex items-center gap-1.5">
-                        <span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[9px] shrink-0">
-                          <i class="fa-solid fa-envelope"></i>
-                        </span>
-                        <span id="cardBidanEmail" class="break-all leading-none">bidanrina@gmail.com</span>
-                      </div>
-                    </div>
+          <div class="flex-1 bg-white/80 rounded-xl px-2.5 py-2 text-[10px] font-bold text-slate-800 space-y-1.5 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                <i class="fa-brands fa-instagram"></i>
+              </span>
+              <span id="cardBidanIg" class="break-all leading-none">@bidanrina.kb</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-blue-600 text-white flex items-center justify-center text-[9px] shrink-0">
+                <i class="fa-brands fa-facebook-f"></i>
+              </span>
+              <span id="cardBidanFb" class="leading-none">Praktik Bidan Rina</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-4 h-4 rounded-full bg-red-500 text-white flex items-center justify-center text-[9px] shrink-0">
+                <i class="fa-solid fa-envelope"></i>
+              </span>
+              <span id="cardBidanEmail" class="break-all leading-none">bidanrina@gmail.com</span>
+            </div>
+          </div>
 
-                    <!-- Slot Logo Kanan Tengah -->
-                    <div class="w-12 h-13 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0 overflow-hidden">
-                      <img id="cardLogoRightImg" src="" alt="Logo Kanan Kartu" class="w-full h-full object-cover rounded-xl hidden" />
-                      <div id="cardLogoRightFallback" class="flex flex-col items-center justify-center">
-                        <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
-                          <circle cx="32" cy="32" r="27" fill="#FFF1F5" stroke="#F472B6" stroke-width="2" />
-                          <rect x="27" y="17" width="10" height="30" rx="3" fill="#E64980" />
-                          <rect x="17" y="27" width="30" height="10" rx="3" fill="#E64980" />
-                          <circle cx="32" cy="32" r="4" fill="#FFF1F5" />
-                        </svg>
-                        <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">BIDAN</span>
-                      </div>
-                    </div>
-                  </div>
+          <div class="w-12 h-13 rounded-2xl bg-white/95 border border-pink-200 flex flex-col items-center justify-center p-1 shrink-0 overflow-hidden">
+            <img id="cardLogoRightImg" src="" alt="Logo Kanan Kartu" class="w-full h-full object-cover rounded-xl hidden" />
+            <div id="cardLogoRightFallback" class="flex flex-col items-center justify-center">
+              <svg viewBox="0 0 64 64" class="w-8 h-8" aria-hidden="true">
+                <circle cx="32" cy="32" r="27" fill="#FFF1F5" stroke="#F472B6" stroke-width="2" />
+                <rect x="27" y="17" width="10" height="30" rx="3" fill="#E64980" />
+                <rect x="17" y="27" width="30" height="10" rx="3" fill="#E64980" />
+                <circle cx="32" cy="32" r="4" fill="#FFF1F5" />
+              </svg>
+              <span class="text-[6px] font-extrabold text-kbPinkDark uppercase tracking-tight leading-none mt-0.5">BIDAN</span>
+            </div>
+          </div>
+        </div>
 
-                  <!-- Pita Judul -->
-                  <div class="flex justify-center">
-                    <div data-capture-pill="true" class="bg-kbMagenta text-white font-extrabold text-xs py-1.5 px-5 rounded-full flex items-center justify-center text-center tracking-wide leading-none">
-                      <span data-capture-pill-text="true">KARTU AKSEPTOR KB</span>
-                    </div>
-                  </div>
+        <!-- Pita Judul -->
+        <div class="flex justify-center">
+          <div data-capture-pill="true" class="bg-kbMagenta text-white font-extrabold text-xs py-1.5 px-5 rounded-full flex items-center justify-center text-center tracking-wide leading-none shadow-sm">
+            <span data-capture-pill-text="true">KARTU AKSEPTOR KB</span>
+          </div>
+        </div>
 
-<!-- Kotak Biodata -->
-                  <div class="bg-white rounded-2xl p-3 text-[11px] space-y-2">
-                    <div data-capture-bio-row="true" class="flex items-center gap-1">
-                      <span class="w-22 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
-                      <span class="font-bold">:</span>
-                      <span id="cardPasienNama" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">Ny. Siti Aminah</span>
-                    </div>
-                    <div data-capture-bio-row="true" class="flex items-center gap-1">
-                      <span class="w-22 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
-                      <span class="font-bold">:</span>
-                      <span id="cardPasienTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">14 Mei 1995</span>
-                    </div>
-                    <div data-capture-bio-row="true" class="flex items-center gap-1">
-                      <span class="w-22 font-bold text-slate-700 shrink-0">Nama Suami</span>
-                      <span class="font-bold">:</span>
-                      <span id="cardPasienSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">Tn. Budi Santoso</span>
-                    </div>
-                    <div data-capture-bio-row="true" class="flex items-center gap-1">
-                      <span class="w-22 font-bold text-slate-700 shrink-0">Alamat</span>
-                      <span class="font-bold">:</span>
-                      <span id="cardPasienAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5 leading-snug">Kp. Sawah RT 03/04, Ciputat</span>
-                    </div>
+        <!-- Kotak Biodata -->
+        <div class="bg-white rounded-2xl p-3 text-[11px] space-y-2 shadow-sm">
+          <div data-capture-bio-row="true" class="flex items-center gap-1">
+            <span class="w-24 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
+            <span class="font-bold">:</span>
+            <span id="cardPasienNama" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">Ny. Siti Aminah</span>
+          </div>
+          <div data-capture-bio-row="true" class="flex items-center gap-1">
+            <span class="w-24 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
+            <span class="font-bold">:</span>
+            <span id="cardPasienTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">14 Mei 1995</span>
+          </div>
+          <div data-capture-bio-row="true" class="flex items-center gap-1">
+            <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
+            <span class="font-bold">:</span>
+            <span id="cardPasienSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">Tn. Budi Santoso</span>
+          </div>
+          <div data-capture-bio-row="true" class="flex items-center gap-1">
+            <span class="w-24 font-bold text-slate-700 shrink-0">Alamat</span>
+            <span class="font-bold">:</span>
+            <span id="cardPasienAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5 leading-snug">Kp. Sawah RT 03/04, Ciputat</span>
+          </div>
+        </div>
 
- 
-                  <!-- Pita Footer -->
-                  <div data-capture-pill="true" class="bg-kbMagenta text-white font-bold text-[10px] py-1.5 px-3 rounded-full flex items-center justify-center text-center leading-tight">
-                    <span data-capture-pill-text="true">Kartu Digital - Harap Disimpan / Dibawa Saat Periksa</span>
-                  </div>
-                </div>
-              </div>
-
+        <!-- Pita Footer -->
+        <div data-capture-pill="true" class="bg-kbMagenta text-white font-bold text-[10px] py-1.5 px-3 rounded-full flex items-center justify-center text-center leading-tight">
+          <span data-capture-pill-text="true">Kartu Digital - Harap Disimpan / Dibawa Saat Periksa</span>
+        </div>
+      </div>
+    </div>
               <!-- SISI RIWAYAT KUNJUNGAN -->
               <div id="cardBackPanel" class="bg-white rounded-2xl p-3 flex flex-col justify-between shadow-sm order-2 md:order-1">
                 <div>
