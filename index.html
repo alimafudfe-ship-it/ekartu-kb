@@ -6024,13 +6024,18 @@ function tambahPasienBumil() {
     const rightRows = serviceRows.slice(mid);
 
     const buildSubTable = (rows) => `
-      <table class="w-full border-collapse text-[10px]">
+      <table class="w-full table-fixed border-collapse text-[9.5px] leading-[1.2]">
+        <colgroup>
+          <col style="width: 44%;">
+          <col style="width: 5%;">
+          <col style="width: 51%;">
+        </colgroup>
         <tbody>
           ${rows.map((item) => `
-            <tr class="border-b border-dotted border-slate-200 last:border-b-0">
-              <td class="py-1 pr-1 font-bold text-slate-700 align-top">${item.label}</td>
-              <td class="py-1 px-0.5 font-bold text-slate-500 align-top">:</td>
-              <td class="py-1 pl-0.5 align-top break-words ${item.isEmpty ? 'text-slate-400 font-semibold' : 'font-semibold text-slate-800'}">${item.value}</td>
+            <tr class="border-b border-dotted border-slate-200/90 last:border-b-0">
+              <td class="py-[2.5px] pr-1 font-bold text-slate-700 align-top break-words">${item.label}</td>
+              <td class="py-[2.5px] text-center font-bold text-slate-500 align-top">:</td>
+              <td class="py-[2.5px] pl-0.5 align-top break-words ${item.isEmpty ? 'text-slate-400 font-semibold' : 'font-semibold text-slate-800'}">${item.value}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -6038,9 +6043,9 @@ function tambahPasienBumil() {
     `;
 
     listEl.innerHTML = `
-      <div class="grid grid-cols-2 gap-2 items-start">
-        <div class="rounded-xl border border-pink-100 bg-pink-50/30 p-1.5">${buildSubTable(leftRows)}</div>
-        <div class="rounded-xl border border-pink-100 bg-pink-50/30 p-1.5">${buildSubTable(rightRows)}</div>
+      <div class="grid grid-cols-2 gap-1.5 items-stretch">
+        <div class="rounded-lg border border-pink-100/90 bg-pink-50/35 px-1.5 py-1 flex flex-col justify-between">${buildSubTable(leftRows)}</div>
+        <div class="rounded-lg border border-pink-100/90 bg-pink-50/35 px-1.5 py-1 flex flex-col justify-between">${buildSubTable(rightRows)}</div>
       </div>
     `;
 
@@ -6081,8 +6086,8 @@ function tambahPasienBumil() {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
           if (!clonedCard) return;
 
-          clonedCard.style.width = '860px';
-          clonedCard.style.maxWidth = '860px';
+          clonedCard.style.width = '900px';
+          clonedCard.style.maxWidth = '900px';
           clonedCard.style.boxSizing = 'border-box';
 
           clonedCard.querySelectorAll('*').forEach((node) => {
