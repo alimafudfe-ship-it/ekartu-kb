@@ -6064,7 +6064,9 @@ function tambahPasienBumil() {
   }
 
 async function captureMchCardCanvas() {
-    renderMchDigitalCard();
+    if (typeof renderMchDigitalCard === 'function') {
+      renderMchDigitalCard();
+    }
     await new Promise((r) => setTimeout(r, 50));
 
     const cardEl = document.getElementById('mchDigitalCardCapture');
@@ -6086,12 +6088,11 @@ async function captureMchCardCanvas() {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
           if (!clonedCard) return;
 
-          // Samakan lebar dengan ukuran asli Kartu KB (#digitalCardCapture = 828px)
           clonedCard.style.width = '828px';
           clonedCard.style.maxWidth = '828px';
           clonedCard.style.boxSizing = 'border-box';
 
-          // Paksa 2 panel utama bersebelahan kiri-kanan
+          // Sejajarkan 2 panel utama kiri-kanan
           const listEl = clonedCard.querySelector('#mchCardFilledFieldsList');
           const bidanEl = clonedCard.querySelector('#mchCardBidanNama');
           let wrapper = null;
@@ -6120,71 +6121,23 @@ async function captureMchCardCanvas() {
             });
           }
 
-          // 1. Perbaikan lingkaran HIJAU: cegah font nama bidan terpotong
+          // Cegah huruf nama bidan terpotong
           if (bidanEl) {
             bidanEl.style.lineHeight = '1.35';
-            bidanEl.style.paddingTop = '4px';
-            bidanEl.style.paddingBottom = '4px';
             bidanEl.style.overflow = 'visible';
-            bidanEl.style.letterSpacing = 'normal';
           }
 
-          // 2. Perbaikan lingkaran KUNING: sejajarkan baris ikon + badge agar naik & pas di tengah
+          // Ratakan teks di dalam kapsul agar pas di tengah kotaknya
           const badgeEl = clonedCard.querySelector('#mchCardBadgeTitle');
           if (badgeEl) {
             badgeEl.style.display = 'flex';
+            badgeEl.style.flexDirection = 'column';
             badgeEl.style.alignItems = 'center';
             badgeEl.style.justifyContent = 'center';
-            badgeEl.style.textAlign = 'center';
             badgeEl.style.lineHeight = '1.25';
-            badgeEl.style.paddingTop = '6px';
-            badgeEl.style.paddingBottom = '8px';
-            badgeEl.style.paddingLeft = '16px';
-            badgeEl.style.paddingRight = '16px';
-            badgeEl.style.marginTop = '0';
-
-            // Naikkan baris pembungkus badge & ikon kiri-kanan (BUMIL & KIA / PERSALINAN)
-            let rowContainer = badgeEl.parentElement;
-            while (rowContainer && rowContainer !== clonedCard) {
-              const txt = (rowContainer.textContent || '').toUpperCase();
-              if (txt.includes('BUMIL') && txt.includes('PERSALINAN')) {
-                rowContainer.style.display = 'flex';
-                rowContainer.style.alignItems = 'center';
-                rowContainer.style.justifyContent = 'space-between';
-                rowContainer.style.gap = '8px';
-                rowContainer.style.marginTop = '-4px';
-                rowContainer.style.marginBottom = '6px';
-
-                Array.from(rowContainer.children).forEach((item) => {
-                  item.style.display = 'flex';
-                  item.style.flexDirection = 'column';
-                  item.style.alignItems = 'center';
-                  item.style.justifyContent = 'center';
-                  item.style.marginTop = '0';
-                  item.style.transform = 'translateY(-3px)';
-                });
-                break;
-              }
-              rowContainer = rowContainer.parentElement;
-            }
           }
 
-          // 3. Perbaikan pita bawah ("Kartu Digital – Harap Disimpan / Dibawa Saat Periksa") agar pas di tengah
-          clonedCard.querySelectorAll('div, p, span, button').forEach((el) => {
-            const t = (el.textContent || '').trim();
-            if (/Kartu Digital\s*[–-]\s*Harap Disimpan/i.test(t) && el.children.length <= 1) {
-              el.style.display = 'flex';
-              el.style.alignItems = 'center';
-              el.style.justifyContent = 'center';
-              el.style.textAlign = 'center';
-              el.style.lineHeight = '1.3';
-              el.style.paddingTop = '6px';
-              el.style.paddingBottom = '8px';
-              el.style.marginTop = '2px';
-            }
-          });
-
-          // Bersihkan teks "Gulir bila panjang" & buka batas scroll
+          // Hilangkan tulisan "Gulir bila panjang" & buka scroll agar isi tidak terpotong
           clonedCard.querySelectorAll('*').forEach((node) => {
             const txt = (node.textContent || '').trim().toLowerCase();
             if (node.children.length === 0 && txt === 'gulir bila panjang') {
