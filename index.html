@@ -4473,7 +4473,7 @@ async function downloadCardAsJpeg() {
         const canvas = await captureCardCanvas();
         const imgData = canvas.toDataURL('image/jpeg', 0.95);
         const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
-        const pdf = new jsPdfLib({ orientation, unit: 'mm', format: 'a4' });
+        const pdf = new jsPdfLib({ orientation, unit: 'mm', format: 'a5' });
 
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
@@ -6154,7 +6154,7 @@ async function captureMchCardCanvas() {
 
       if (jsPdfLib) {
         const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
-        const pdf = new jsPdfLib({ orientation, unit: 'mm', format: 'a4' });
+        const pdf = new jsPdfLib({ orientation, unit: 'mm', format: 'a5' });
         const pageW = pdf.internal.pageSize.getWidth();
         const pageH = pdf.internal.pageSize.getHeight();
         const margin = 12;
