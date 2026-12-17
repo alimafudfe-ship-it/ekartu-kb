@@ -6012,7 +6012,7 @@ const buildSubTable = (rows) => `
         </colgroup>
         <tbody>
           ${rows.map((item) => `
-            <tr class="border-b border-slate-300/80 last:border-b-0">
+            <tr style="border-bottom: 1px solid #cbd5e1;" class="last:[border-bottom:none]">
               <td class="py-[4px] pr-1 font-bold text-slate-700 align-top break-words">${item.label}</td>
               <td class="py-[4px] text-center font-bold text-slate-500 align-top">:</td>
               <td class="py-[4px] pl-0.5 align-top break-words ${item.isEmpty ? 'text-slate-400 font-semibold' : 'font-semibold text-slate-800'}">${item.value}</td>
