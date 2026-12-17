@@ -1250,7 +1250,6 @@
       </div>
     </div>
   </div>
-</section>
     <!-- ========================================================= -->
     <!-- TAB 1: INPUT PEMERIKSAAN & DATA PASIEN (UNTUK BIDAN)      -->
     <!-- ========================================================= -->
@@ -3997,10 +3996,11 @@ function refreshTrialBadge() {
     ----------------------------------------------------------- */
     let patientPickerTarget = 'kb';
 
-    function applyPatientToMchForm(key) {
-      const p = state.patients[key];
+    function applyPatientToMchForm(key, patientObj) {
+      const mchStore = getMchPatientsStore();
+      const p = patientObj || mchStore[key];
       if (!p) return;
-      state.activePreset = key;
+      state.activeMchKey = key;
       saveState();
 
       const setVal = (id, val) => {
@@ -4008,9 +4008,9 @@ function refreshTrialBadge() {
         if (el && val !== undefined && val !== null) el.value = val;
       };
 
-      setVal('mchNamaIbu', p.nama || '');
-      setVal('mchNamaSuami', p.suami || '');
-      setVal('mchWa', p.wa || '');
+      setVal('mchNamaIbu', p.namaIbu || p.nama || '');
+      setVal('mchNamaSuami', p.namaSuami || p.suami || '');
+      setVal('mchWa', p.wa || p.noWa || '');
       setVal('ancAlamatDesa', p.alamat || '');
       setVal('delAlamat', p.alamat || '');
 
@@ -4413,50 +4413,23 @@ function getMchPatientsStore() {
     }
 
 async function downloadCardAsJpeg() {
-    if (typeof renderMchDigitalCard === 'function') {
-      renderMchDigitalCard();
+      try {
+        showToast('Menyiapkan kartu KB format JPEG...', 'info');
+        const canvas = await captureCardCanvas();
+        const { patient } = getCurrentPatientAndLatest();
+        const safeName = String(patient?.nama || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const link = document.createElement('a');
+        link.download = `Kartu_Akseptor_KB_${safeName}.jpg`;
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Kartu KB (JPEG) berhasil diunduh!');
+      } catch (err) {
+        console.error('Gagal ekspor JPEG KB:', err);
+        showToast(err.message || 'Gagal mengunduh kartu KB JPEG.', 'info');
+      }
     }
-
-    const cardEl = document.getElementById('mchDigitalCardCapture');
-    if (!cardEl) {
-      alert('Elemen kartu #mchDigitalCardCapture tidak ditemukan.');
-      return;
-    }
-
-    if (typeof html2canvas !== 'function') {
-      alert('Pustaka html2canvas belum siap. Coba muat ulang halaman.');
-      return;
-    }
-
-    try {
-      const canvas = await html2canvas(cardEl, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#FFF5F8',
-        onclone: (clonedDoc) => {
-          const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
-          if (clonedCard) {
-            clonedCard.querySelectorAll('.overflow-y-auto, .max-h-64').forEach((box) => {
-              box.style.maxHeight = 'none';
-              box.style.overflow = 'visible';
-            });
-          }
-        }
-      });
-
-      const safeName = String(latestCardSnapshot?.namaIbu || 'Pasien').replace(/[^a-zA-Z0-9_-]+/g, '_');
-      const link = document.createElement('a');
-      link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.95);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (err) {
-      console.error('Gagal ekspor JPEG:', err);
-      alert('Gagal mengunduh kartu JPEG.');
-    }
-  }
     async function downloadCardAsPdf() {
       const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
       if (!jsPdfLib) {
@@ -4546,17 +4519,21 @@ async function downloadCardAsJpeg() {
 
 let activeBackupScope = 'kb'; // 'kb' | 'bumil'
 
-    // Sesuaikan bagian ini dengan nama properti data Bumil di dalam `state` kamu
-    // Misalnya: return state.mchPatients || state.bumil || {};
+    // Koleksi khusus Bumil & Persalinan (terpisah penuh dari state.patients milik Kartu KB)
     function getBumilCollection(targetState = state) {
-      return targetState.mchPatients || targetState.bumil || {};
+      if (!targetState.mchPatients || typeof targetState.mchPatients !== 'object') {
+        targetState.mchPatients = (targetState.bumil && typeof targetState.bumil === 'object' && !Array.isArray(targetState.bumil))
+          ? targetState.bumil
+          : {};
+      }
+      return targetState.mchPatients;
     }
 
-    function setBumilCollection(targetState, incomingData) {
-      if (Object.prototype.hasOwnProperty.call(targetState, 'mchPatients') || !Object.prototype.hasOwnProperty.call(targetState, 'bumil')) {
-        targetState.mchPatients = incomingData;
+    function setBumilCollection(targetStateOrData, maybeIncomingData) {
+      if (maybeIncomingData !== undefined) {
+        targetStateOrData.mchPatients = (maybeIncomingData && typeof maybeIncomingData === 'object') ? maybeIncomingData : {};
       } else {
-        targetState.bumil = incomingData;
+        state.mchPatients = (targetStateOrData && typeof targetStateOrData === 'object') ? targetStateOrData : {};
       }
     }
 
@@ -4576,13 +4553,6 @@ let activeBackupScope = 'kb'; // 'kb' | 'bumil'
           isBumil ? 'bg-kbPinkDark text-white' : 'text-slate-600 hover:bg-slate-100'
         }`;
       }
-    }
-
-    function updateLastBackupLabel() {
-      const labelEl = document.getElementById('lastBackupTimestamp');
-      if (!labelEl) return;
-      const saved = localStorage.getItem(LAST_BACKUP_KEY);
-      labelEl.textContent = saved ? `Backup terakhir: ${saved}` : 'Belum ada backup';
     }
 
     function exportBackupJson() {
@@ -5537,13 +5507,19 @@ function handleMchFormSubmit(e) {
   }
 
   if (typeof setBumilCollection === 'function') {
-    setBumilCollection(bumilCollection);
+    setBumilCollection(state, bumilCollection);
   } else {
-    state.bumil = bumilCollection;
+    state.mchPatients = bumilCollection;
+  }
+  if (targetKey) {
+    state.activeMchKey = targetKey;
   }
 
   // Penting: jangan ubah state.activePreset milik Kartu KB
   saveState();
+  if (typeof renderMchDigitalCard === 'function') {
+    renderMchDigitalCard();
+  }
   showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan terpisah!`);
 }
 function sendMchWaSummary() {
@@ -6072,14 +6048,15 @@ function tambahPasienBumil() {
   }
 
   function findMchPatientRecord(appData) {
-    const patients = appData.patients || {};
-    const isMchObj = (p) => p && /anc|kehamilan|persalinan|bersalin|nifas|pnc|bayi|kia|bumil/i.test(JSON.stringify(p));
+    const mchPatients = (appData.mchPatients && typeof appData.mchPatients === 'object')
+      ? appData.mchPatients
+      : ((appData.bumil && typeof appData.bumil === 'object' && !Array.isArray(appData.bumil)) ? appData.bumil : {});
 
-    if (appData.activePreset && isMchObj(patients[appData.activePreset])) {
-      return patients[appData.activePreset];
+    if (appData.activeMchKey && mchPatients[appData.activeMchKey]) {
+      return mchPatients[appData.activeMchKey];
     }
 
-    const entries = Object.values(patients).filter(isMchObj);
+    const entries = Object.values(mchPatients);
     if (!entries.length) return null;
 
     return entries.slice().sort((a, b) => {
@@ -6352,7 +6329,7 @@ async function captureMchCardCanvas() {
       }
     });
   }
-  async function downloadCardAsJpeg() {
+  async function downloadMchCardAsJpeg() {
     try {
       const canvas = await captureMchCardCanvas();
       const namaRaw = latestCardSnapshot?.namaIbu || document.getElementById('mchNamaIbu')?.value || 'Pasien';
@@ -6452,7 +6429,7 @@ async function captureMchCardCanvas() {
 
     if (e.target.closest('#btnMchDownloadJpeg') || e.target.closest('#btnMchDownloadJpegBottom')) {
       e.preventDefault();
-      downloadCardAsJpeg();
+      downloadMchCardAsJpeg();
       return;
     }
 
