@@ -5456,50 +5456,97 @@ function handleMchFormSubmit(e) {
     pnc: 'Perawatan Nifas & Menyusui',
     baby: 'Perawatan Kehamilan dan Bayi'
   };
+
   const namaIbu = document.getElementById('mchNamaIbu').value.trim();
   const namaSuami = document.getElementById('mchNamaSuami').value.trim();
   const wa = document.getElementById('mchWa').value.trim();
-  const alamat = (document.getElementById('ancAlamatDesa')?.value || document.getElementById('delAlamat')?.value || '').trim();
+  const alamat = (
+    document.getElementById('ancAlamatDesa')?.value ||
+    document.getElementById('delAlamat')?.value ||
+    ''
+  ).trim();
   const tgl = document.getElementById('mchTglPeriksa').value;
   const kembali = document.getElementById('mchTglKembali').value || addDaysToIso(tgl, 14);
   const nominal = Number(document.getElementById('mchNominal').value) || 0;
 
-  let targetKey = Object.keys(state.patients).find(
-    (k) => (state.patients[k]?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
-  );
+  if (!namaIbu) return;
 
-  if (!targetKey) {
-    targetKey = slugifyPatientKey(namaIbu);
-    state.patients[targetKey] = {
-      nama: namaIbu,
-      tglLahir: '1995-01-01',
-      suami: namaSuami || '-',
-      wa: wa || '-',
-      alamat: alamat || '-',
-      jenisKb: labels[activeMchSubTab],
-      catatan: '',
-      history: []
-    };
+  // Ambil koleksi khusus Bumil & Persalinan (tidak mencampur ke state.patients milik KB)
+  const bumilCollection =
+    typeof getBumilCollection === 'function'
+      ? getBumilCollection()
+      : (Array.isArray(state.bumil) ? state.bumil : []);
+
+  const isArray = Array.isArray(bumilCollection);
+  let targetKey = null;
+  let existingItem = null;
+
+  if (isArray) {
+    existingItem = bumilCollection.find(
+      (item) => (item?.namaIbu || item?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
+    );
   } else {
-    if (namaSuami) state.patients[targetKey].suami = namaSuami;
-    if (wa) state.patients[targetKey].wa = wa;
-    if (alamat) state.patients[targetKey].alamat = alamat;
+    targetKey = Object.keys(bumilCollection).find(
+      (k) => (bumilCollection[k]?.namaIbu || bumilCollection[k]?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
+    );
+    if (!targetKey) {
+      targetKey = typeof slugifyPatientKey === 'function'
+        ? slugifyPatientKey(namaIbu)
+        : namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    }
+    existingItem = bumilCollection[targetKey];
   }
 
-  state.patients[targetKey].history.push({
+  const visitRecord = {
     tanggal: tgl,
+    layanan: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
+    jenisKb: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
     tensi: document.getElementById('ancTensi')?.value || '110/70',
     bb: document.getElementById('ancBb')?.value || '-',
     kembali,
-    jenisKb: labels[activeMchSubTab],
     nominal
-  });
+  };
 
-  state.activePreset = targetKey;
+  if (!existingItem) {
+    const newRecord = {
+      id: targetKey || `bumil_${Date.now()}`,
+      namaIbu,
+      nama: namaIbu,
+      suami: namaSuami || '-',
+      namaSuami: namaSuami || '-',
+      wa: wa || '-',
+      alamat: alamat || '-',
+      layananTerakhir: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
+      history: [visitRecord]
+    };
+
+    if (isArray) {
+      bumilCollection.push(newRecord);
+    } else {
+      bumilCollection[targetKey] = newRecord;
+    }
+  } else {
+    if (namaSuami) {
+      existingItem.suami = namaSuami;
+      existingItem.namaSuami = namaSuami;
+    }
+    if (wa) existingItem.wa = wa;
+    if (alamat) existingItem.alamat = alamat;
+    existingItem.layananTerakhir = labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)';
+    if (!Array.isArray(existingItem.history)) existingItem.history = [];
+    existingItem.history.push(visitRecord);
+  }
+
+  if (typeof setBumilCollection === 'function') {
+    setBumilCollection(bumilCollection);
+  } else {
+    state.bumil = bumilCollection;
+  }
+
+  // Penting: jangan ubah state.activePreset milik Kartu KB
   saveState();
-  showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan!`);
+  showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan terpisah!`);
 }
-
 function sendMchWaSummary() {
   const pesan = getMchSummaryText();
 
