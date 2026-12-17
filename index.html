@@ -1420,7 +1420,7 @@
         </div>
       </form>
 
-      <!-- PANEL RIWAYAT KUNJUNGAN PASIEN AKTIF (EDIT & HAPUS) -->
+<!-- PANEL RIWAYAT KUNJUNGAN PASIEN AKTIF (EDIT & HAPUS) -->
       <div id="patientHistoryManageCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-3">
           <div class="flex items-center gap-2.5">
@@ -1432,10 +1432,15 @@
               <p id="historyManageSubtitle" class="text-xs text-slate-400">Kelola (edit atau hapus) catatan kunjungan pasien yang dipilih</p>
             </div>
           </div>
-          <span id="historyManageCountBadge" class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-kbPinkDark text-xs font-extrabold">0 Kunjungan</span>
+          <div class="flex items-center gap-2">
+            <span id="historyManageCountBadge" class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-kbPinkDark text-xs font-extrabold">0 Kunjungan</span>
+            <button type="button" id="toggleHistoryManageBtn" onclick="togglePatientHistoryManage()" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+              Sembunyikan
+            </button>
+          </div>
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+        <div id="patientHistoryManageContent" class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
@@ -1453,7 +1458,6 @@
         </div>
       </div>
     </section>
-
     <!-- ========================================================= -->
     <!-- TAB 2: PRATINJAU KARTU DIGITAL & WHATSAPP                 -->
     <!-- ========================================================= -->
