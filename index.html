@@ -6086,17 +6086,18 @@ async function captureMchCardCanvas() {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
           if (!clonedCard) return;
 
-          // Ubah menjadi ukuran Portrait (memanjang ke bawah)
-          clonedCard.style.width = '480px';
-          clonedCard.style.maxWidth = '480px';
+          // Samakan lebar dengan ukuran asli kartu KB (#digitalCardCapture = 828px)
+          clonedCard.style.width = '828px';
+          clonedCard.style.maxWidth = '828px';
           clonedCard.style.boxSizing = 'border-box';
 
-          // Tumpuk panel secara vertikal (Header & Identitas di atas, Rincian Data di bawah)
+          // Susun 2 kolom kiri-kanan sejajar seperti #cardLayoutGrid
           const mainGrid = clonedCard.querySelector('.grid');
           if (mainGrid) {
-            mainGrid.style.display = 'flex';
-            mainGrid.style.flexDirection = 'column-reverse';
-            mainGrid.style.gap = '12px';
+            mainGrid.style.display = 'grid';
+            mainGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+            mainGrid.style.gap = '14px';
+            mainGrid.style.alignItems = 'stretch';
           }
 
           clonedCard.querySelectorAll('*').forEach((node) => {
@@ -6125,7 +6126,6 @@ async function captureMchCardCanvas() {
       }
     });
   }
-
   async function downloadCardAsJpeg() {
     try {
       const canvas = await captureMchCardCanvas();
