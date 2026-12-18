@@ -5747,7 +5747,7 @@ window.sendReferralWa = sendReferralWa;
     }
   })();
   </script>
-  <script>
+<script>
 function tambahPasienBumil() {
   const wrapper = document.getElementById('pillar-persalinan-wrapper');
   if (!wrapper) {
@@ -5765,6 +5765,18 @@ function tambahPasienBumil() {
     } else {
       el.value = '';
     }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  if (typeof state === 'object' && state) {
+    state.activeMchKey = null;
+    if (typeof saveState === 'function') saveState();
+  }
+
+  // Paksa kartu digital & pratinjau WA ikut kosong sesuai input
+  ['renderMchCardAndWa', 'renderPersalinanCardAndWa', 'renderMchPreview', 'renderCardAndWa'].forEach((fn) => {
+    if (typeof window[fn] === 'function') window[fn]();
   });
 
   const firstInput = wrapper.querySelector('input:not([type="hidden"])');
