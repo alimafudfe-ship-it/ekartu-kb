@@ -1419,31 +1419,149 @@
             </div>
           </div>
         </div>
-      </form>
+</form>
 
-    <section id="tab-preview" class="tab-content hidden fade-in space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- KARTU DIGITAL KB & PRATINJAU WA (BERDAMPINGAN DI BAWAH FORM) -->
+      <div id="kbPreviewInline" class="mt-6 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-200 space-y-5">
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
-        <!-- KOLOM KIRI: KARTU AKSEPTOR KB DIGITAL -->
-        <div class="lg:col-span-7 space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
-                <span id="previewAccentBar" class="w-2.5 h-6 bg-kbMagenta rounded-full inline-block"></span>
-                Pratinjau Kartu Akseptor KB Digital
-              </h2>
-              <p class="text-xs text-slate-500">Adaptasi digital dari kartu cetak — siap diunduh atau dikirim ke pasien</p>
+          <!-- KOLOM KIRI (8 KOLOM): KARTU AKSEPTOR KB DIGITAL -->
+          <div class="xl:col-span-8 min-w-0 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                  <span id="previewAccentBar" class="w-2.5 h-6 bg-kbMagenta rounded-full inline-block"></span>
+                  <span>Pratinjau Kartu Akseptor KB Digital</span>
+                </h2>
+                <p class="text-xs text-slate-500">Adaptasi digital dari kartu cetak — siap diunduh atau dikirim ke pasien</p>
+              </div>
+
+              <div class="inline-flex bg-pink-100/80 p-1 rounded-xl border border-pink-200 self-start">
+                <button type="button" id="btnModeSideBySide" onclick="setCardLayoutMode('side-by-side')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-kbMagenta text-white shadow-sm transition">
+                  <i class="fa-solid fa-columns mr-1"></i>Kartu Cetak (2 Sisi)
+                </button>
+                <button type="button" id="btnModeVertical" onclick="setCardLayoutMode('vertical')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-kbMagenta transition">
+                  <i class="fa-solid fa-mobile-screen mr-1"></i>Tampilan HP (Vertikal)
+                </button>
+              </div>
             </div>
 
-            <div class="inline-flex bg-pink-100/80 p-1 rounded-xl border border-pink-200 self-start">
-              <button type="button" id="btnModeSideBySide" onclick="setCardLayoutMode('side-by-side')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-kbMagenta text-white shadow-sm transition">
-                <i class="fa-solid fa-columns mr-1"></i>Kartu Cetak (2 Sisi)
-              </button>
-              <button type="button" id="btnModeVertical" onclick="setCardLayoutMode('vertical')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-kbMagenta transition">
-                <i class="fa-solid fa-mobile-screen mr-1"></i>Tampilan HP (Vertikal)
-              </button>
+            <div id="kbCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-md border-4 border-pink-200/80">
+              <div id="kbCardGrid" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+                <!-- SISI KIRI KARTU: RIWAYAT & JADWAL KEMBALI -->
+                <div class="md:col-span-6 bg-[#E8BDBD] rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+                  <div class="bg-white rounded-2xl p-3 text-[11px] space-y-2 flex-1">
+                    <div class="flex items-center justify-between border-b border-pink-100 pb-1.5">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">Riwayat Kunjungan KB</span>
+                      <span id="cardBadgeJenisKb" class="px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark text-[10px] font-bold">KB</span>
+                    </div>
+                    <div id="cardHistoryBody" class="max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
+                  </div>
+
+                  <div class="bg-white rounded-2xl p-3 text-[11px] flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-extrabold uppercase text-slate-500">Jadwal Kembali Berikutnya:</div>
+                      <div id="cardNextSchedule" class="font-extrabold text-sm text-slate-900">-</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-kbMagenta shrink-0">
+                      <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SISI KANAN KARTU: PROFIL BIDAN & BIODATA AKSEPTOR -->
+                <div class="md:col-span-6 bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+                  <div class="p-3.5 border-b border-pink-100 text-center">
+                    <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
+                    <div id="cardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5">Praktik Bidan</div>
+                    <div id="cardBidanAlamat" class="text-[11px] text-slate-600 mt-0.5">-</div>
+                    <div id="cardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">-</div>
+                  </div>
+
+                  <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                    <div class="text-center">
+                      <span class="inline-block bg-kbMagenta text-white font-extrabold text-[10px] sm:text-[11px] py-1.5 px-3.5 rounded-full">
+                        KARTU AKSEPTOR KB
+                      </span>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
+                      <div class="flex items-start gap-1">
+                        <span class="w-24 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
+                        <span class="font-bold">:</span>
+                        <span id="cardNamaAkseptor" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
+                      </div>
+                      <div class="flex items-start gap-1">
+                        <span class="w-24 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
+                        <span class="font-bold">:</span>
+                        <span id="cardTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
+                      </div>
+                      <div class="flex items-start gap-1">
+                        <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
+                        <span class="font-bold">:</span>
+                        <span id="cardNamaSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
+                      </div>
+                      <div class="flex items-start gap-1">
+                        <span class="w-24 font-bold text-slate-700 shrink-0">Alamat</span>
+                        <span class="font-bold">:</span>
+                        <span id="cardAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
+                      </div>
+                    </div>
+
+                    <div class="bg-kbMagenta text-white text-center text-[10px] font-bold py-1.5 px-3 rounded-full">
+                      Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
+
+          <!-- KOLOM KANAN (4 KOLOM): TOMBOL UNDUH/WA + PRATINJAU PESAN WHATSAPP -->
+          <div class="xl:col-span-4 min-w-0 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-2">
+              <button type="button" id="btnDownloadPdf" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Unduh PDF (Bidan)</span>
+              </button>
+              <button type="button" id="btnDownloadJpeg" class="w-full py-2.5 px-3 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-image"></i>
+                <span>Unduh JPEG (Pasien)</span>
+              </button>
+              <button type="button" id="btnSendWaPreview" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>Kirim ke WA</span>
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Pratinjau Pesan WhatsApp</span>
+                <span id="waCopyHint" class="text-[11px] text-emerald-700 font-semibold hidden">Tersalin!</span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1 bg-emerald-50 p-1 rounded-xl border border-emerald-200 text-[11px] font-bold">
+                <button type="button" data-wa-tab="result" class="wa-tab-btn py-1.5 rounded-lg bg-emerald-600 text-white transition">Hasil Periksa</button>
+                <button type="button" data-wa-tab="receipt" class="wa-tab-btn py-1.5 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">Struk Bayar</button>
+                <button type="button" data-wa-tab="reminder" class="wa-tab-btn py-1.5 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">Pengingat H-1</button>
+              </div>
+
+              <div class="bg-[#ECE5DD] rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+                <div class="bg-emerald-700 text-white rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div id="waHeaderTitle" class="text-xs font-extrabold truncate">Praktik Bidan</div>
+                    <div id="waHeaderTarget" class="text-[10px] text-emerald-100 truncate">Tujuan: -</div>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-900/50 text-[10px] font-bold shrink-0">WhatsApp</span>
+                </div>
+
+                <div id="waPreviewText" class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3 text-xs leading-relaxed whitespace-pre-line shadow-sm"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
     </section>
           <!-- Bar Pilihan Warna Kartu -->
           <div id="cardColorPickerBar" class="bg-white border border-pink-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
