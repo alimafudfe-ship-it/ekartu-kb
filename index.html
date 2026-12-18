@@ -1032,46 +1032,7 @@
     </div>
   </form>
 
-<!-- PANEL RIWAYAT KUNJUNGAN BUMIL AKTIF -->
-      <div id="mchHistoryManageCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4 mt-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
-              <i class="fa-solid fa-clock-rotate-left"></i>
-            </span>
-            <div>
-              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Riwayat Kunjungan Pasien Bumil Aktif</h3>
-              <p id="mchHistorySubtitle" class="text-xs text-slate-400">Riwayat pemeriksaan kehamilan, persalinan, atau nifas pasien aktif</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="mchHistoryCountBadge" class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-kbPinkDark text-xs font-extrabold">0 Kunjungan</span>
-            <button type="button" id="toggleMchHistoryBtn" onclick="(function(btn){ const card = btn.closest('#mchHistoryManageCard'); if (!card) return; const wrap = card.querySelector('.overflow-x-auto'); if (!wrap) return; const hidden = wrap.classList.toggle('hidden'); btn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan'; })(this)" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-              Sembunyikan
-            </button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
-                <th class="py-2.5 px-3 font-extrabold">Tanggal</th>
-                <th class="py-2.5 px-3 font-extrabold">Layanan</th>
-                <th class="py-2.5 px-3 font-extrabold">Tensi / UK</th>
-                <th class="py-2.5 px-3 font-extrabold">Catatan</th>
-                <th class="py-2.5 px-3 font-extrabold text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="mchHistoryManageBody" class="divide-y divide-slate-100">
-              <tr>
-                <td colspan="5" class="py-4 px-3 text-center text-slate-400">Belum ada riwayat kunjungan bumil untuk pasien ini.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
+ 
 <!-- ========================================================= -->
 <!-- KARTU DIGITAL KHUSUS BUMIL & PERSALINAN (2 KOLOM + LOGO + PDF/JPEG) -->
 <!-- ========================================================= -->
@@ -3689,83 +3650,6 @@ function togglePatientHistoryManage(forceOpen = false) {
         btnEl.textContent = nextShow ? 'Sembunyikan' : 'Tampilkan';
       }
     }
-
-function renderMchActiveHistory(patientObj = null) {
-      const tbody = document.getElementById('mchHistoryManageBody');
-      const badge = document.getElementById('mchHistoryCountBadge');
-      const sub = document.getElementById('mchHistorySubtitle');
-      if (!tbody) return;
-
-      const list = Array.isArray(patientObj?.history) ? patientObj.history : [];
-      if (badge) badge.textContent = `${list.length} Kunjungan`;
-      if (sub) {
-        sub.textContent = patientObj?.nama
-          ? `Riwayat pemeriksaan untuk ${patientObj.nama}`
-          : 'Riwayat pemeriksaan kehamilan, persalinan, atau nifas pasien aktif';
-      }
-
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-4 px-3 text-center text-slate-400">Belum ada riwayat kunjungan bumil untuk pasien ini.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = list.map((item, idx) => `
-        <tr class="hover:bg-slate-50/70">
-          <td class="py-2.5 px-3 font-medium text-slate-700">${item.tanggal || item.tgl || '-'}</td>
-          <td class="py-2.5 px-3 text-slate-700">${item.layanan || item.jenis || 'ANC'}</td>
-          <td class="py-2.5 px-3 text-slate-600">${item.tensi || item.uk || '-'}</td>
-          <td class="py-2.5 px-3 text-slate-500">${item.catatan || '-'}</td>
-          <td class="py-2.5 px-3 text-right text-xs text-slate-400">#${idx + 1}</td>
-        </tr>
-      `).join('');
-    }
-
-(function bindMchSaveHistory() {
-      document.addEventListener('click', function (e) {
-        const btn = e.target.closest('button');
-        if (!btn) return;
-        const mchCard = document.getElementById('mchHistoryManageCard');
-        if (!mchCard) return;
-
-        const labelText = (btn.textContent || '').trim();
-        const isInsidePersalinan = !!btn.closest('#pillar-persalinan-wrapper') || !!btn.closest('[id*="persalinan"]') || !!btn.closest('[id*="mch"]');
-        if (labelText !== 'Simpan' || !isInsidePersalinan) return;
-
-        const namaEl = document.querySelector('#pillar-persalinan-wrapper input[placeholder*="Nama"], input[id*="mchNama"], input[id*="bumilNama"]');
-        const tglEl = document.querySelector('#pillar-persalinan-wrapper input[type="date"], input[id*="mchTgl"], input[id*="bumilTgl"]');
-        const tensiEl = document.querySelector('#pillar-persalinan-wrapper input[placeholder*="110/80"], input[id*="mchTensi"], input[id*="bumilTensi"]');
-        const keluhanEl = document.querySelector('#pillar-persalinan-wrapper input[placeholder*="MUNTAH"], input[placeholder*="keluhan" i], input[id*="mchKeluhan"]');
-
-        const nama = (namaEl && namaEl.value.trim()) || 'Pasien Bumil';
-        const tanggal = (tglEl && tglEl.value) || new Date().toISOString().slice(0, 10);
-        const tensi = (tensiEl && tensiEl.value.trim()) || '-';
-        const catatan = (keluhanEl && keluhanEl.value.trim()) || 'Tersimpan dari form pemeriksaan';
-
-        const tbody = document.getElementById('mchHistoryManageBody');
-        const badge = document.getElementById('mchHistoryCountBadge');
-        const sub = document.getElementById('mchHistorySubtitle');
-        if (!tbody) return;
-
-        if (tbody.querySelector('td[colspan]')) {
-          tbody.innerHTML = '';
-        }
-
-        const rowCount = tbody.querySelectorAll('tr').length + 1;
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50/70';
-        tr.innerHTML = `
-          <td class="py-2.5 px-3 font-medium text-slate-700">${tanggal}</td>
-          <td class="py-2.5 px-3 text-slate-700">Pemeriksaan Bumil</td>
-          <td class="py-2.5 px-3 text-slate-600">${tensi}</td>
-          <td class="py-2.5 px-3 text-slate-500">${catatan}</td>
-          <td class="py-2.5 px-3 text-right text-xs text-slate-400">#${rowCount}</td>
-        `;
-        tbody.prepend(tr);
-
-        if (badge) badge.textContent = `${rowCount} Kunjungan`;
-        if (sub) sub.textContent = `Riwayat pemeriksaan untuk ${nama}`;
-      });
-    })();
 
     function renderPatientHistoryManager() {
       const card = document.getElementById('patientHistoryManageCard');
