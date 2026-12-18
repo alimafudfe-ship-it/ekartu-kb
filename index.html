@@ -323,7 +323,72 @@
     </div>
   </div>
 
-   <!-- Modal Direktori Data Pasien -->
+  <!-- Modal Edit Riwayat Kunjungan Pasien -->
+  <div id="editHistoryModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4 fade-in">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center text-sm">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </span>
+          <div>
+            <h3 class="font-extrabold text-slate-800 text-base">Edit Riwayat Kunjungan</h3>
+            <p id="editHistoryPatientLabel" class="text-xs text-slate-400">Perbarui detail pemeriksaan pasien</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseEditHistoryModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="editHistoryForm" class="space-y-3.5">
+        <input type="hidden" id="editHistoryIndex" value="-1" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editHistTanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Periksa <span class="text-rose-500">*</span></label>
+            <input type="date" id="editHistTanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="editHistKembali" class="block text-xs font-bold text-kbMagenta mb-1">Tanggal Kembali <span class="text-rose-500">*</span></label>
+            <input type="date" id="editHistKembali" required class="w-full px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm font-bold text-kbPinkDark" />
+          </div>
+        </div>
+
+        <div>
+          <label for="editHistJenisKb" class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan KB <span class="text-rose-500">*</span></label>
+          <input type="text" id="editHistJenisKb" required placeholder="Contoh: Suntik KB 3 Bulan" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm font-semibold" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label for="editHistTensi" class="block text-xs font-bold text-slate-700 mb-1">Tensi <span class="text-rose-500">*</span></label>
+            <input type="text" id="editHistTensi" required placeholder="110/70" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta outline-none text-xs sm:text-sm font-bold" />
+          </div>
+          <div>
+            <label for="editHistBb" class="block text-xs font-bold text-slate-700 mb-1">BB (kg) <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.1" id="editHistBb" required placeholder="55" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta outline-none text-xs sm:text-sm font-bold" />
+          </div>
+          <div>
+            <label for="editHistNominal" class="block text-xs font-bold text-slate-700 mb-1">Biaya (Rp)</label>
+            <input type="number" min="0" step="1000" id="editHistNominal" placeholder="25000" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta outline-none text-xs sm:text-sm font-bold" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="btnCancelEditHistory" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-xs shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-check"></i>
+            <span>Simpan Perubahan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Direktori Data Pasien -->
   <div id="patientDirectoryModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4 fade-in max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-pink-100 pb-3">
@@ -509,75 +574,78 @@
     </div>
   </div>
 
-<!-- Header Aplikasi (Ringkas agar tidak menelan form saat scroll) -->
+  <!-- Header Aplikasi -->
   <header id="mainAppHeader" class="bg-kbMagenta text-white shadow-lg sticky top-0 z-30 transition-colors">
-    <div class="max-w-6xl mx-auto px-4 py-2.5 sm:py-3 space-y-2.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg shadow-inner shrink-0">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner shrink-0">
             <i class="fa-solid fa-heart-pulse"></i>
           </div>
-          <div class="min-w-0">
-            <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">e-Kartu KB Bidan</h1>
-            <p class="text-[11px] text-white/90 hidden sm:block">Kartu KB Digital & Pesan WhatsApp Praktis</p>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">e-Kartu KB Bidan</h1>
+            <p class="text-xs sm:text-sm text-white/90">Kartu KB Digital &amp; Pesan WhatsApp Praktis</p>
           </div>
         </div>
 
-        <div id="pwaStatusControls" class="flex flex-wrap items-center gap-1.5">
-          <span id="networkStatusBadge" class="hidden px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+<div id="pwaStatusControls" class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <span id="networkStatusBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
             <span>Online</span>
           </span>
-          <button type="button" id="btnInstallPwaApp" class="inline-flex px-2.5 py-1 rounded-lg bg-white text-kbMagenta hover:bg-pink-50 font-extrabold text-[11px] shadow-sm items-center gap-1 transition">
+          <button type="button" id="btnInstallPwaApp" class="inline-flex px-3 py-1.5 rounded-xl bg-white text-kbMagenta hover:bg-pink-50 font-extrabold text-xs shadow-sm items-center gap-1.5 transition">
             <i class="fa-solid fa-mobile-screen-button"></i>
-            <span>Pasang</span>
+            <span>Pasang di Layar Utama</span>
           </button>
-          <button type="button" id="btnLockAppSession" title="Kunci layar aplikasi" class="inline-flex px-2.5 py-1 rounded-lg bg-slate-900/30 hover:bg-slate-900/50 text-white font-extrabold text-[11px] items-center gap-1 transition">
+          <button type="button" id="btnLockAppSession" title="Kunci layar aplikasi" class="inline-flex px-3 py-1.5 rounded-xl bg-slate-900/30 hover:bg-slate-900/50 text-white font-extrabold text-xs items-center gap-1.5 transition">
             <i class="fa-solid fa-lock"></i>
             <span>Kunci</span>
           </button>
-          <button type="button" id="btnHeaderLicense" onclick="if (typeof openPurchaseModal === 'function') { openPurchaseModal('yearly'); }" title="Aktivasi atau cek lisensi aplikasi" class="inline-flex px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-extrabold text-[11px] border border-white/25 items-center gap-1 transition">
+          <button type="button" id="btnHeaderLicense" onclick="if (typeof openLicenseModal === 'function') { openLicenseModal(); } else { [...document.querySelectorAll('button')].find(b => b !== this && /lisensi|aktivasi/i.test(b.textContent || ''))?.click(); }" title="Aktivasi atau cek lisensi aplikasi" class="inline-flex px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs border border-white/25 items-center gap-1.5 transition">
             <i class="fa-solid fa-key"></i>
-            <span>Lisensi</span>
+            <span>Lisensi / Aktivasi</span>
           </button>
         </div>
       </div>
 
-      <!-- PILAR LAYANAN UTAMA -->
-      <div class="grid grid-cols-2 gap-2 bg-black/20 p-1 rounded-xl border border-white/15">
-        <button type="button" id="btnPillarKb" onclick="switchMainPillar('kb')"
-          class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-kbMagenta shadow-sm flex items-center justify-center gap-1.5 transition">
-          <i class="fa-solid fa-id-card-clip"></i>
-          <span>KARTU KB</span>
-        </button>
-        <button type="button" id="btnPillarPersalinan" onclick="switchMainPillar('persalinan')"
-          class="py-1.5 px-3 rounded-lg text-xs font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-1.5 transition">
-          <i class="fa-solid fa-baby-carriage"></i>
-          <span>BUMIL & PERSALINAN</span>
-        </button>
-      </div>
+<!-- PILAR LAYANAN UTAMA: KARTU KB & PERSALINAN -->
+<div class="grid grid-cols-2 gap-2.5 mt-4 bg-black/20 p-1.5 rounded-2xl border border-white/15">
+  <button type="button" id="btnPillarKb" onclick="switchMainPillar('kb')"
+    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-kbMagenta shadow-md flex items-center justify-center gap-2 transition">
+    <i class="fa-solid fa-id-card-clip text-base"></i>
+    <span>KARTU KB</span>
+  </button>
+<button type="button" id="btnPillarPersalinan" onclick="switchMainPillar('persalinan')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-2 transition">
+  <i class="fa-solid fa-baby-carriage"></i>
+  <span>BUMIL & PERSALINAN</span>
+</button>
+</div>
 
-      <!-- NAVIGASI TAB (4 TAB — 2. Kartu Digital & WA sudah menyatu di bawah form) -->
-      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-black/15 p-1 rounded-xl">
-        <button type="button" onclick="switchTab('tab-input')" id="btn-tab-input" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-kbMagenta shadow-sm transition">
+      <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 bg-black/15 p-1.5 rounded-2xl">
+        <button type="button" onclick="switchTab('tab-input')" id="btn-tab-input" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-kbMagenta shadow-sm transition">
           <i class="fa-solid fa-stethoscope"></i>
-          <span>1. Input & Kartu</span>
+          <span>1. Input Periksa</span>
         </button>
-        <button type="button" onclick="switchTab('tab-profile')" id="btn-tab-profile" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
+        <button type="button" onclick="switchTab('tab-preview')" id="btn-tab-preview" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+          <i class="fa-solid fa-id-card"></i>
+          <span>2. Kartu Digital &amp; WA</span>
+        </button>
+        <button type="button" onclick="switchTab('tab-profile')" id="btn-tab-profile" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-user-nurse"></i>
-          <span>2. Profil & Keamanan</span>
+          <span>3. Profil &amp; Keamanan</span>
         </button>
-        <button type="button" onclick="switchTab('tab-laporan')" id="btn-tab-laporan" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
+        <button type="button" onclick="switchTab('tab-laporan')" id="btn-tab-laporan" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-calendar-check"></i>
-          <span>3. Jadwal & Laporan</span>
+          <span>4. Jadwal &amp; Laporan</span>
         </button>
-        <button type="button" onclick="switchTab('tab-panduan')" id="btn-tab-panduan" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
+        <button type="button" onclick="switchTab('tab-panduan')" id="btn-tab-panduan" class="tab-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-book-open"></i>
-          <span>4. Panduan</span>
+          <span>5. Panduan</span>
         </button>
       </nav>
     </div>
   </header>
+
   
   <!-- Konten Utama -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
@@ -1183,6 +1251,7 @@
       </div>
     </div>
   </div>
+</section>
 <!-- ========================================================= -->
 <!-- TAB 1: INPUT PEMERIKSAAN & DATA PASIEN (UNTUK BIDAN)      -->
 <!-- ========================================================= -->
@@ -1350,147 +1419,73 @@
             </div>
           </div>
         </div>
-</form>
+      </form>
 
-      <!-- KARTU DIGITAL KB & PRATINJAU WA (BERDAMPINGAN DI BAWAH FORM) -->
-      <div id="kbPreviewInline" class="mt-6 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-200 space-y-5">
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-
-          <!-- KOLOM KIRI (8 KOLOM): KARTU AKSEPTOR KB DIGITAL -->
-          <div class="xl:col-span-8 min-w-0 space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
-                  <span id="previewAccentBar" class="w-2.5 h-6 bg-kbMagenta rounded-full inline-block"></span>
-                  <span>Pratinjau Kartu Akseptor KB Digital</span>
-                </h2>
-                <p class="text-xs text-slate-500">Adaptasi digital dari kartu cetak — siap diunduh atau dikirim ke pasien</p>
-              </div>
-
-              <div class="inline-flex bg-pink-100/80 p-1 rounded-xl border border-pink-200 self-start">
-                <button type="button" id="btnModeSideBySide" onclick="setCardLayoutMode('side-by-side')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-kbMagenta text-white shadow-sm transition">
-                  <i class="fa-solid fa-columns mr-1"></i>Kartu Cetak (2 Sisi)
-                </button>
-                <button type="button" id="btnModeVertical" onclick="setCardLayoutMode('vertical')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-kbMagenta transition">
-                  <i class="fa-solid fa-mobile-screen mr-1"></i>Tampilan HP (Vertikal)
-                </button>
-              </div>
-            </div>
-
-            <div id="kbCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-md border-4 border-pink-200/80">
-              <div id="kbCardGrid" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-                <!-- SISI KIRI KARTU: RIWAYAT & JADWAL KEMBALI -->
-                <div class="md:col-span-6 bg-[#E8BDBD] rounded-2xl p-3.5 flex flex-col justify-between gap-3">
-                  <div class="bg-white rounded-2xl p-3 text-[11px] space-y-2 flex-1">
-                    <div class="flex items-center justify-between border-b border-pink-100 pb-1.5">
-                      <span class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">Riwayat Kunjungan KB</span>
-                      <span id="cardBadgeJenisKb" class="px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark text-[10px] font-bold">KB</span>
-                    </div>
-                  <div class="bg-white rounded-2xl p-3 text-[11px] flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <div class="text-[10px] font-extrabold uppercase text-slate-500">Jadwal Kembali Berikutnya:</div>
-                      <div id="cardNextSchedule" class="font-extrabold text-sm text-slate-900">-</div>
-                    </div>
-                    <div class="w-10 h-10 rounded-xl bg-pink-50 border border-pink-200 flex items-center justify-center text-kbMagenta shrink-0">
-                      <i class="fa-solid fa-calendar-check"></i>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- SISI KANAN KARTU: PROFIL BIDAN & BIODATA AKSEPTOR -->
-                <div class="md:col-span-6 bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
-                  <div class="p-3.5 border-b border-pink-100 text-center">
-                    <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
-                    <div id="cardBidanNamaPreview" data-sync="cardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5">Praktik Bidan</div>
-                    <div id="cardBidanAlamatPreview" data-sync="cardBidanAlamat" class="text-[11px] text-slate-600 mt-0.5">-</div>
-                    <div id="cardBidanWaPreview" data-sync="cardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">-</div>
-                  </div>
-
-                  <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between gap-2.5">
-                    <div class="text-center">
-                      <span class="inline-block bg-kbMagenta text-white font-extrabold text-[10px] sm:text-[11px] py-1.5 px-3.5 rounded-full">
-                        KARTU AKSEPTOR KB
-                      </span>
-                    </div>
-
-                    <div class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
-                      <div class="flex items-start gap-1">
-                        <span class="w-24 font-bold text-slate-700 shrink-0">Nama Akseptor</span>
-                        <span class="font-bold">:</span>
-                        <span id="cardNamaAkseptor" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
-                      </div>
-                      <div class="flex items-start gap-1">
-                        <span class="w-24 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
-                        <span class="font-bold">:</span>
-                        <span id="cardTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
-                      </div>
-                      <div class="flex items-start gap-1">
-                        <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
-                        <span class="font-bold">:</span>
-                        <span id="cardNamaSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
-                      </div>
-                      <div class="flex items-start gap-1">
-                        <span class="w-24 font-bold text-slate-700 shrink-0">Alamat</span>
-                        <span class="font-bold">:</span>
-                        <span id="cardAlamat" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
-                      </div>
-                    </div>
-
-                    <div class="bg-kbMagenta text-white text-center text-[10px] font-bold py-1.5 px-3 rounded-full">
-                      Kartu Digital - Harap Disimpan / Dibawa Saat Periksa
-                    </div>
-                  </div>
-                </div>
-              </div>
+<!-- PANEL RIWAYAT KUNJUNGAN PASIEN AKTIF (EDIT & HAPUS) -->
+      <div id="patientHistoryManageCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+            <div>
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Riwayat Kunjungan Pasien Aktif</h3>
+              <p id="historyManageSubtitle" class="text-xs text-slate-400">Kelola (edit atau hapus) catatan kunjungan pasien yang dipilih</p>
             </div>
           </div>
-
-          <!-- KOLOM KANAN (4 KOLOM): TOMBOL UNDUH/WA + PRATINJAU PESAN WHATSAPP -->
-          <div class="xl:col-span-4 min-w-0 space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-1 gap-2">
-              <button type="button" id="btnDownloadPdf" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-file-pdf"></i>
-                <span>Unduh PDF (Bidan)</span>
-              </button>
-              <button type="button" id="btnDownloadJpeg" class="w-full py-2.5 px-3 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                <i class="fa-solid fa-image"></i>
-                <span>Unduh JPEG (Pasien)</span>
-              </button>
-              <button type="button" id="btnSendWaPreview" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                <i class="fa-brands fa-whatsapp text-sm"></i>
-                <span>Kirim ke WA</span>
-              </button>
-            </div>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Pratinjau Pesan WhatsApp</span>
-                <span id="waCopyHint" class="text-[11px] text-emerald-700 font-semibold hidden">Tersalin!</span>
-              </div>
-
-              <div class="grid grid-cols-3 gap-1 bg-emerald-50 p-1 rounded-xl border border-emerald-200 text-[11px] font-bold">
-                <button type="button" data-wa-tab="result" class="wa-tab-btn py-1.5 rounded-lg bg-emerald-600 text-white transition">Hasil Periksa</button>
-                <button type="button" data-wa-tab="receipt" class="wa-tab-btn py-1.5 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">Struk Bayar</button>
-                <button type="button" data-wa-tab="reminder" class="wa-tab-btn py-1.5 rounded-lg text-emerald-800 hover:bg-emerald-100 transition">Pengingat H-1</button>
-              </div>
-
-              <div class="bg-[#ECE5DD] rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
-                <div class="bg-emerald-700 text-white rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div id="waHeaderTitle" class="text-xs font-extrabold truncate">Praktik Bidan</div>
-                    <div id="waHeaderTarget" class="text-[10px] text-emerald-100 truncate">Tujuan: -</div>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-md bg-emerald-900/50 text-[10px] font-bold shrink-0">WhatsApp</span>
-                </div>
-
-                <div id="waPreviewText" class="bg-[#DCF8C6] text-slate-800 rounded-2xl rounded-tl-none p-3 text-xs leading-relaxed whitespace-pre-line shadow-sm"></div>
-              </div>
-            </div>
+          <div class="flex items-center gap-2">
+            <span id="historyManageCountBadge" class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-kbPinkDark text-xs font-extrabold">0 Kunjungan</span>
+<button type="button" id="toggleHistoryManageBtn" onclick="(function(btn){ const card = btn.closest('#patientHistoryManageCard'); if (!card) return; const wrap = card.querySelector('.overflow-x-auto'); if (!wrap) return; const hidden = wrap.classList.toggle('hidden'); btn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan'; })(this)" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+  Sembunyikan
+</button>
           </div>
+        </div>
 
+        <div id="patientHistoryManageContent" class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-extrabold">Tgl Periksa</th>
+                <th class="py-2.5 px-3 font-extrabold">Layanan KB</th>
+                <th class="py-2.5 px-3 font-extrabold">Tensi</th>
+                <th class="py-2.5 px-3 font-extrabold">BB</th>
+                <th class="py-2.5 px-3 font-extrabold">Tgl Kembali</th>
+                <th class="py-2.5 px-3 font-extrabold text-right">Biaya</th>
+                <th class="py-2.5 px-3 font-extrabold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="patientHistoryManageBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </section>
+    <!-- ========================================================= -->
+    <!-- TAB 2: PRATINJAU KARTU DIGITAL & WHATSAPP                 -->
+    <!-- ========================================================= -->
+    <section id="tab-preview" class="tab-content hidden fade-in space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- KOLOM KIRI: KARTU AKSEPTOR KB DIGITAL -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                <span id="previewAccentBar" class="w-2.5 h-6 bg-kbMagenta rounded-full inline-block"></span>
+                Pratinjau Kartu Akseptor KB Digital
+              </h2>
+              <p class="text-xs text-slate-500">Adaptasi digital dari kartu cetak — siap diunduh atau dikirim ke pasien</p>
+            </div>
+
+            <div class="inline-flex bg-pink-100/80 p-1 rounded-xl border border-pink-200 self-start">
+              <button type="button" id="btnModeSideBySide" onclick="setCardLayoutMode('side-by-side')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-kbMagenta text-white shadow-sm transition">
+                <i class="fa-solid fa-columns mr-1"></i>Kartu Cetak (2 Sisi)
+              </button>
+              <button type="button" id="btnModeVertical" onclick="setCardLayoutMode('vertical')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:text-kbMagenta transition">
+                <i class="fa-solid fa-mobile-screen mr-1"></i>Tampilan HP (Vertikal)
+              </button>
+            </div>
+          </div>
+
           <!-- Bar Pilihan Warna Kartu -->
           <div id="cardColorPickerBar" class="bg-white border border-pink-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
             <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
@@ -3656,6 +3651,196 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
       }
     }
 
+function togglePatientHistoryManage(forceOpen = false) {
+      const contentEl = document.getElementById('patientHistoryManageContent');
+      const btnEl = document.getElementById('toggleHistoryManageBtn');
+      if (!contentEl) return;
+
+      const isHidden = contentEl.classList.contains('hidden');
+      const nextShow = forceOpen ? true : isHidden;
+
+      contentEl.classList.toggle('hidden', !nextShow);
+      if (btnEl) {
+        btnEl.textContent = nextShow ? 'Sembunyikan' : 'Tampilkan';
+      }
+    }
+
+    function renderPatientHistoryManager() {
+      const card = document.getElementById('patientHistoryManageCard');
+      const tbody = document.getElementById('patientHistoryManageBody');
+      const subtitle = document.getElementById('historyManageSubtitle');
+      const countBadge = document.getElementById('historyManageCountBadge');
+      if (!card || !tbody) return;
+
+      if (isCreatingNewPatient) {
+        if (subtitle) subtitle.textContent = 'Pasien baru belum memiliki riwayat kunjungan';
+        if (countBadge) countBadge.textContent = '0 Kunjungan';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-xs text-slate-400">Simpan data pemeriksaan pertama untuk membuat riwayat kunjungan pasien baru.</td></tr>';
+        return;
+      }
+
+      const { patient } = getCurrentPatientAndLatest();
+      const history = Array.isArray(patient.history) ? patient.history : [];
+
+      if (subtitle) {
+        subtitle.textContent = `Riwayat pemeriksaan untuk ${patient.nama || 'Pasien'}`;
+      }
+      if (countBadge) {
+        countBadge.textContent = `${history.length} Kunjungan`;
+      }
+
+      if (!history.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-xs text-slate-400">Belum ada riwayat kunjungan untuk pasien ini.</td></tr>';
+        return;
+      }
+
+      // Tampilkan terbaru di atas sambil mempertahankan indeks asli di array
+      const indexedRows = history
+        .map((item, idx) => ({ item, idx }))
+        .reverse();
+
+      tbody.innerHTML = indexedRows
+        .map(({ item, idx }) => {
+          const isLatest = idx === history.length - 1;
+          return `
+            <tr class="hover:bg-pink-50/40 transition">
+              <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">
+                ${formatDateId(item.tanggal)}
+                ${isLatest ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-pink-100 text-kbPinkDark text-[10px] font-extrabold">Terbaru</span>' : ''}
+              </td>
+              <td class="py-2.5 px-3 text-xs font-semibold text-slate-700">${item.jenisKb || patient.jenisKb || '-'}</td>
+              <td class="py-2.5 px-3 text-xs font-bold text-slate-700 whitespace-nowrap">${item.tensi || '-'}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-600 whitespace-nowrap">${item.bb ? `${item.bb} kg` : '-'}</td>
+              <td class="py-2.5 px-3 text-xs font-extrabold text-kbPinkDark whitespace-nowrap">${formatDateId(item.kembali)}</td>
+              <td class="py-2.5 px-3 text-xs font-bold text-emerald-700 text-right whitespace-nowrap">${formatRupiah(item.nominal)}</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                <button type="button" data-edit-hist-idx="${idx}" title="Edit riwayat ini" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-pen"></i> Edit
+                </button>
+                <button type="button" data-delete-hist-idx="${idx}" title="Hapus riwayat ini" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-trash-can"></i> Hapus
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      tbody.querySelectorAll('[data-edit-hist-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-edit-hist-idx'));
+          openEditHistoryModal(idx);
+        });
+      });
+
+      tbody.querySelectorAll('[data-delete-hist-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-delete-hist-idx'));
+          deleteHistoryRecord(idx);
+        });
+      });
+    }
+
+    function openEditHistoryModal(idx) {
+      const { patient } = getCurrentPatientAndLatest();
+      const history = Array.isArray(patient.history) ? patient.history : [];
+      const record = history[idx];
+      if (!record) return;
+
+      document.getElementById('editHistoryIndex').value = String(idx);
+      const labelEl = document.getElementById('editHistoryPatientLabel');
+      if (labelEl) labelEl.textContent = `Pasien: ${patient.nama || '-'}`;
+
+      document.getElementById('editHistTanggal').value = record.tanggal || '';
+      document.getElementById('editHistKembali').value = record.kembali || '';
+      document.getElementById('editHistJenisKb').value = record.jenisKb || patient.jenisKb || '';
+      document.getElementById('editHistTensi').value = record.tensi || '';
+      document.getElementById('editHistBb').value = record.bb || '';
+      document.getElementById('editHistNominal').value = Number(record.nominal) || 0;
+
+      const modal = document.getElementById('editHistoryModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeEditHistoryModal() {
+      const modal = document.getElementById('editHistoryModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function deleteHistoryRecord(idx) {
+      const { patient } = getCurrentPatientAndLatest();
+      const history = Array.isArray(patient.history) ? patient.history : [];
+      const target = history[idx];
+      if (!target) return;
+
+      const confirmed = window.confirm(
+        `Hapus riwayat kunjungan ${patient.nama || 'pasien'} pada tanggal ${formatDateId(target.tanggal)}?`
+      );
+      if (!confirmed) return;
+
+      patient.history.splice(idx, 1);
+
+      if (patient.history.length > 0) {
+        const latest = patient.history[patient.history.length - 1];
+        if (latest.jenisKb) patient.jenisKb = latest.jenisKb;
+      }
+
+      saveState();
+      renderPatientHistoryManager();
+      renderCardAndWa();
+      showToast('Riwayat kunjungan berhasil dihapus.', 'info');
+    }
+
+    function initHistoryEditorUi() {
+      document.getElementById('btnCloseEditHistoryModal')?.addEventListener('click', closeEditHistoryModal);
+      document.getElementById('btnCancelEditHistory')?.addEventListener('click', closeEditHistoryModal);
+
+      document.getElementById('editHistoryModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'editHistoryModal') closeEditHistoryModal();
+      });
+
+      document.getElementById('editHistoryForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const idx = Number(document.getElementById('editHistoryIndex')?.value ?? -1);
+        const { patient } = getCurrentPatientAndLatest();
+        const history = Array.isArray(patient.history) ? patient.history : [];
+        if (idx < 0 || idx >= history.length) return;
+
+        const updatedJenisKb = (document.getElementById('editHistJenisKb')?.value || '').trim() || 'Layanan KB';
+        const updatedNominal = Math.max(
+          0,
+          Number(String(document.getElementById('editHistNominal')?.value || '0').replace(/\D+/g, '')) || 0
+        );
+
+        history[idx] = {
+          ...history[idx],
+          tanggal: document.getElementById('editHistTanggal')?.value || history[idx].tanggal,
+          kembali: document.getElementById('editHistKembali')?.value || history[idx].kembali,
+          jenisKb: updatedJenisKb,
+          tensi: (document.getElementById('editHistTensi')?.value || '').trim(),
+          bb: String(document.getElementById('editHistBb')?.value || '').trim(),
+          nominal: updatedNominal
+        };
+
+        // Jika baris terakhir yang diedit, sinkronkan jenisKb utama pasien
+        if (idx === history.length - 1) {
+          patient.jenisKb = updatedJenisKb;
+        }
+
+        saveState();
+        closeEditHistoryModal();
+        renderPatientHistoryManager();
+        renderCardAndWa();
+        showToast('Riwayat kunjungan berhasil diperbarui!');
+      });
+    }
+
     function loadPatientIntoForm(key) {
       isCreatingNewPatient = false;
       state.activePreset = key;
@@ -3751,32 +3936,15 @@ document.querySelectorAll('.tab-btn').forEach((btn) => {
       const jenisKb = getResolvedJenisKb();
       const nominal = Math.max(0, Number(String(document.getElementById('inputNominalBayar').value || '0').replace(/\D+/g, '')) || 0);
 
-let targetKey = getActivePatientKey();
-      const activePatient = targetKey ? state.patients[targetKey] : null;
-      const isSameActiveName = Boolean(
-        activePatient &&
-        activePatient.nama &&
-        activePatient.nama.trim().toLowerCase() === nama.toLowerCase()
-      );
-
-      // Hanya dianggap edit/tambah kunjungan pasien aktif jika mode bukan "buat baru" DAN namanya sama
-      const isEditingExisting = !isCreatingNewPatient && isSameActiveName;
+      let targetKey = getActivePatientKey();
+      const isEditingExisting = !isCreatingNewPatient && Boolean(targetKey && state.patients[targetKey]);
 
       if (!isEditingExisting) {
         const baseKey = slugifyPatientKey(nama);
-        if (
-          state.patients[baseKey] &&
-          state.patients[baseKey].nama &&
-          state.patients[baseKey].nama.trim().toLowerCase() === nama.toLowerCase()
-        ) {
+        if (state.patients[baseKey] && state.patients[baseKey].nama && state.patients[baseKey].nama.trim().toLowerCase() === nama.toLowerCase()) {
           targetKey = baseKey;
         } else {
-          // Pastikan key benar-benar unik jika ada pasien lain dengan slug sama
           targetKey = baseKey;
-          let counter = 2;
-          while (state.patients[targetKey]) {
-            targetKey = `${baseKey}-${counter++}`;
-          }
           state.patients[targetKey] = {
             nama,
             tglLahir: document.getElementById('inputTglLahir').value,
@@ -4107,14 +4275,9 @@ function getMchPatientsStore() {
       };
 
       setText('cardBidanNama', b.nama || '-');
-      setText('cardBidanNamaPreview', b.nama || '-');
-      const alamatHtml = (b.alamat || '').replace(/\n/g, '<br />');
       const alamatEl = document.getElementById('cardBidanAlamat');
-      if (alamatEl) alamatEl.innerHTML = alamatHtml;
-      const alamatPrevEl = document.getElementById('cardBidanAlamatPreview');
-      if (alamatPrevEl) alamatPrevEl.innerHTML = alamatHtml;
+      if (alamatEl) alamatEl.innerHTML = (b.alamat || '').replace(/\n/g, '<br />');
       setText('cardBidanWa', `WA/Telp: ${b.wa || '-'}`);
-      setText('cardBidanWaPreview', `WA/Telp: ${b.wa || '-'}`);
       setText('cardBidanIg', b.ig || '-');
       setText('cardBidanFb', b.fb || '-');
       setText('cardBidanEmail', b.email || '-');
@@ -5520,7 +5683,7 @@ window.sendReferralWa = sendReferralWa;
     renderColorPickerButtons();
     initWaUi();
     initLicenseUi();
-    if (typeof initHistoryEditorUi === 'function') initHistoryEditorUi();
+    initHistoryEditorUi();
     initReturnDateEditor();
     initBackupUi();
     initReportUi();
@@ -5563,7 +5726,7 @@ window.sendReferralWa = sendReferralWa;
     }
   })();
   </script>
-<script>
+  <script>
 function tambahPasienBumil() {
   const wrapper = document.getElementById('pillar-persalinan-wrapper');
   if (!wrapper) {
@@ -5581,18 +5744,6 @@ function tambahPasienBumil() {
     } else {
       el.value = '';
     }
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-    el.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-
-  if (typeof state === 'object' && state) {
-    state.activeMchKey = null;
-    if (typeof saveState === 'function') saveState();
-  }
-
-  // Paksa kartu digital & pratinjau WA ikut kosong sesuai input
-  ['renderMchCardAndWa', 'renderPersalinanCardAndWa', 'renderMchPreview', 'renderCardAndWa'].forEach((fn) => {
-    if (typeof window[fn] === 'function') window[fn]();
   });
 
   const firstInput = wrapper.querySelector('input:not([type="hidden"])');
