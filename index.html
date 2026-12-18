@@ -4158,6 +4158,37 @@ function getMchPatientsStore() {
         });
       });
 
+listEl.querySelectorAll('[data-select-patient]').forEach((card) => {
+        card.addEventListener('click', () => {
+          const key = card.getAttribute('data-select-patient');
+          const targetMap = isMchMode ? getMchPatientsStore() : (state.patients || {});
+          const pasien = targetMap[key];
+
+          if (isMchMode) {
+            state.activeMchKey = key;
+            if (typeof applyPatientToMchForm === 'function') {
+              applyPatientToMchForm(key, pasien);
+            }
+            saveState();
+            closePatientModal();
+            showToast(`Data pasien ${pasien?.nama || pasien?.namaIbu || ''} dimasukkan ke form KIA/Persalinan.`);
+            return;
+          }
+
+          isCreatingNewPatient = false;
+          state.activePreset = key;
+          loadPatientIntoForm(key);
+          updatePatientModeBadge();
+          renderPatientHistoryManager();
+          renderCardAndWa();
+          if (typeof renderScheduleAndRevenueReport === 'function') {
+            renderScheduleAndRevenueReport();
+          }
+          closePatientModal();
+          showToast(`Data pasien ${pasien?.nama || ''} dimuat.`);
+        });
+      });
+
       listEl.querySelectorAll('[data-delete-patient]').forEach((delBtn) => {
         delBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -4181,10 +4212,22 @@ function getMchPatientsStore() {
           const nama = state.patients[key]?.nama || key;
           delete state.patients[key];
           if (state.activePreset === key) {
-            loadPatientIntoForm('siti');
+            const fallbackKey = state.patients.siti ? 'siti' : (Object.keys(state.patients)[0] || null);
+            if (fallbackKey) {
+              state.activePreset = fallbackKey;
+              loadPatientIntoForm(fallbackKey);
+            } else {
+              state.activePreset = null;
+            }
           }
           saveState();
           renderPatientDirectoryList();
+          updatePatientModeBadge();
+          renderPatientHistoryManager();
+          renderCardAndWa();
+          if (typeof renderScheduleAndRevenueReport === 'function') {
+            renderScheduleAndRevenueReport();
+          }
           showToast(`Pasien ${nama} dihapus.`, 'info');
         });
       });
