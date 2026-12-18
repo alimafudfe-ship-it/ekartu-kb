@@ -3720,6 +3720,53 @@ function renderMchActiveHistory(patientObj = null) {
       `).join('');
     }
 
+(function bindMchSaveHistory() {
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const mchCard = document.getElementById('mchHistoryManageCard');
+        if (!mchCard) return;
+
+        const labelText = (btn.textContent || '').trim();
+        const isInsidePersalinan = !!btn.closest('#pillar-persalinan-wrapper') || !!btn.closest('[id*="persalinan"]') || !!btn.closest('[id*="mch"]');
+        if (labelText !== 'Simpan' || !isInsidePersalinan) return;
+
+        const namaEl = document.querySelector('#pillar-persalinan-wrapper input[placeholder*="Nama"], input[id*="mchNama"], input[id*="bumilNama"]');
+        const tglEl = document.querySelector('#pillar-persalinan-wrapper input[type="date"], input[id*="mchTgl"], input[id*="bumilTgl"]');
+        const tensiEl = document.querySelector('#pillar-persalinan-wrapper input[placeholder*="110/80"], input[id*="mchTensi"], input[id*="bumilTensi"]');
+        const keluhanEl = document.querySelector('#pillar-persalinan-wrapper input[placeholder*="MUNTAH"], input[placeholder*="keluhan" i], input[id*="mchKeluhan"]');
+
+        const nama = (namaEl && namaEl.value.trim()) || 'Pasien Bumil';
+        const tanggal = (tglEl && tglEl.value) || new Date().toISOString().slice(0, 10);
+        const tensi = (tensiEl && tensiEl.value.trim()) || '-';
+        const catatan = (keluhanEl && keluhanEl.value.trim()) || 'Tersimpan dari form pemeriksaan';
+
+        const tbody = document.getElementById('mchHistoryManageBody');
+        const badge = document.getElementById('mchHistoryCountBadge');
+        const sub = document.getElementById('mchHistorySubtitle');
+        if (!tbody) return;
+
+        if (tbody.querySelector('td[colspan]')) {
+          tbody.innerHTML = '';
+        }
+
+        const rowCount = tbody.querySelectorAll('tr').length + 1;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/70';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-medium text-slate-700">${tanggal}</td>
+          <td class="py-2.5 px-3 text-slate-700">Pemeriksaan Bumil</td>
+          <td class="py-2.5 px-3 text-slate-600">${tensi}</td>
+          <td class="py-2.5 px-3 text-slate-500">${catatan}</td>
+          <td class="py-2.5 px-3 text-right text-xs text-slate-400">#${rowCount}</td>
+        `;
+        tbody.prepend(tr);
+
+        if (badge) badge.textContent = `${rowCount} Kunjungan`;
+        if (sub) sub.textContent = `Riwayat pemeriksaan untuk ${nama}`;
+      });
+    })();
+
     function renderPatientHistoryManager() {
       const card = document.getElementById('patientHistoryManageCard');
       const tbody = document.getElementById('patientHistoryManageBody');
