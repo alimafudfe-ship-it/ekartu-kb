@@ -3223,27 +3223,26 @@ function refreshTrialBadge() {
       });
     }
 
-    /* -----------------------------------------------------------
+/* -----------------------------------------------------------
        4. FORMAT TANGGAL, RUPIAH & UTILITAS UMUM
     ----------------------------------------------------------- */
     function formatRupiah(num) {
       return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
     }
 
-    function formatDateId(isoDate) {
+    function toDmy(isoDate) {
       if (!isoDate) return '-';
-      const parts = String(isoDate).split('-').map(Number);
-      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
-      const date = new Date(parts[0], parts[1] - 1, parts[2]);
-      return date.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      const match = String(isoDate).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!match) return String(isoDate);
+      return `${match[3]}-${match[2]}-${match[1]}`;
+    }
+
+    function formatDateId(isoDate) {
+      return toDmy(isoDate);
     }
 
     function formatDateLongId(isoDate) {
-      if (!isoDate) return '-';
-      const parts = String(isoDate).split('-').map(Number);
-      if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
-      const date = new Date(parts[0], parts[1] - 1, parts[2]);
-      return date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      return toDmy(isoDate);
     }
 
     function addDaysToIso(isoDate, days) {
@@ -3256,7 +3255,6 @@ function refreshTrialBadge() {
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
     }
-
     function normalizeWaPhone(raw) {
       let digits = String(raw || '').replace(/\D+/g, '');
       if (!digits) return '';
@@ -6735,6 +6733,60 @@ async function captureMchCardCanvas() {
 })();
 // clearKbFormOnRefresh dihapus agar data form KB tetap tersimpan saat refresh.
 
+</script>
+<script>
+(function () {
+  function syncRequiredFields(containerSelector, extraIds = []) {
+    const container = document.querySelector(containerSelector);
+    if (!container) return;
+
+    const controls = container.querySelectorAll('input, select, textarea');
+    controls.forEach((el) => {
+      if (['hidden', 'file', 'button', 'submit', 'reset', 'checkbox', 'radio'].includes(el.type)) return;
+      if (el.id === 'inputJenisKbManual') return; // diatur oleh syncManualJenisKbVisibility
+
+      const isVisible = el.offsetParent !== null;
+      const isExtra = extraIds.includes(el.id);
+
+      if (containerSelector === '#examForm') {
+        el.required = isVisible || isExtra;
+      } else {
+        // Pada Bumil & Persalinan, wajibkan semua field yang tampil di panel aktif + jadwal kembali & biaya
+        el.required = isVisible || ['mchTglKembali', 'mchNominal'].includes(el.id);
+      }
+
+      el.oninvalid = function () {
+        this.setCustomValidity('Harap lengkapi kolom ini terlebih dahulu.');
+      };
+      el.oninput = el.onchange = function () {
+        this.setCustomValidity('');
+      };
+    });
+  }
+
+  function refreshAllFormValidation() {
+    syncRequiredFields('#examForm', ['inputNama', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat', 'inputTglPeriksa', 'inputJenisKb', 'inputTensi', 'inputBb', 'inputTglKembali', 'inputNominalBayar']);
+    syncRequiredFields('#mchExamForm');
+  }
+
+  document.addEventListener('DOMContentLoaded', refreshAllFormValidation);
+  document.addEventListener('click', () => setTimeout(refreshAllFormValidation, 80));
+  document.addEventListener('change', () => setTimeout(refreshAllFormValidation, 80));
+
+  // Tangkap submit manual bila ada field kosong di form aktif
+  ['examForm', 'mchExamForm'].forEach((formId) => {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    form.addEventListener('submit', (e) => {
+      refreshAllFormValidation();
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        form.reportValidity();
+      }
+    }, true);
+  });
+})();
 </script>
 </body>
 </html>
