@@ -323,72 +323,7 @@
     </div>
   </div>
 
-  <!-- Modal Edit Riwayat Kunjungan Pasien -->
-  <div id="editHistoryModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4 fade-in">
-      <div class="flex items-center justify-between border-b border-pink-100 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="w-9 h-9 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center text-sm">
-            <i class="fa-solid fa-pen-to-square"></i>
-          </span>
-          <div>
-            <h3 class="font-extrabold text-slate-800 text-base">Edit Riwayat Kunjungan</h3>
-            <p id="editHistoryPatientLabel" class="text-xs text-slate-400">Perbarui detail pemeriksaan pasien</p>
-          </div>
-        </div>
-        <button type="button" id="btnCloseEditHistoryModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="editHistoryForm" class="space-y-3.5">
-        <input type="hidden" id="editHistoryIndex" value="-1" />
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="editHistTanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Periksa <span class="text-rose-500">*</span></label>
-            <input type="date" id="editHistTanggal" required class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm font-semibold" />
-          </div>
-          <div>
-            <label for="editHistKembali" class="block text-xs font-bold text-kbMagenta mb-1">Tanggal Kembali <span class="text-rose-500">*</span></label>
-            <input type="date" id="editHistKembali" required class="w-full px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm font-bold text-kbPinkDark" />
-          </div>
-        </div>
-
-        <div>
-          <label for="editHistJenisKb" class="block text-xs font-bold text-slate-700 mb-1">Jenis Layanan KB <span class="text-rose-500">*</span></label>
-          <input type="text" id="editHistJenisKb" required placeholder="Contoh: Suntik KB 3 Bulan" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm font-semibold" />
-        </div>
-
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label for="editHistTensi" class="block text-xs font-bold text-slate-700 mb-1">Tensi <span class="text-rose-500">*</span></label>
-            <input type="text" id="editHistTensi" required placeholder="110/70" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta outline-none text-xs sm:text-sm font-bold" />
-          </div>
-          <div>
-            <label for="editHistBb" class="block text-xs font-bold text-slate-700 mb-1">BB (kg) <span class="text-rose-500">*</span></label>
-            <input type="number" step="0.1" id="editHistBb" required placeholder="55" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta outline-none text-xs sm:text-sm font-bold" />
-          </div>
-          <div>
-            <label for="editHistNominal" class="block text-xs font-bold text-slate-700 mb-1">Biaya (Rp)</label>
-            <input type="number" min="0" step="1000" id="editHistNominal" placeholder="25000" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta outline-none text-xs sm:text-sm font-bold" />
-          </div>
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" id="btnCancelEditHistory" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
-            Batal
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-xs shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-check"></i>
-            <span>Simpan Perubahan</span>
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Direktori Data Pasien -->
+   <!-- Modal Direktori Data Pasien -->
   <div id="patientDirectoryModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl border border-pink-100 space-y-4 fade-in max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-pink-100 pb-3">
@@ -1455,9 +1390,6 @@
                       <span class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">Riwayat Kunjungan KB</span>
                       <span id="cardBadgeJenisKb" class="px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark text-[10px] font-bold">KB</span>
                     </div>
-                    <div id="cardHistoryBody" class="max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
-                  </div>
-
                   <div class="bg-white rounded-2xl p-3 text-[11px] flex items-center justify-between gap-3">
                     <div class="min-w-0">
                       <div class="text-[10px] font-extrabold uppercase text-slate-500">Jadwal Kembali Berikutnya:</div>
