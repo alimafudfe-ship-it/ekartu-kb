@@ -3791,9 +3791,11 @@ function togglePatientHistoryManage(forceOpen = false) {
         if (latest.jenisKb) patient.jenisKb = latest.jenisKb;
       }
 
-      saveState();
+saveState();
       renderPatientHistoryManager();
       renderCardAndWa();
+      if (typeof renderPatientListModal === 'function') renderPatientListModal();
+      if (typeof renderScheduleAndRevenueReport === 'function') renderScheduleAndRevenueReport();
       showToast('Riwayat kunjungan berhasil dihapus.', 'info');
     }
 
@@ -3833,10 +3835,12 @@ function togglePatientHistoryManage(forceOpen = false) {
           patient.jenisKb = updatedJenisKb;
         }
 
-        saveState();
+saveState();
         closeEditHistoryModal();
         renderPatientHistoryManager();
         renderCardAndWa();
+        if (typeof renderPatientListModal === 'function') renderPatientListModal();
+        if (typeof renderScheduleAndRevenueReport === 'function') renderScheduleAndRevenueReport();
         showToast('Riwayat kunjungan berhasil diperbarui!');
       });
     }
