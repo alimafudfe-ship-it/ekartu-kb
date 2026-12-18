@@ -3936,15 +3936,32 @@ function togglePatientHistoryManage(forceOpen = false) {
       const jenisKb = getResolvedJenisKb();
       const nominal = Math.max(0, Number(String(document.getElementById('inputNominalBayar').value || '0').replace(/\D+/g, '')) || 0);
 
-      let targetKey = getActivePatientKey();
-      const isEditingExisting = !isCreatingNewPatient && Boolean(targetKey && state.patients[targetKey]);
+let targetKey = getActivePatientKey();
+      const activePatient = targetKey ? state.patients[targetKey] : null;
+      const isSameActiveName = Boolean(
+        activePatient &&
+        activePatient.nama &&
+        activePatient.nama.trim().toLowerCase() === nama.toLowerCase()
+      );
+
+      // Hanya dianggap edit/tambah kunjungan pasien aktif jika mode bukan "buat baru" DAN namanya sama
+      const isEditingExisting = !isCreatingNewPatient && isSameActiveName;
 
       if (!isEditingExisting) {
         const baseKey = slugifyPatientKey(nama);
-        if (state.patients[baseKey] && state.patients[baseKey].nama && state.patients[baseKey].nama.trim().toLowerCase() === nama.toLowerCase()) {
+        if (
+          state.patients[baseKey] &&
+          state.patients[baseKey].nama &&
+          state.patients[baseKey].nama.trim().toLowerCase() === nama.toLowerCase()
+        ) {
           targetKey = baseKey;
         } else {
+          // Pastikan key benar-benar unik jika ada pasien lain dengan slug sama
           targetKey = baseKey;
+          let counter = 2;
+          while (state.patients[targetKey]) {
+            targetKey = `${baseKey}-${counter++}`;
+          }
           state.patients[targetKey] = {
             nama,
             tglLahir: document.getElementById('inputTglLahir').value,
