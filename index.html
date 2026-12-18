@@ -2387,7 +2387,9 @@ const DEFAULT_STATE = {
         logoCalendarDataUrl: ''
       },
       activePreset: '',
-      patients: {}
+      patients: {},
+      activeMchKey: '',
+      mchPatients: {}
     };
 
     let state = loadState();
@@ -2413,7 +2415,9 @@ const DEFAULT_STATE = {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
           bidan: { ...DEFAULT_STATE.bidan, ...(parsed.bidan || {}) },
-          patients: { ...DEFAULT_STATE.patients, ...(parsed.patients || {}) }
+          patients: { ...DEFAULT_STATE.patients, ...(parsed.patients || {}) },
+          activeMchKey: parsed.activeMchKey || '',
+          mchPatients: (parsed.mchPatients && typeof parsed.mchPatients === 'object') ? parsed.mchPatients : {}
         };
       } catch (e) {
         return structuredClone(DEFAULT_STATE);
@@ -2422,6 +2426,16 @@ const DEFAULT_STATE = {
 
     function saveState() {
       try {
+        // Pertahankan mchCardLogo jika sebelumnya disimpan langsung ke localStorage
+        const existingRaw = localStorage.getItem(STORAGE_KEY);
+        if (existingRaw && !state.mchCardLogo) {
+          try {
+            const existingObj = JSON.parse(existingRaw);
+            if (existingObj && existingObj.mchCardLogo) {
+              state.mchCardLogo = existingObj.mchCardLogo;
+            }
+          } catch (_) {}
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
         showToast('Penyimpanan browser penuh. Segera unduh Backup (.JSON)!', 'info');
@@ -3972,6 +3986,9 @@ function togglePatientHistoryManage(forceOpen = false) {
       updatePatientModeBadge();
       renderPatientHistoryManager();
       renderCardAndWa();
+      if (typeof renderScheduleAndRevenueReport === 'function') {
+        renderScheduleAndRevenueReport();
+      }
       showToast(`Data pemeriksaan ${nama} berhasil disimpan!`);
 
       if (!isLicensed && getTrialUsedCount() >= TRIAL_LIMIT) {
@@ -5684,8 +5701,20 @@ window.sendReferralWa = sendReferralWa;
 
     try {
       loadPatientIntoForm(getActivePatientKey());
+      if (typeof getMchPatientsStore === 'function' && typeof applyPatientToMchForm === 'function') {
+        const mchStore = getMchPatientsStore();
+        const mchKey = (state.activeMchKey && mchStore[state.activeMchKey])
+          ? state.activeMchKey
+          : Object.keys(mchStore)[0];
+        if (mchKey && mchStore[mchKey]) {
+          applyPatientToMchForm(mchKey, mchStore[mchKey]);
+        }
+      }
       populateProfileForm();
       renderCardAndWa();
+      if (typeof renderMchDigitalCard === 'function') {
+        renderMchDigitalCard();
+      }
       refreshLicenseVerification();
     } catch (err) {
       console.error('Init error:', err);
@@ -6546,43 +6575,8 @@ async function captureMchCardCanvas() {
     renderMchDigitalCard();
   }
 })();
-(function clearKbFormOnRefresh() {
-      function clearKbInputsOnly() {
-        const kbContainer = document.getElementById('tab-input') || document.body;
-        if (!kbContainer) return;
+// clearKbFormOnRefresh dihapus agar data form KB tetap tersimpan saat refresh.
 
-        const fieldSelectors = [
-          '#namaAkseptor', '#tglLahir', '#namaSuami', '#waPasien', '#alamatPasien',
-          '#tglPeriksa', '#jenisKb', '#tensiDarah', '#beratBadan', '#tglKembali',
-          '#nominalBayar', '#catatanBidan'
-        ];
-
-        let clearedAny = false;
-        fieldSelectors.forEach((sel) => {
-          const el = kbContainer.querySelector(sel) || document.querySelector(sel);
-          if (el) {
-            el.value = '';
-            clearedAny = true;
-          }
-        });
-
-        if (!clearedAny) {
-          const inputs = kbContainer.querySelectorAll('input, textarea');
-          inputs.forEach((el) => {
-            if (el.closest('#pillar-persalinan-wrapper') || el.closest('[id*="persalinan"]')) return;
-            if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'file') return;
-            el.value = '';
-          });
-        }
-      }
-
-      window.addEventListener('DOMContentLoaded', function () {
-        setTimeout(clearKbInputsOnly, 50);
-      });
-      window.addEventListener('load', function () {
-        setTimeout(clearKbInputsOnly, 120);
-      });
-    })();
 </script>
 </body>
 </html>
