@@ -1200,21 +1200,50 @@
         </div>
       </div>
 
-      <!-- RIWAYAT KUNJUNGAN BERDIRI SENDIRI (DI LUAR AREA UNDUH/CETAK KARTU) -->
-      <div id="mchCardHistoryWrap" class="bg-white rounded-2xl border border-pink-200 p-3.5 text-[11px] space-y-2 shadow-xs">
-        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-pink-100">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">
-            Riwayat Kunjungan Bumil &amp; Persalinan
-          </span>
-          <span id="mchCardHistoryCount" class="text-[10px] font-bold text-slate-500">0x</span>
-        </div>
-        <div id="mchCardHistoryList" class="max-h-40 overflow-y-auto pr-1 divide-y divide-slate-200 text-[10px]">
-          <div class="py-1.5 text-slate-400">Belum ada riwayat kunjungan tersimpan.</div>
-        </div>
+<!-- RIWAYAT KUNJUNGAN BUMIL & PERSALINAN (RESPONSIF PC & HP, DI LUAR AREA CETAK/UNDUH) -->
+<div id="mchCardHistoryWrap" class="bg-white rounded-2xl border border-pink-200 p-4 shadow-xs space-y-3">
+  <div class="flex items-center justify-between gap-2 pb-2 border-b border-pink-100">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-8 h-8 rounded-full bg-pink-50 border border-pink-200 text-kbMagenta flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-clock-rotate-left text-xs"></i>
+      </span>
+      <div class="min-w-0">
+        <div class="text-sm font-extrabold text-slate-800 truncate">Riwayat Kunjungan Pasien Aktif</div>
+        <div id="mchHistoryManageSubtitle" class="text-[11px] text-slate-500 truncate">Semua kunjungan Bumil &amp; Persalinan tersimpan</div>
       </div>
     </div>
+    <span id="mchCardHistoryCount" class="px-2.5 py-1 rounded-full bg-pink-50 text-kbPinkDark text-[11px] font-extrabold shrink-0">0 Kunjungan</span>
+  </div>
+
+  <!-- DESKTOP / TABLET: MODEL TABEL SERAGAM -->
+  <div class="hidden md:block overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-100">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead class="bg-slate-50/90 text-slate-700 sticky top-0 z-10 border-b border-slate-200">
+        <tr>
+          <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">Tgl Periksa</th>
+          <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">Layanan</th>
+          <th class="py-2.5 px-3 font-extrabold">Data Klinis</th>
+          <th class="py-2.5 px-3 font-extrabold whitespace-nowrap">Tgl Kembali</th>
+          <th class="py-2.5 px-3 font-extrabold text-right whitespace-nowrap">Biaya</th>
+        </tr>
+      </thead>
+      <tbody id="mchCardHistoryList" class="divide-y divide-slate-100 bg-white">
+        <tr>
+          <td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- HP: KARTU RINGKAS TANPA GESER SAMPING -->
+  <div id="mchCardHistoryMobileList" class="md:hidden space-y-2 max-h-80 overflow-y-auto pr-0.5">
+    <div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">
+      Belum ada riwayat kunjungan tersimpan.
+    </div>
+  </div>
+</div>
     <!-- KOLOM SAMPING: PRATINJAU RINGKASAN PESAN WHATSAPP -->
-     
+
     <div class="xl:col-span-4 space-y-2.5">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Pratinjau Pesan WA</span>
@@ -6190,19 +6219,31 @@ function getHistoryFallbackForField(id, lastHistory) {
     return '';
   }
 
-  function renderMchCardHistory(patient, fallbackHist) {
-    const listWrap = document.getElementById('mchCardHistoryList');
+function renderMchCardHistory(patient, fallbackHist) {
+    const tbody = document.getElementById('mchCardHistoryList');
+    const mobileWrap = document.getElementById('mchCardHistoryMobileList');
     const countEl = document.getElementById('mchCardHistoryCount');
-    if (!listWrap) return;
+    const subtitleEl = document.getElementById('mchHistoryManageSubtitle');
+    if (!tbody && !mobileWrap) return;
 
     const rawHist = Array.isArray(patient?.history) && patient.history.length
       ? patient.history
       : (fallbackHist && (fallbackHist.tanggal || fallbackHist.layanan || fallbackHist.jenisKb) ? [fallbackHist] : []);
 
-    if (countEl) countEl.textContent = `${rawHist.length}x`;
+    if (countEl) countEl.textContent = `${rawHist.length} Kunjungan`;
+    if (subtitleEl) {
+      subtitleEl.textContent = patient?.nama
+        ? `Riwayat pemeriksaan untuk ${patient.nama} (semua kunjungan tersimpan)`
+        : 'Semua kunjungan Bumil & Persalinan tersimpan';
+    }
 
     if (!rawHist.length) {
-      listWrap.innerHTML = '<div class="py-1.5 text-slate-400">Belum ada riwayat kunjungan tersimpan.</div>';
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td></tr>';
+      }
+      if (mobileWrap) {
+        mobileWrap.innerHTML = '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
+      }
       return;
     }
 
@@ -6215,26 +6256,62 @@ function getHistoryFallbackForField(id, lastHistory) {
         return a.idx - b.idx;
       });
 
-    listWrap.innerHTML = sorted
-      .map(({ item }, i) => {
-        const tgl = formatMchDateId(item?.tanggal || '');
-        const layanan = (item?.layanan || item?.jenisKb || 'Kunjungan').trim();
-        const tensi = item?.tensi && item.tensi !== '-' ? `TD ${item.tensi}` : '';
-        const bb = item?.bb && item.bb !== '-' ? `BB ${item.bb}` : '';
-        const vital = [tensi, bb].filter(Boolean).join(' • ');
-        const kembali = item?.kembali ? `Kembali: ${formatMchDateId(item.kembali)}` : '';
+    const rows = sorted.map(({ item }, i) => {
+      const isLatest = i === sorted.length - 1;
+      const tgl = formatMchDateId(item?.tanggal || '');
+      const layanan = (item?.layanan || item?.jenisKb || 'Kunjungan').trim();
 
-        return `
-          <div class="py-1.5 flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-800 truncate">#${i + 1} ${tgl} — ${layanan}</div>
-              ${vital ? `<div class="text-[9.5px] text-slate-500 truncate">${vital}</div>` : ''}
+      const klinisParts = [
+        item?.tensi && item.tensi !== '-' ? `TD ${item.tensi}` : '',
+        item?.uk && item.uk !== '-' ? `UK ${item.uk}` : '',
+        item?.djj && item.djj !== '-' ? `DJJ ${item.djj}` : '',
+        item?.bb && item.bb !== '-' ? `BB ${item.bb}` : '',
+        item?.catatan && item.catatan !== '-' ? item.catatan : ''
+      ].filter(Boolean);
+      const klinis = klinisParts.length ? klinisParts.join(' • ') : '-';
+
+      const kembali = item?.kembali ? formatMchDateId(item.kembali) : '-';
+      const nominal = Number(item?.nominal || 0);
+      const biaya = `Rp ${nominal.toLocaleString('id-ID')}`;
+
+      return { isLatest, tgl, layanan, klinis, kembali, biaya, num: i + 1 };
+    });
+
+    if (tbody) {
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-pink-50/40 transition">
+          <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">
+            <span class="text-[11px] text-slate-400 mr-1">#${r.num}</span>
+            ${r.tgl}
+            ${r.isLatest ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-pink-100 text-kbPinkDark text-[10px] font-extrabold">Terbaru</span>' : ''}
+          </td>
+          <td class="py-2.5 px-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${r.layanan}</td>
+          <td class="py-2.5 px-3 text-xs text-slate-700">${r.klinis}</td>
+          <td class="py-2.5 px-3 text-xs font-extrabold text-kbPinkDark whitespace-nowrap">${r.kembali}</td>
+          <td class="py-2.5 px-3 text-xs font-bold text-emerald-700 text-right whitespace-nowrap">${r.biaya}</td>
+        </tr>
+      `).join('');
+    }
+
+    if (mobileWrap) {
+      mobileWrap.innerHTML = rows.map(r => `
+        <div class="rounded-xl border ${r.isLatest ? 'border-pink-300 bg-pink-50/40' : 'border-pink-100 bg-white'} p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[11px] font-bold text-slate-400">#${r.num}</span>
+              <span class="text-xs font-extrabold text-slate-900 truncate">${r.tgl}</span>
+              ${r.isLatest ? '<span class="px-1.5 py-0.5 rounded bg-kbMagenta text-white text-[9.5px] font-extrabold shrink-0">Terbaru</span>' : ''}
             </div>
-            ${kembali ? `<span class="text-[9.5px] font-bold text-kbPinkDark shrink-0">${kembali}</span>` : ''}
+            <span class="px-2 py-0.5 rounded bg-pink-100 text-kbPinkDark text-[10px] font-extrabold shrink-0">${r.layanan}</span>
           </div>
-        `;
-      })
-      .join('');
+          <div class="text-[11px] text-slate-700 leading-snug">${r.klinis}</div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-pink-100/70 text-[11px]">
+            <span class="font-bold text-kbPinkDark">Kembali: ${r.kembali}</span>
+            <span class="font-extrabold text-emerald-700">${r.biaya}</span>
+          </div>
+        </div>
+      `).join('');
+    }
   }
 
   function renderMchDigitalCard() {
