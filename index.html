@@ -1114,7 +1114,17 @@
               </div>
               <div id="mchCardFilledFieldsList" class="max-h-80 overflow-y-auto pr-1 divide-y divide-slate-200 flex-1"></div>
             </div>
-
+<div id="mchCardHistoryWrap" class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5">
+  <div class="flex items-center justify-between gap-2 pb-1 border-b border-pink-100">
+    <span class="text-[10px] font-extrabold uppercase tracking-wider text-kbPinkDark">
+      Riwayat Kunjungan Bumil &amp; Persalinan
+    </span>
+    <span id="mchCardHistoryCount" class="text-[10px] font-bold text-slate-500">0x</span>
+  </div>
+  <div id="mchCardHistoryList" class="max-h-36 overflow-y-auto pr-1 divide-y divide-slate-200 text-[10px]">
+    <div class="py-1.5 text-slate-400">Belum ada riwayat kunjungan tersimpan.</div>
+  </div>
+</div>
             <div id="mchCardFooterInfo" class="bg-white rounded-2xl p-3 text-[11px] flex items-center justify-between gap-3">
               <div class="space-y-1 min-w-0">
                 <div class="text-[10px] font-extrabold uppercase text-slate-500">Jadwal Kembali Berikutnya:</div>
@@ -6166,7 +6176,7 @@ window.tambahPasienBumil = tambahPasienBumil;
     return 'anc';
   }
 
-  function getHistoryFallbackForField(id, lastHistory) {
+function getHistoryFallbackForField(id, lastHistory) {
     if (!lastHistory) return '';
     if (id === 'ancTensi' || id === 'pncTtv') {
       return lastHistory.tensi && lastHistory.tensi !== '-' ? `${lastHistory.tensi} mmHg` : '';
@@ -6175,6 +6185,53 @@ window.tambahPasienBumil = tambahPasienBumil;
       return lastHistory.bb && lastHistory.bb !== '-' ? `${lastHistory.bb} kg` : '';
     }
     return '';
+  }
+
+  function renderMchCardHistory(patient, fallbackHist) {
+    const listWrap = document.getElementById('mchCardHistoryList');
+    const countEl = document.getElementById('mchCardHistoryCount');
+    if (!listWrap) return;
+
+    const rawHist = Array.isArray(patient?.history) && patient.history.length
+      ? patient.history
+      : (fallbackHist && (fallbackHist.tanggal || fallbackHist.layanan || fallbackHist.jenisKb) ? [fallbackHist] : []);
+
+    if (countEl) countEl.textContent = `${rawHist.length}x`;
+
+    if (!rawHist.length) {
+      listWrap.innerHTML = '<div class="py-1.5 text-slate-400">Belum ada riwayat kunjungan tersimpan.</div>';
+      return;
+    }
+
+    const sorted = rawHist
+      .map((item, idx) => ({ item, idx }))
+      .sort((a, b) => {
+        const tA = String(a.item?.tanggal || '');
+        const tB = String(b.item?.tanggal || '');
+        if (tA !== tB) return tA.localeCompare(tB);
+        return a.idx - b.idx;
+      });
+
+    listWrap.innerHTML = sorted
+      .map(({ item }, i) => {
+        const tgl = formatMchDateId(item?.tanggal || '');
+        const layanan = (item?.layanan || item?.jenisKb || 'Kunjungan').trim();
+        const tensi = item?.tensi && item.tensi !== '-' ? `TD ${item.tensi}` : '';
+        const bb = item?.bb && item.bb !== '-' ? `BB ${item.bb}` : '';
+        const vital = [tensi, bb].filter(Boolean).join(' • ');
+        const kembali = item?.kembali ? `Kembali: ${formatMchDateId(item.kembali)}` : '';
+
+        return `
+          <div class="py-1.5 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-800 truncate">#${i + 1} ${tgl} — ${layanan}</div>
+              ${vital ? `<div class="text-[9.5px] text-slate-500 truncate">${vital}</div>` : ''}
+            </div>
+            ${kembali ? `<span class="text-[9.5px] font-bold text-kbPinkDark shrink-0">${kembali}</span>` : ''}
+          </div>
+        `;
+      })
+      .join('');
   }
 
   function renderMchDigitalCard() {
@@ -6283,7 +6340,7 @@ window.tambahPasienBumil = tambahPasienBumil;
     const leftRows = serviceRows.slice(0, mid);
     const rightRows = serviceRows.slice(mid);
 
-const buildSubTable = (rows) => `
+    const buildSubTable = (rows) => `
       <table class="w-full table-fixed border-collapse text-[9.5px] leading-[1.3]">
         <colgroup>
           <col style="width: 44%;">
@@ -6321,8 +6378,11 @@ const buildSubTable = (rows) => `
     }
     waLines.push('', `Lokasi: ${bidanAlamat}`, `Kontak: ${bidanWa}`);
     waPreviewEl.textContent = waLines.join('\n');
+
+    renderMchCardHistory(patient, lastHist);
   }
 
+Setelah diganti, pastikan di bawahnya tidak ada lagi `function renderMchDigitalCard()` yang lama.
 async function captureMchCardCanvas() {
     if (typeof renderMchDigitalCard === 'function') {
       renderMchDigitalCard();
