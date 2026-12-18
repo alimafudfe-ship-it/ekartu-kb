@@ -1297,210 +1297,7 @@
 <!-- ========================================================= -->
 <!-- TAB 1: INPUT PEMERIKSAAN & DATA PASIEN (UNTUK BIDAN)      -->
 <!-- ========================================================= -->
-<section id="tab-input" class="tab-content fade-in space-y-6">
-      <div class="bg-white border border-pink-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-        <div class="flex items-start sm:items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
-          </div>
-          <div>
-            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Halaman Kerja Bidan</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Pilih data pasien atau tambah pasien baru, isi hasil pemeriksaan, lalu simpan.</p>
-          </div>
-        </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="btnAddPatientMode" class="px-3.5 py-2 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-user-plus"></i>
-            <span>+ Tambah Pasien</span>
-          </button>
-          <button type="button" id="btnOpenPatientList" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-users"></i>
-            <span>Data Pasien</span>
-          </button>
-          <span id="patientModeBadge" class="text-[11px] font-bold text-slate-500">Mode: Aktif</span>
-        </div>
-      </div>
-
-      <form id="examForm" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4">
-          <div class="flex items-center gap-2.5 border-b border-pink-100 pb-3">
-            <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
-              <i class="fa-solid fa-user"></i>
-            </span>
-            <div>
-              <h3 class="font-bold text-slate-800">Biodata Akseptor KB</h3>
-              <p class="text-xs text-slate-400">Otomatis tercetak pada bagian depan kartu digital</p>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Akseptor <span class="text-rose-500">*</span></label>
-            <input type="text" id="inputNama" required placeholder="Contoh: Ny. Siti Aminah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir <span class="text-rose-500">*</span></label>
-              <input type="date" id="inputTglLahir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Suami <span class="text-rose-500">*</span></label>
-              <input type="text" id="inputSuami" required placeholder="Contoh: Tn. Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">No. WhatsApp Pasien <span class="text-rose-500">*</span></label>
-            <div class="relative">
-              <span class="absolute left-3.5 top-2.5 text-emerald-600 font-bold text-sm"><i class="fa-brands fa-whatsapp"></i></span>
-              <input type="tel" id="inputWaPasien" required placeholder="081234567890" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
-            </div>
-            <p class="text-[11px] text-slate-400 mt-1">Nomor tujuan pengiriman hasil pemeriksaan &amp; struk WhatsApp.</p>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Lengkap <span class="text-rose-500">*</span></label>
-            <textarea id="inputAlamat" rows="2" required placeholder="RT/RW, Desa/Kelurahan, Kecamatan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm"></textarea>
-          </div>
-        </div>
-
-        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 flex flex-col justify-between space-y-5">
-          <div class="space-y-4">
-            <div class="flex items-center gap-2.5 border-b border-pink-100 pb-3">
-              <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
-                <i class="fa-solid fa-notes-medical"></i>
-              </span>
-              <div>
-                <h3 class="font-bold text-slate-800">Input Hasil Pemeriksaan Hari Ini</h3>
-                <p class="text-xs text-slate-400">Akan ditambahkan ke riwayat kunjungan &amp; rekap pendapatan real</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Periksa <span class="text-rose-500">*</span></label>
-                <input type="date" id="inputTglPeriksa" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Layanan KB <span class="text-rose-500">*</span></label>
-                <select id="inputJenisKb" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold bg-white">
-                  <option value="Suntik KB 3 Bulan">Suntik KB 3 Bulan (+84 Hari)</option>
-                  <option value="Suntik KB 1 Bulan">Suntik KB 1 Bulan (+28 Hari)</option>
-                  <option value="Pil KB">Pil KB (+30 Hari)</option>
-                  <option value="Implan / Susuk">Implan / Susuk (Kontrol 1 Minggu)</option>
-                  <option value="IUD / Spiral">IUD / Spiral (Kontrol 1 Bulan)</option>
-                  <option value="__manual__">+ Lainnya (Input Manual)</option>
-                </select>
-                <div id="manualJenisKbWrap" class="mt-2 hidden space-y-2">
-                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <input type="text" id="inputJenisKbManual" placeholder="Ketik jenis layanan manual, misal: Persalinan" class="flex-1 px-3.5 py-2 rounded-xl border-2 border-pink-300 bg-pink-50/40 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold text-slate-800" />
-                    <button type="button" id="btnSaveManualJenisKb" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
-                      <i class="fa-solid fa-check"></i>
-                      <span>Simpan Jenis Layanan</span>
-                    </button>
-                  </div>
-                  <p id="manualJenisKbStatus" class="text-[11px] font-semibold text-slate-500">Ketik nama layanan (contoh: <strong>Persalinan</strong>) lalu klik <strong>Simpan Jenis Layanan</strong> agar otomatis masuk ke daftar pilihan &amp; kartu/riwayat.</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Tensi Darah (mmHg) <span class="text-rose-500">*</span></label>
-                <input type="text" id="inputTensi" required placeholder="110/70" value="110/70" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-700" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Berat Badan (kg) <span class="text-rose-500">*</span></label>
-                <input type="number" step="0.1" id="inputBb" required placeholder="56" value="56" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-700" />
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-kbMagenta mb-1">Tanggal Kembali <span class="text-rose-500">*</span></label>
-                <input type="date" id="inputTglKembali" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-pink-300 bg-pink-50/50 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-kbPinkDark" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="inputNominalBayar" class="block text-xs font-bold text-slate-700 mb-1">Nominal Pembayaran / Biaya (Rp) <span class="text-[10px] font-semibold text-slate-400">(boleh 0)</span><span class="text-rose-500">*</span></label>
-                <div class="relative">
-                  <span class="absolute left-3.5 top-2.5 text-xs font-extrabold text-slate-400">Rp</span>
-                  <input type="number" id="inputNominalBayar" min="0" step="1000" placeholder="Contoh: 25000" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-800" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold text-slate-600 mb-1">Catatan / Pesan Bidan</label>
-                <input type="text" id="inputCatatan" value="Kondisi sehat, tensi normal. Kembali tepat waktu sesuai jadwal." placeholder="Contoh: Tensi normal, tidak ada keluhan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
-              </div>
-            </div>
-          </div>
-
-          <div class="pt-3 border-t border-pink-100 space-y-3">
-            <!-- Status Kuota / Lisensi -->
-            <div id="trialQuotaStatusBar" class="px-3.5 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/70 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div id="trialQuotaText" class="font-bold text-slate-700"></div>
-              <button type="button" id="btnOpenBuyModalFromBar" class="px-3 py-1 rounded-lg bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-[11px] transition">
-                Lisensi / Aktivasi
-              </button>
-            </div>
-
-            <!-- Dua Tombol Aksi Bersih: Simpan Data & Kirim ke WA -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="submit" class="w-full py-3.5 px-5 bg-gradient-to-r from-kbMagenta to-rose-500 hover:from-kbPinkDark hover:to-rose-600 text-white font-bold rounded-2xl shadow-lg shadow-pink-200 flex items-center justify-center gap-2 text-sm sm:text-base transition transform active:scale-[0.99]">
-                <i class="fa-solid fa-floppy-disk"></i>
-                <span>Simpan Data</span>
-              </button>
-              <button type="button" id="btnOpenWaChoiceFromForm" class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-100 flex items-center justify-center gap-2 text-sm sm:text-base transition transform active:scale-[0.99]">
-                <i class="fa-brands fa-whatsapp text-xl"></i>
-                <span>Kirim ke WA</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-
-<!-- PANEL RIWAYAT KUNJUNGAN PASIEN AKTIF (EDIT & HAPUS) -->
-      <div id="patientHistoryManageCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-3">
-          <div class="flex items-center gap-2.5">
-            <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
-              <i class="fa-solid fa-clock-rotate-left"></i>
-            </span>
-            <div>
-              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Riwayat Kunjungan Pasien Aktif</h3>
-              <p id="historyManageSubtitle" class="text-xs text-slate-400">Kelola (edit atau hapus) catatan kunjungan pasien yang dipilih</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="historyManageCountBadge" class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-kbPinkDark text-xs font-extrabold">0 Kunjungan</span>
-<button type="button" id="toggleHistoryManageBtn" onclick="(function(btn){ const card = btn.closest('#patientHistoryManageCard'); if (!card) return; const wrap = card.querySelector('.overflow-x-auto'); if (!wrap) return; const hidden = wrap.classList.toggle('hidden'); btn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan'; })(this)" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-  Sembunyikan
-</button>
-          </div>
-        </div>
-
-        <div id="patientHistoryManageContent" class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
-                <th class="py-2.5 px-3 font-extrabold">Tgl Periksa</th>
-                <th class="py-2.5 px-3 font-extrabold">Layanan KB</th>
-                <th class="py-2.5 px-3 font-extrabold">Tensi</th>
-                <th class="py-2.5 px-3 font-extrabold">BB</th>
-                <th class="py-2.5 px-3 font-extrabold">Tgl Kembali</th>
-                <th class="py-2.5 px-3 font-extrabold text-right">Biaya</th>
-                <th class="py-2.5 px-3 font-extrabold text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="patientHistoryManageBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
     <!-- ========================================================= -->
     <!-- TAB 2: PRATINJAU KARTU DIGITAL & WHATSAPP                 -->
     <!-- ========================================================= -->
@@ -2330,7 +2127,210 @@
           </div>
         </div>
     </section>
+<section id="tab-input" class="tab-content fade-in space-y-6">
+      <div class="bg-white border border-pink-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Halaman Kerja Bidan</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Pilih data pasien atau tambah pasien baru, isi hasil pemeriksaan, lalu simpan.</p>
+          </div>
+        </div>
 
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnAddPatientMode" class="px-3.5 py-2 rounded-xl bg-kbMagenta hover:bg-kbPinkDark text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>+ Tambah Pasien</span>
+          </button>
+          <button type="button" id="btnOpenPatientList" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-solid fa-users"></i>
+            <span>Data Pasien</span>
+          </button>
+          <span id="patientModeBadge" class="text-[11px] font-bold text-slate-500">Mode: Aktif</span>
+        </div>
+      </div>
+
+      <form id="examForm" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4">
+          <div class="flex items-center gap-2.5 border-b border-pink-100 pb-3">
+            <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-user"></i>
+            </span>
+            <div>
+              <h3 class="font-bold text-slate-800">Biodata Akseptor KB</h3>
+              <p class="text-xs text-slate-400">Otomatis tercetak pada bagian depan kartu digital</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Akseptor <span class="text-rose-500">*</span></label>
+            <input type="text" id="inputNama" required placeholder="Contoh: Ny. Siti Aminah" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir <span class="text-rose-500">*</span></label>
+              <input type="date" id="inputTglLahir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Suami <span class="text-rose-500">*</span></label>
+              <input type="text" id="inputSuami" required placeholder="Contoh: Tn. Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">No. WhatsApp Pasien <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-2.5 text-emerald-600 font-bold text-sm"><i class="fa-brands fa-whatsapp"></i></span>
+              <input type="tel" id="inputWaPasien" required placeholder="081234567890" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Nomor tujuan pengiriman hasil pemeriksaan &amp; struk WhatsApp.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Lengkap <span class="text-rose-500">*</span></label>
+            <textarea id="inputAlamat" rows="2" required placeholder="RT/RW, Desa/Kelurahan, Kecamatan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm"></textarea>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center gap-2.5 border-b border-pink-100 pb-3">
+              <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
+                <i class="fa-solid fa-notes-medical"></i>
+              </span>
+              <div>
+                <h3 class="font-bold text-slate-800">Input Hasil Pemeriksaan Hari Ini</h3>
+                <p class="text-xs text-slate-400">Akan ditambahkan ke riwayat kunjungan &amp; rekap pendapatan real</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Periksa <span class="text-rose-500">*</span></label>
+                <input type="date" id="inputTglPeriksa" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Layanan KB <span class="text-rose-500">*</span></label>
+                <select id="inputJenisKb" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold bg-white">
+                  <option value="Suntik KB 3 Bulan">Suntik KB 3 Bulan (+84 Hari)</option>
+                  <option value="Suntik KB 1 Bulan">Suntik KB 1 Bulan (+28 Hari)</option>
+                  <option value="Pil KB">Pil KB (+30 Hari)</option>
+                  <option value="Implan / Susuk">Implan / Susuk (Kontrol 1 Minggu)</option>
+                  <option value="IUD / Spiral">IUD / Spiral (Kontrol 1 Bulan)</option>
+                  <option value="__manual__">+ Lainnya (Input Manual)</option>
+                </select>
+                <div id="manualJenisKbWrap" class="mt-2 hidden space-y-2">
+                  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input type="text" id="inputJenisKbManual" placeholder="Ketik jenis layanan manual, misal: Persalinan" class="flex-1 px-3.5 py-2 rounded-xl border-2 border-pink-300 bg-pink-50/40 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-semibold text-slate-800" />
+                    <button type="button" id="btnSaveManualJenisKb" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 shrink-0">
+                      <i class="fa-solid fa-check"></i>
+                      <span>Simpan Jenis Layanan</span>
+                    </button>
+                  </div>
+                  <p id="manualJenisKbStatus" class="text-[11px] font-semibold text-slate-500">Ketik nama layanan (contoh: <strong>Persalinan</strong>) lalu klik <strong>Simpan Jenis Layanan</strong> agar otomatis masuk ke daftar pilihan &amp; kartu/riwayat.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tensi Darah (mmHg) <span class="text-rose-500">*</span></label>
+                <input type="text" id="inputTensi" required placeholder="110/70" value="110/70" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-700" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Berat Badan (kg) <span class="text-rose-500">*</span></label>
+                <input type="number" step="0.1" id="inputBb" required placeholder="56" value="56" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-700" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-kbMagenta mb-1">Tanggal Kembali <span class="text-rose-500">*</span></label>
+                <input type="date" id="inputTglKembali" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-pink-300 bg-pink-50/50 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-kbPinkDark" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputNominalBayar" class="block text-xs font-bold text-slate-700 mb-1">Nominal Pembayaran / Biaya (Rp) <span class="text-[10px] font-semibold text-slate-400">(boleh 0)</span><span class="text-rose-500">*</span></label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-2.5 text-xs font-extrabold text-slate-400">Rp</span>
+                  <input type="number" id="inputNominalBayar" min="0" step="1000" placeholder="Contoh: 25000" class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-bold text-slate-800" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Catatan / Pesan Bidan</label>
+                <input type="text" id="inputCatatan" value="Kondisi sehat, tensi normal. Kembali tepat waktu sesuai jadwal." placeholder="Contoh: Tensi normal, tidak ada keluhan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-pink-100 space-y-3">
+            <!-- Status Kuota / Lisensi -->
+            <div id="trialQuotaStatusBar" class="px-3.5 py-2.5 rounded-2xl border border-pink-200 bg-pink-50/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div id="trialQuotaText" class="font-bold text-slate-700"></div>
+              <button type="button" id="btnOpenBuyModalFromBar" class="px-3 py-1 rounded-lg bg-kbMagenta hover:bg-kbPinkDark text-white font-extrabold text-[11px] transition">
+                Lisensi / Aktivasi
+              </button>
+            </div>
+
+            <!-- Dua Tombol Aksi Bersih: Simpan Data & Kirim ke WA -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="submit" class="w-full py-3.5 px-5 bg-gradient-to-r from-kbMagenta to-rose-500 hover:from-kbPinkDark hover:to-rose-600 text-white font-bold rounded-2xl shadow-lg shadow-pink-200 flex items-center justify-center gap-2 text-sm sm:text-base transition transform active:scale-[0.99]">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Simpan Data</span>
+              </button>
+              <button type="button" id="btnOpenWaChoiceFromForm" class="w-full py-3.5 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl shadow-lg shadow-emerald-100 flex items-center justify-center gap-2 text-sm sm:text-base transition transform active:scale-[0.99]">
+                <i class="fa-brands fa-whatsapp text-xl"></i>
+                <span>Kirim ke WA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+
+<!-- PANEL RIWAYAT KUNJUNGAN PASIEN AKTIF (EDIT & HAPUS) -->
+      <div id="patientHistoryManageCard" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-pink-100 text-kbMagenta flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </span>
+            <div>
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Riwayat Kunjungan Pasien Aktif</h3>
+              <p id="historyManageSubtitle" class="text-xs text-slate-400">Kelola (edit atau hapus) catatan kunjungan pasien yang dipilih</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="historyManageCountBadge" class="px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-kbPinkDark text-xs font-extrabold">0 Kunjungan</span>
+<button type="button" id="toggleHistoryManageBtn" onclick="(function(btn){ const card = btn.closest('#patientHistoryManageCard'); if (!card) return; const wrap = card.querySelector('.overflow-x-auto'); if (!wrap) return; const hidden = wrap.classList.toggle('hidden'); btn.textContent = hidden ? 'Tampilkan' : 'Sembunyikan'; })(this)" class="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+  Sembunyikan
+</button>
+          </div>
+        </div>
+
+        <div id="patientHistoryManageContent" class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-extrabold">Tgl Periksa</th>
+                <th class="py-2.5 px-3 font-extrabold">Layanan KB</th>
+                <th class="py-2.5 px-3 font-extrabold">Tensi</th>
+                <th class="py-2.5 px-3 font-extrabold">BB</th>
+                <th class="py-2.5 px-3 font-extrabold">Tgl Kembali</th>
+                <th class="py-2.5 px-3 font-extrabold text-right">Biaya</th>
+                <th class="py-2.5 px-3 font-extrabold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="patientHistoryManageBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer id="secretOwnerTriggerFooter" class="bg-white border-t border-pink-100 py-4 px-4 text-center text-xs text-slate-400 mt-8 select-none cursor-default">
