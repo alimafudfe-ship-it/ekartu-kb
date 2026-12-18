@@ -6546,6 +6546,43 @@ async function captureMchCardCanvas() {
     renderMchDigitalCard();
   }
 })();
+(function clearKbFormOnRefresh() {
+      function clearKbInputsOnly() {
+        const kbContainer = document.getElementById('tab-input') || document.body;
+        if (!kbContainer) return;
+
+        const fieldSelectors = [
+          '#namaAkseptor', '#tglLahir', '#namaSuami', '#waPasien', '#alamatPasien',
+          '#tglPeriksa', '#jenisKb', '#tensiDarah', '#beratBadan', '#tglKembali',
+          '#nominalBayar', '#catatanBidan'
+        ];
+
+        let clearedAny = false;
+        fieldSelectors.forEach((sel) => {
+          const el = kbContainer.querySelector(sel) || document.querySelector(sel);
+          if (el) {
+            el.value = '';
+            clearedAny = true;
+          }
+        });
+
+        if (!clearedAny) {
+          const inputs = kbContainer.querySelectorAll('input, textarea');
+          inputs.forEach((el) => {
+            if (el.closest('#pillar-persalinan-wrapper') || el.closest('[id*="persalinan"]')) return;
+            if (el.type === 'checkbox' || el.type === 'radio' || el.type === 'file') return;
+            el.value = '';
+          });
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(clearKbInputsOnly, 50);
+      });
+      window.addEventListener('load', function () {
+        setTimeout(clearKbInputsOnly, 120);
+      });
+    })();
 </script>
 </body>
 </html>
