@@ -3665,12 +3665,30 @@ function togglePatientHistoryManage(forceOpen = false) {
       }
     }
 
+function getSortedHistoryEntries(history) {
+      const list = Array.isArray(history) ? history : [];
+      return list
+        .map((item, idx) => ({ item, idx }))
+        .sort((a, b) => {
+          const tA = String(a.item?.tanggal || '');
+          const tB = String(b.item?.tanggal || '');
+          if (tA !== tB) return tA.localeCompare(tB);
+          return a.idx - b.idx;
+        });
+    }
+
     function renderPatientHistoryManager() {
       const card = document.getElementById('patientHistoryManageCard');
       const tbody = document.getElementById('patientHistoryManageBody');
       const subtitle = document.getElementById('historyManageSubtitle');
       const countBadge = document.getElementById('historyManageCountBadge');
+      const scrollWrap = card?.querySelector('.overflow-x-auto');
       if (!card || !tbody) return;
+
+      // Pastikan riwayat lama tetap terlihat (bisa di-scroll jika sudah banyak)
+      if (scrollWrap) {
+        scrollWrap.classList.add('max-h-72', 'overflow-y-auto');
+      }
 
       if (isCreatingNewPatient) {
         if (subtitle) subtitle.textContent = 'Pasien baru belum memiliki riwayat kunjungan';
@@ -3683,7 +3701,7 @@ function togglePatientHistoryManage(forceOpen = false) {
       const history = Array.isArray(patient.history) ? patient.history : [];
 
       if (subtitle) {
-        subtitle.textContent = `Riwayat pemeriksaan untuk ${patient.nama || 'Pasien'}`;
+        subtitle.textContent = `Riwayat pemeriksaan untuk ${patient.nama || 'Pasien'} (semua kunjungan tersimpan)`;
       }
       if (countBadge) {
         countBadge.textContent = `${history.length} Kunjungan`;
@@ -3694,17 +3712,17 @@ function togglePatientHistoryManage(forceOpen = false) {
         return;
       }
 
-      // Tampilkan terbaru di atas sambil mempertahankan indeks asli di array
-      const indexedRows = history
-        .map((item, idx) => ({ item, idx }))
-        .reverse();
+      const sortedEntries = getSortedHistoryEntries(history);
+      const latestIdx = sortedEntries[sortedEntries.length - 1]?.idx;
 
-      tbody.innerHTML = indexedRows
-        .map(({ item, idx }) => {
-          const isLatest = idx === history.length - 1;
+      // Tampilkan dari kunjungan terlama -> terbaru agar penambahan riwayat terlihat jelas
+      tbody.innerHTML = sortedEntries
+        .map(({ item, idx }, orderNum) => {
+          const isLatest = idx === latestIdx;
           return `
             <tr class="hover:bg-pink-50/40 transition">
               <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">
+                <span class="text-[11px] text-slate-400 mr-1">#${orderNum + 1}</span>
                 ${formatDateId(item.tanggal)}
                 ${isLatest ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-pink-100 text-kbPinkDark text-[10px] font-extrabold">Terbaru</span>' : ''}
               </td>
