@@ -509,78 +509,75 @@
     </div>
   </div>
 
-  <!-- Header Aplikasi -->
+<!-- Header Aplikasi (Ringkas agar tidak menelan form saat scroll) -->
   <header id="mainAppHeader" class="bg-kbMagenta text-white shadow-lg sticky top-0 z-30 transition-colors">
-    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shadow-inner shrink-0">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 sm:py-3 space-y-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg shadow-inner shrink-0">
             <i class="fa-solid fa-heart-pulse"></i>
           </div>
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">e-Kartu KB Bidan</h1>
-            <p class="text-xs sm:text-sm text-white/90">Kartu KB Digital &amp; Pesan WhatsApp Praktis</p>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight leading-tight">e-Kartu KB Bidan</h1>
+            <p class="text-[11px] text-white/90 hidden sm:block">Kartu KB Digital & Pesan WhatsApp Praktis</p>
           </div>
         </div>
 
-<div id="pwaStatusControls" class="flex flex-wrap items-center gap-2 self-start sm:self-center">
-          <span id="networkStatusBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/20 text-white items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+        <div id="pwaStatusControls" class="flex flex-wrap items-center gap-1.5">
+          <span id="networkStatusBadge" class="hidden px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
             <span>Online</span>
           </span>
-          <button type="button" id="btnInstallPwaApp" class="inline-flex px-3 py-1.5 rounded-xl bg-white text-kbMagenta hover:bg-pink-50 font-extrabold text-xs shadow-sm items-center gap-1.5 transition">
+          <button type="button" id="btnInstallPwaApp" class="inline-flex px-2.5 py-1 rounded-lg bg-white text-kbMagenta hover:bg-pink-50 font-extrabold text-[11px] shadow-sm items-center gap-1 transition">
             <i class="fa-solid fa-mobile-screen-button"></i>
-            <span>Pasang di Layar Utama</span>
+            <span>Pasang</span>
           </button>
-          <button type="button" id="btnLockAppSession" title="Kunci layar aplikasi" class="inline-flex px-3 py-1.5 rounded-xl bg-slate-900/30 hover:bg-slate-900/50 text-white font-extrabold text-xs items-center gap-1.5 transition">
+          <button type="button" id="btnLockAppSession" title="Kunci layar aplikasi" class="inline-flex px-2.5 py-1 rounded-lg bg-slate-900/30 hover:bg-slate-900/50 text-white font-extrabold text-[11px] items-center gap-1 transition">
             <i class="fa-solid fa-lock"></i>
             <span>Kunci</span>
           </button>
-          <button type="button" id="btnHeaderLicense" onclick="if (typeof openLicenseModal === 'function') { openLicenseModal(); } else { [...document.querySelectorAll('button')].find(b => b !== this && /lisensi|aktivasi/i.test(b.textContent || ''))?.click(); }" title="Aktivasi atau cek lisensi aplikasi" class="inline-flex px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs border border-white/25 items-center gap-1.5 transition">
+          <button type="button" id="btnHeaderLicense" onclick="if (typeof openLicenseModal === 'function') { openLicenseModal(); } else { [...document.querySelectorAll('button')].find(b => b !== this && /lisensi|aktivasi/i.test(b.textContent || ''))?.click(); }" title="Aktivasi atau cek lisensi aplikasi" class="inline-flex px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-extrabold text-[11px] border border-white/25 items-center gap-1 transition">
             <i class="fa-solid fa-key"></i>
-            <span>Lisensi / Aktivasi</span>
+            <span>Lisensi</span>
           </button>
         </div>
       </div>
 
-<!-- PILAR LAYANAN UTAMA: KARTU KB & PERSALINAN -->
-<div class="grid grid-cols-2 gap-2.5 mt-4 bg-black/20 p-1.5 rounded-2xl border border-white/15">
-  <button type="button" id="btnPillarKb" onclick="switchMainPillar('kb')"
-    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-kbMagenta shadow-md flex items-center justify-center gap-2 transition">
-    <i class="fa-solid fa-id-card-clip text-base"></i>
-    <span>KARTU KB</span>
-  </button>
-<button type="button" id="btnPillarPersalinan" onclick="switchMainPillar('persalinan')" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-2 transition">
-  <i class="fa-solid fa-baby-carriage"></i>
-  <span>BUMIL & PERSALINAN</span>
-</button>
-</div>
+      <!-- PILAR LAYANAN UTAMA -->
+      <div class="grid grid-cols-2 gap-2 bg-black/20 p-1 rounded-xl border border-white/15">
+        <button type="button" id="btnPillarKb" onclick="switchMainPillar('kb')"
+          class="py-1.5 px-3 rounded-lg text-xs font-extrabold bg-white text-kbMagenta shadow-sm flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-id-card-clip"></i>
+          <span>KARTU KB</span>
+        </button>
+        <button type="button" id="btnPillarPersalinan" onclick="switchMainPillar('persalinan')"
+          class="py-1.5 px-3 rounded-lg text-xs font-extrabold text-white hover:bg-white/15 flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-baby-carriage"></i>
+          <span>BUMIL & PERSALINAN</span>
+        </button>
+      </div>
 
-      <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 bg-black/15 p-1.5 rounded-2xl">
-        <button type="button" onclick="switchTab('tab-input')" id="btn-tab-input" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-kbMagenta shadow-sm transition">
+      <!-- NAVIGASI TAB (4 TAB — 2. Kartu Digital & WA sudah menyatu di bawah form) -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-black/15 p-1 rounded-xl">
+        <button type="button" onclick="switchTab('tab-input')" id="btn-tab-input" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-white text-kbMagenta shadow-sm transition">
           <i class="fa-solid fa-stethoscope"></i>
-          <span>1. Input Periksa</span>
+          <span>1. Input & Kartu</span>
         </button>
-        <button type="button" onclick="switchTab('tab-preview')" id="btn-tab-preview" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
-          <i class="fa-solid fa-id-card"></i>
-          <span>2. Kartu Digital &amp; WA</span>
-        </button>
-        <button type="button" onclick="switchTab('tab-profile')" id="btn-tab-profile" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+        <button type="button" onclick="switchTab('tab-profile')" id="btn-tab-profile" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-user-nurse"></i>
-          <span>3. Profil &amp; Keamanan</span>
+          <span>2. Profil & Keamanan</span>
         </button>
-        <button type="button" onclick="switchTab('tab-laporan')" id="btn-tab-laporan" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+        <button type="button" onclick="switchTab('tab-laporan')" id="btn-tab-laporan" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-calendar-check"></i>
-          <span>4. Jadwal &amp; Laporan</span>
+          <span>3. Jadwal & Laporan</span>
         </button>
-        <button type="button" onclick="switchTab('tab-panduan')" id="btn-tab-panduan" class="tab-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+        <button type="button" onclick="switchTab('tab-panduan')" id="btn-tab-panduan" class="tab-btn flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-book-open"></i>
-          <span>5. Panduan</span>
+          <span>4. Panduan</span>
         </button>
       </nav>
     </div>
   </header>
-
   
   <!-- Konten Utama -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
