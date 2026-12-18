@@ -536,7 +536,7 @@
             <i class="fa-solid fa-lock"></i>
             <span>Kunci</span>
           </button>
-          <button type="button" id="btnHeaderLicense" onclick="if (typeof openLicenseModal === 'function') { openLicenseModal(); } else { [...document.querySelectorAll('button')].find(b => b !== this && /lisensi|aktivasi/i.test(b.textContent || ''))?.click(); }" title="Aktivasi atau cek lisensi aplikasi" class="inline-flex px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-extrabold text-[11px] border border-white/25 items-center gap-1 transition">
+          <button type="button" id="btnHeaderLicense" onclick="if (typeof openPurchaseModal === 'function') { openPurchaseModal('yearly'); }" title="Aktivasi atau cek lisensi aplikasi" class="inline-flex px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-extrabold text-[11px] border border-white/25 items-center gap-1 transition">
             <i class="fa-solid fa-key"></i>
             <span>Lisensi</span>
           </button>
@@ -1183,7 +1183,6 @@
       </div>
     </div>
   </div>
-</section>
 <!-- ========================================================= -->
 <!-- TAB 1: INPUT PEMERIKSAAN & DATA PASIEN (UNTUK BIDAN)      -->
 <!-- ========================================================= -->
@@ -1402,9 +1401,9 @@
                 <div class="md:col-span-6 bg-white rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
                   <div class="p-3.5 border-b border-pink-100 text-center">
                     <div class="text-sm sm:text-base font-black tracking-wider text-slate-900">BIDAN</div>
-                    <div id="cardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5">Praktik Bidan</div>
-                    <div id="cardBidanAlamat" class="text-[11px] text-slate-600 mt-0.5">-</div>
-                    <div id="cardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">-</div>
+                    <div id="cardBidanNamaPreview" data-sync="cardBidanNama" class="text-xs sm:text-sm font-extrabold text-slate-800 mt-0.5">Praktik Bidan</div>
+                    <div id="cardBidanAlamatPreview" data-sync="cardBidanAlamat" class="text-[11px] text-slate-600 mt-0.5">-</div>
+                    <div id="cardBidanWaPreview" data-sync="cardBidanWa" class="text-[11px] font-extrabold text-slate-900 mt-0.5">-</div>
                   </div>
 
                   <div class="bg-[#E8BDBD] p-3.5 flex-1 flex flex-col justify-between gap-2.5">
@@ -4108,9 +4107,14 @@ function getMchPatientsStore() {
       };
 
       setText('cardBidanNama', b.nama || '-');
+      setText('cardBidanNamaPreview', b.nama || '-');
+      const alamatHtml = (b.alamat || '').replace(/\n/g, '<br />');
       const alamatEl = document.getElementById('cardBidanAlamat');
-      if (alamatEl) alamatEl.innerHTML = (b.alamat || '').replace(/\n/g, '<br />');
+      if (alamatEl) alamatEl.innerHTML = alamatHtml;
+      const alamatPrevEl = document.getElementById('cardBidanAlamatPreview');
+      if (alamatPrevEl) alamatPrevEl.innerHTML = alamatHtml;
       setText('cardBidanWa', `WA/Telp: ${b.wa || '-'}`);
+      setText('cardBidanWaPreview', `WA/Telp: ${b.wa || '-'}`);
       setText('cardBidanIg', b.ig || '-');
       setText('cardBidanFb', b.fb || '-');
       setText('cardBidanEmail', b.email || '-');
@@ -5516,7 +5520,7 @@ window.sendReferralWa = sendReferralWa;
     renderColorPickerButtons();
     initWaUi();
     initLicenseUi();
-    initHistoryEditorUi();
+    if (typeof initHistoryEditorUi === 'function') initHistoryEditorUi();
     initReturnDateEditor();
     initBackupUi();
     initReportUi();
