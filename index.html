@@ -5103,46 +5103,8 @@ function renderScheduleAndRevenueReport() {
       });
     }
 
-<script>
-  function applyAppAccentTheme(color) {
-    if (!color) return;
 
-    const root = document.documentElement;
-    root.style.setProperty('--app-accent', color);
-
-    const hexMatch = /^#([0-9a-f]{6})$/i.exec(color.trim());
-    const softColor = hexMatch
-      ? `#${hexMatch[1]}18`
-      : 'rgba(43, 76, 155, 0.10)';
-    root.style.setProperty('--app-accent-soft', softColor);
-
-    const wrap = document.getElementById('pillar-persalinan-wrapper');
-    if (wrap) {
-      wrap.style.setProperty('--persalinan-accent', color);
-    }
-  }
-
-  (function bindHeaderAccentSync() {
-    const header = document.querySelector('header') || document.body.firstElementChild;
-    if (!header) return;
-
-    const syncFromHeader = () => {
-      const bg = getComputedStyle(header).backgroundColor;
-      if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-        applyAppAccentTheme(bg);
-      }
-    };
-
-    syncFromHeader();
-
-    const observer = new MutationObserver(syncFromHeader);
-    observer.observe(header, {
-      attributes: true,
-      attributeFilter: ['style', 'class']
-    });
-  })();
-</script>
-
+    
     function renderRealRevenueSection() {
       const monthSelect = document.getElementById('realRevenueMonthFilter');
       const cardsEl = document.getElementById('realRevenueCards');
