@@ -208,6 +208,18 @@ body main button[class*="bg-rose-700"] * {
   color: #ffffff !important;
   fill: currentColor;
 }
+/* Jaga kontras tombol aksi kartu (hindari latar kuning terang + teks putih) */
+main button.bg-kbMagenta,
+#pillar-persalinan-wrapper button.bg-kbMagenta {
+  background-color: var(--app-accent, #2b4c9b) !important;
+  border-color: var(--app-accent, #2b4c9b) !important;
+  color: #ffffff !important;
+}
+
+main button.bg-kbMagenta *,
+#pillar-persalinan-wrapper button.bg-kbMagenta * {
+  color: #ffffff !important;
+}
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
