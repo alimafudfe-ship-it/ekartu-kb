@@ -169,37 +169,7 @@
     body main .bg-kbMagenta.rounded-3xl .grid {
       gap: 8px !important;
     }
-/* Ratakan pinggir kiri-kanan kartu Bumil agar sisi kanan tidak menyisakan ruang lebih tebal */
-#pillar-persalinan-wrapper .bg-kbMagenta.rounded-3xl,
-body main .bg-kbMagenta.rounded-3xl {
-  padding: 6px !important;
-  box-sizing: border-box !important;
-}
-
-#pillar-persalinan-wrapper .bg-kbMagenta.rounded-3xl > .grid,
-body main .bg-kbMagenta.rounded-3xl > .grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-}
-
-#pillar-persalinan-wrapper .bg-kbMagenta.rounded-3xl > .grid > *,
-body main .bg-kbMagenta.rounded-3xl > .grid > * {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-}
-
-/* Di layar kecil (HP) tetap 1 kolom */
-@media (max-width: 767px) {
-  #pillar-persalinan-wrapper .bg-kbMagenta.rounded-3xl > .grid,
-  body main .bg-kbMagenta.rounded-3xl > .grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}    
+    
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
