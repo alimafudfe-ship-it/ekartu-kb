@@ -49,10 +49,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 
-  <style>
+<style>
     body {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      background-color: #FFF5F8;
+      background-color: var(--app-accent-soft, #FFF5F8) !important;
     }
 
     .fade-in {
@@ -75,18 +75,11 @@
       height: 6px;
     }
     ::-webkit-scrollbar-thumb {
-      background: #F48FB1;
+      background: var(--app-accent, #F48FB1);
       border-radius: 9999px;
     }
-body {
-      background-color: var(--app-accent-soft, #FFF5F8) !important;
-    }
 
-    ::-webkit-scrollbar-thumb {
-      background: var(--app-accent, #F48FB1);
-    }
-
-    /* Override warna pink/rose/magenta di modul Bumil & Persalinan */
+    /* Gradien / aksen utama */
     main [class*="pink"],
     main [class*="rose"],
     main [class*="magenta"],
@@ -99,17 +92,35 @@ body {
       --tw-gradient-stops: var(--tw-gradient-from), var(--app-accent, #2b4c9b), var(--tw-gradient-to) !important;
     }
 
-    /* Area latar lembut (kolom dalam kartu, badge tipis, panel) */
+    /* Permukaan dalam kartu Bumil (kolom bg-[#E8BDBD] + shade lembut) */
+    body main [class*="bg-[#E8BDBD]"],
+    body main [class*="bg-[#e8bdbd]"],
+    body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"],
+    body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"],
     main [class*="bg-pink-50"],
     main [class*="bg-pink-100"],
+    main [class*="bg-pink-200"],
+    main [class*="bg-pink-300"],
     main [class*="bg-rose-50"],
     main [class*="bg-rose-100"],
+    main [class*="bg-rose-200"],
+    main [class*="bg-rose-300"],
     #pillar-persalinan-wrapper [class*="bg-pink-50"],
     #pillar-persalinan-wrapper [class*="bg-pink-100"],
+    #pillar-persalinan-wrapper [class*="bg-pink-200"],
     #pillar-persalinan-wrapper [class*="bg-rose-50"],
     #pillar-persalinan-wrapper [class*="bg-rose-100"] {
-      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.10)) !important;
+      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.18)) !important;
       background-image: none !important;
+    }
+
+    @supports (background: color-mix(in srgb, red 10%, white)) {
+      body main [class*="bg-[#E8BDBD]"],
+      body main [class*="bg-[#e8bdbd]"],
+      body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"],
+      body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"] {
+        background-color: color-mix(in srgb, var(--app-accent, #2b4c9b) 18%, #ffffff) !important;
+      }
     }
 
     /* Bingkai / tombol / badge solid */
@@ -134,66 +145,16 @@ body {
     main [class*="text-rose-600"],
     main [class*="text-rose-700"],
     #pillar-persalinan-wrapper [class*="text-pink-"],
-    #pillar-persalinan-wrapper [class*="text-rose-"] {
-      color: var(--app-accent, #2b4c9b) !important;
-    }
-
-/* Permukaan dalam kartu Bumil (kolom kiri & kanan yang pakai bg-[#E8BDBD]) */
-    body main [class*="bg-[#E8BDBD]"],
-    body main [class*="bg-[#e8bdbd]"],
-    body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"],
-    body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"] {
-      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.12)) !important;
-      background-image: none !important;
-    }
-
-    /* Jaga teks & ikon di dalam kolom yang di-override tetap kontras */
-    body main [class*="bg-[#E8BDBD]"] [class*="text-pink-"],
-    body main [class*="bg-[#E8BDBD]"] [class*="text-rose-"],
+    #pillar-persalinan-wrapper [class*="text-rose-"],
     body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"] svg {
       color: var(--app-accent, #2b4c9b) !important;
     }
 
-    body main [class*="bg-pink-200"],
-    body main [class*="bg-pink-300"],
-    body main [class*="bg-rose-200"],
-    body main [class*="bg-rose-300"],
-    body #pillar-persalinan-wrapper [class*="bg-pink-200"],
-    body #pillar-persalinan-wrapper [class*="bg-rose-200"] {
-      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.14)) !important;
-    }
-
-    /* Jaga tombol/badge pekat tetap pakai warna utama */
-    body main [class*="bg-pink-500"],
-    body main [class*="bg-pink-600"],
-    body main [class*="bg-pink-700"],
-    body main [class*="bg-rose-500"],
-    body main [class*="bg-rose-600"],
-    body main [class*="bg-rose-700"] {
-      background-color: var(--app-accent, #2b4c9b) !important;
-      border-color: var(--app-accent, #2b4c9b) !important;
-    }
-    /* Rapikan ketebalan list pinggir kartu Bumil */
-    body main [class*="bg-[#E8BDBD]"],
-    body main [class*="bg-[#e8bdbd]"],
-    body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"],
-    body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"] {
-      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.10)) !important;
-      background-image: none !important;
-    }
-
-    /* Kurangi padding/frame luar kartu bila terlalu tebal */
+    /* Rapikan padding frame luar bila terlalu tebal */
     #pillar-persalinan-wrapper .rounded-3xl,
     #pillar-persalinan-wrapper .rounded-\[28px\],
     #pillar-persalinan-wrapper .rounded-\[32px\] {
       padding: 10px !important;
-    }
-
-    /* Samakan kotak ikon kecil (logo, BUMIL & KIA, PERSALINAN, jadwal) */
-    #pillar-persalinan-wrapper [class*="bg-pink-50"],
-    #pillar-persalinan-wrapper [class*="bg-rose-50"] {
-      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.10)) !important;
-      background-image: none !important;
     }
   </style>
   <script>
