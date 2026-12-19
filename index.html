@@ -5068,7 +5068,7 @@ let __lastAppAccent = '';
 
     function applyAppAccentTheme(color) {
       if (!color) return;
-      const normalized = color.trim();
+      const normalized = String(color).trim();
       if (normalized === __lastAppAccent) return;
       __lastAppAccent = normalized;
 
@@ -5087,52 +5087,33 @@ let __lastAppAccent = '';
       }
     }
 
-    (function bindHeaderAccentSync() {
-      const header = document.querySelector('header') || document.body.firstElementChild;
+(function bindHeaderAccentSync() {
+      const header = document.querySelector('header');
       if (!header) return;
 
-      let timer = null;
-      let observer = null;
-      let busy = false;
+      const readHeaderColor = () => {
+        const inlineBg = header.style.backgroundColor;
+        if (inlineBg && inlineBg !== 'transparent') return inlineBg;
 
-      const syncFromHeader = () => {
-        if (busy) return;
-        const bg = getComputedStyle(header).backgroundColor;
-        if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return;
-        if (bg === __lastAppAccent) return;
-
-        busy = true;
-        if (observer) observer.disconnect();
-        applyAppAccentTheme(bg);
-        requestAnimationFrame(() => {
-          busy = false;
-          if (observer) {
-            observer.observe(header, {
-              attributes: true,
-              attributeFilter: ['style', 'class']
-            });
-          }
-        });
-      };
-
-      const scheduleSync = () => {
-        clearTimeout(timer);
-        timer = setTimeout(syncFromHeader, 150);
-      };
-
-      observer = new MutationObserver(scheduleSync);
-      observer.observe(header, {
-        attributes: true,
-        attributeFilter: ['style', 'class']
-      });
-
-      document.addEventListener('DOMContentLoaded', scheduleSync, { once: true });
-      window.addEventListener('load', scheduleSync, { once: true });
-
-      document.addEventListener('click', (e) => {
-        if (e.target.closest('[data-theme], [class*="theme"], [id*="persalinan"], [id*="bumil"]')) {
-          scheduleSync();
+        const computedBg = getComputedStyle(header).backgroundColor;
+        if (computedBg && computedBg !== 'rgba(0, 0, 0, 0)' && computedBg !== 'transparent') {
+          return computedBg;
         }
+        return '';
+      };
+
+      const sync = () => {
+        const color = readHeaderColor();
+        if (color && typeof applyAppAccentTheme === 'function') {
+          applyAppAccentTheme(color);
+        }
+      };
+
+      sync();
+      setInterval(sync, 400);
+      document.addEventListener('click', () => {
+        setTimeout(sync, 30);
+        setTimeout(sync, 180);
       });
     })();
     
