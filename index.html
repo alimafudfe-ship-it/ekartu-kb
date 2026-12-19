@@ -253,6 +253,28 @@ main button[class*="from-kbMagenta"][class*="to-rose-500"] *,
   opacity: 1 !important;
   visibility: visible !important;
 }
+/* Kontras badge jumlah kunjungan (#mchCardHistoryCount) agar tetap terbaca di semua tema */
+#mchCardHistoryCount,
+#patientHistoryManageCard #mchCardHistoryCount,
+main span#mchCardHistoryCount {
+  background-color: #fef3c7 !important; /* kuning lembut yang kontras */
+  color: #78350f !important;            /* cokelat tua/gelap agar mudah dibaca */
+  border: 1px solid rgba(120, 53, 15, 0.25) !important;
+}
+
+/* Jika ingin mengikuti --app-accent saat tema gelap/biru/magenta, tapi tetap gelap di tema kuning */
+body[data-theme="yellow"] #mchCardHistoryCount,
+.theme-yellow #mchCardHistoryCount {
+  background-color: #fef08a !important;
+  color: #1e293b !important;
+  border-color: #ca8a04 !important;
+}
+/* Cegah teks/tombol terang di header kehilangan kontras saat aksen kuning */
+header .text-white\/80,
+header [class*="text-pink-"],
+header button.bg-white\/15 {
+  color: #0f172a !important;
+}
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
