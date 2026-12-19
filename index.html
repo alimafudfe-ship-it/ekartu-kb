@@ -710,19 +710,18 @@
         <label class="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp *</label>
         <input type="tel" id="mchWa" required placeholder="08..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
       </div>
-      <div class="min-w-0">
-        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kunjungan *</label>
-        <input type="date" id="mchTglPeriksa" required class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
-      </div>
+<div class="min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-bold text-slate-700">Tanggal Kunjungan *</label>
+            <span id="mchTglPeriksaBadge" class="text-[11px] font-bold text-kbPinkDark">dd-mm-yyyy</span>
+          </div>
+          <input type="date" id="mchTglPeriksa" required onchange="syncDateBadges()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
+        </div>
     </div>
 
 <!-- 1. ANC (DISESUAIKAN KARTU PEMERIKSAAN IBU HAMIL) -->
     <div id="mchPanel-anc" class="mch-form-panel space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="min-w-0">
-          <label class="block text-xs font-bold text-slate-700 mb-1">No. Register / Puskesmas</label>
-          <input type="text" id="ancNoReg" placeholder="Reg / PKM..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold" />
-        </div>
         <div class="min-w-0">
           <label class="block text-xs font-bold text-slate-700 mb-1">Umur Ibu (thn)</label>
           <input type="number" id="ancUmur" min="12" max="60" placeholder="28" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
@@ -759,14 +758,20 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Gravida (G/P/A)</label>
           <input type="text" id="ancGpa" placeholder="G2P1A0" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
         </div>
-        <div class="min-w-0">
-          <label class="block text-xs font-bold text-slate-700 mb-1">HPHT</label>
-          <input type="date" id="ancHpht" onchange="calcHplFromHpht()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
-        </div>
-        <div class="min-w-0">
-          <label class="block text-xs font-bold text-kbMagenta mb-1">HPL (Otomatis)</label>
-          <input type="date" id="ancHpl" class="w-full min-w-0 px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
-        </div>
+<div class="min-w-0">
+  <div class="flex items-center justify-between mb-1">
+    <label class="block text-xs font-bold text-slate-700">HPHT</label>
+    <span id="ancHphtBadge" class="text-[11px] font-bold text-kbPinkDark">dd-mm-yyyy</span>
+  </div>
+  <input type="date" id="ancHpht" onchange="calcHplFromHpht(); syncDateBadges();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm" />
+</div>
+<div class="min-w-0">
+  <div class="flex items-center justify-between mb-1">
+    <label class="block text-xs font-bold text-kbMagenta">HPL (Otomatis)</label>
+    <span id="ancHplBadge" class="text-[11px] font-bold text-kbPinkDark">dd-mm-yyyy</span>
+  </div>
+  <input type="date" id="ancHpl" readonly class="w-full min-w-0 px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
+</div>
         <div class="min-w-0">
           <label class="block text-xs font-bold text-slate-700 mb-1">Umur Kehamilan</label>
           <input type="text" id="ancUk" placeholder="28 Minggu" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-bold" />
@@ -1016,9 +1021,12 @@
 
     <!-- Jadwal Kembali, Biaya & Tombol Aksi -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-pink-100">
-      <div>
-        <label class="block text-xs font-bold text-kbMagenta mb-1">Jadwal Kembali / Kontrol</label>
-        <input type="date" id="mchTglKembali" class="w-full px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
+<div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold text-kbMagenta">Jadwal Kembali / Kontrol</label>
+          <span id="mchTglKembaliBadge" class="text-[11px] font-bold text-kbPinkDark">dd-mm-yyyy</span>
+        </div>
+        <input type="date" id="mchTglKembali" onchange="syncDateBadges()" class="w-full px-3 py-2 rounded-xl border border-pink-300 bg-pink-50/40 text-xs sm:text-sm font-bold text-kbPinkDark" />
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Biaya Layanan (Rp)</label>
