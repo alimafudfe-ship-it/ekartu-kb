@@ -5064,13 +5064,18 @@ function renderScheduleAndRevenueReport() {
       });
     }
 
-function applyAppAccentTheme(color) {
+let __lastAppAccent = '';
+
+    function applyAppAccentTheme(color) {
       if (!color) return;
+      const normalized = color.trim();
+      if (normalized === __lastAppAccent) return;
+      __lastAppAccent = normalized;
 
       const root = document.documentElement;
-      root.style.setProperty('--app-accent', color);
+      root.style.setProperty('--app-accent', normalized);
 
-      const hexMatch = /^#([0-9a-f]{6})$/i.exec(color.trim());
+      const hexMatch = /^#([0-9a-f]{6})$/i.exec(normalized);
       const softColor = hexMatch
         ? `#${hexMatch[1]}18`
         : 'rgba(43, 76, 155, 0.10)';
@@ -5078,7 +5083,7 @@ function applyAppAccentTheme(color) {
 
       const wrap = document.getElementById('pillar-persalinan-wrapper');
       if (wrap) {
-        wrap.style.setProperty('--persalinan-accent', color);
+        wrap.style.setProperty('--persalinan-accent', normalized);
       }
     }
 
@@ -5086,19 +5091,48 @@ function applyAppAccentTheme(color) {
       const header = document.querySelector('header') || document.body.firstElementChild;
       if (!header) return;
 
+      let timer = null;
+      let observer = null;
+      let busy = false;
+
       const syncFromHeader = () => {
+        if (busy) return;
         const bg = getComputedStyle(header).backgroundColor;
-        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
-          applyAppAccentTheme(bg);
-        }
+        if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') return;
+        if (bg === __lastAppAccent) return;
+
+        busy = true;
+        if (observer) observer.disconnect();
+        applyAppAccentTheme(bg);
+        requestAnimationFrame(() => {
+          busy = false;
+          if (observer) {
+            observer.observe(header, {
+              attributes: true,
+              attributeFilter: ['style', 'class']
+            });
+          }
+        });
       };
 
-      syncFromHeader();
+      const scheduleSync = () => {
+        clearTimeout(timer);
+        timer = setTimeout(syncFromHeader, 150);
+      };
 
-      const observer = new MutationObserver(syncFromHeader);
+      observer = new MutationObserver(scheduleSync);
       observer.observe(header, {
         attributes: true,
         attributeFilter: ['style', 'class']
+      });
+
+      document.addEventListener('DOMContentLoaded', scheduleSync, { once: true });
+      window.addEventListener('load', scheduleSync, { once: true });
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-theme], [class*="theme"], [id*="persalinan"], [id*="bumil"]')) {
+          scheduleSync();
+        }
       });
     })();
     
