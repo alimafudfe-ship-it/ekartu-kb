@@ -156,12 +156,16 @@
       color: var(--app-accent, #2b4c9b) !important;
     }
 
-    /* Rapikan padding frame luar bila terlalu tebal */
-    #pillar-persalinan-wrapper .rounded-3xl,
-    #pillar-persalinan-wrapper .rounded-\[28px\],
-    #pillar-persalinan-wrapper .rounded-\[32px\] {
-      padding: 10px !important;
-    }
+/* Rapikan padding frame luar kartu Bumil (agar bingkai tidak terlalu tebal) */
+#pillar-persalinan-wrapper .rounded-3xl,
+#pillar-persalinan-wrapper .rounded-\[28px\],
+#pillar-persalinan-wrapper .rounded-\[32px\],
+#pillar-persalinan-wrapper [class*="bg-pink-500"],
+#pillar-persalinan-wrapper [class*="bg-pink-600"],
+#pillar-persalinan-wrapper [class*="bg-rose-500"],
+#pillar-persalinan-wrapper [class*="bg-rose-600"] {
+  padding: 6px !important; /* Ubah ke 4px jika ingin lebih tipis, atau 8px jika ingin sedikit lebih lega */
+}
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
