@@ -7818,6 +7818,7 @@ async function captureMchCardCanvas() {
   window.addEventListener('DOMContentLoaded', () => setTimeout(restoreMchLatestHistory, 200));
 })();
 </script>
+
 <script>
 (() => {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
@@ -7836,226 +7837,84 @@ async function captureMchCardCanvas() {
     'mchTglKembali','mchNominal'
   ];
 
-  const readStore = () => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-  };
-  const writeStore = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
-
-  function captureMch(targetKey) {
-    const raw = readStore();
-    const key = targetKey || raw.activeMchKey;
-    const rec = key ? raw.mchPatients?.[key] : null;
-    if (!rec) return;
-
-    const snap = {};
-    FIELDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el && el.type !== 'file') snap[id] = el.value;
-    });
-
-    rec.mchFields = { ...(rec.mchFields || {}), ...snap };
-    if (Array.isArray(rec.history) && rec.history.length) {
-      const last = rec.history[rec.history.length - 1];
-      last.mchFields = { ...(last.mchFields || {}), ...snap };
-    }
-    writeStore(raw);
-  }
-
-  function applyMch(targetKey) {
-    const wrap = document.querySelector(WRAP_SEL);
-    if (!wrap) return;
-    const raw = readStore();
-    const key = targetKey || raw.activeMchKey;
-    const rec = key ? raw.mchPatients?.[key] : null;
-    if (!rec) return;
-
-    const last = Array.isArray(rec.history) && rec.history.length ? rec.history[rec.history.length - 1] : {};
-    const snap = { ...(rec.mchFields || {}), ...(last.mchFields || {}) };
-    const fallback = {
-      mchTglPeriksa: last.tanggal || '',
-      mchTglKembali: last.kembali || '',
-      ancTensi: last.tensi || '',
-      ancBb: last.bb || '',
-      mchNominal: last.nominal ?? ''
-    };
-
-    FIELDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el || el.type === 'file') return;
-      const val = Object.prototype.hasOwnProperty.call(snap, id) ? snap[id] : fallback[id];
-      if (val !== undefined && val !== null && String(val) !== '') {
-        el.value = val;
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-    });
-
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  // Tangkap klik simpan (meski ada field opsional kosong) & klik pilih pasien
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (btn && btn.closest(WRAP_SEL)) {
-      const txt = (btn.textContent || '').toLowerCase();
-      if (txt.includes('simpan') || btn.type === 'submit') {
-        captureMch();
-        setTimeout(captureMch, 150);
-      }
-    }
-    if (e.target.closest('button, [role="button"], tr, li, [data-mch-key], #btnOpenPatientList')) {
-      [120, 300, 600].forEach((ms) => setTimeout(() => applyMch(), ms));
-    }
-  }, true);
-
-  // Pantau perubahan activeMchKey saat memilih pasien dari modal/daftar
-  let lastKey = readStore().activeMchKey || '';
-  setInterval(() => {
-    const cur = readStore().activeMchKey || '';
-    if (cur && cur !== lastKey) {
-      lastKey = cur;
-      applyMch(cur);
-    }
-  }, 250);
-})();
-</script>
-<script>
-(() => {
-  const STORAGE_KEY = 'ekartu_kb_app_v14';
-  const WRAP_SEL = '#pillar-persalinan-wrapper';
-  const FIELDS = [
-    'mchNamaIbu','mchNamaSuami','mchWa','mchTglPeriksa',
-    'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
-    'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
-    'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
-    'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat',
-    'delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
-    'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen',
-    'pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
-    'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk',
-    'babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya',
-    'mchTglKembali','mchNominal'
-  ];
+  let isNewPatientMode = false;
+  let clearing = false;
 
   const readStore = () => {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
   };
-  const writeStore = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
 
-  const slugKey = (nama) => (nama || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
-
-  function getActiveKey() {
-    const raw = readStore();
-    const inputKey = slugKey(document.getElementById('mchNamaIbu')?.value);
-    return raw.activeMchKey || inputKey || '';
-  }
-
-  function saveMch() {
-    const raw = readStore();
-    const key = getActiveKey();
-    if (!key) return;
-    raw.activeMchKey = key;
-    raw.mchPatients = raw.mchPatients || {};
-    const rec = raw.mchPatients[key] || { id: key };
-
-    const snap = {};
-    FIELDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el && el.type !== 'file') snap[id] = el.value;
-    });
-
-    rec.mchFields = { ...(rec.mchFields || {}), ...snap };
-    if (Array.isArray(rec.history) && rec.history.length) {
-      const last = rec.history[rec.history.length - 1];
-      last.mchFields = { ...(last.mchFields || {}), ...snap };
-    }
-    raw.mchPatients[key] = rec;
-    writeStore(raw);
-  }
-
-  let restoring = false;
-  function restoreMch(forceKey) {
-    if (restoring) return;
+  function clearMchForm() {
     const wrap = document.querySelector(WRAP_SEL);
     if (!wrap) return;
-    const raw = readStore();
-    const key = forceKey || raw.activeMchKey;
-    const rec = key ? raw.mchPatients?.[key] : null;
-    if (!rec) return;
-
-    const last = Array.isArray(rec.history) && rec.history.length ? rec.history[rec.history.length - 1] : {};
-    const snap = { ...(rec.mchFields || {}), ...(last.mchFields || {}) };
-    const fallback = {
-      mchTglPeriksa: last.tanggal || '',
-      mchTglKembali: last.kembali || '',
-      ancTensi: last.tensi || '',
-      ancBb: last.bb || '',
-      mchNominal: last.nominal ?? ''
-    };
-
-    restoring = true;
+    clearing = true;
     try {
       FIELDS.forEach((id) => {
         const el = document.getElementById(id);
         if (!el || el.type === 'file') return;
-        const val = Object.prototype.hasOwnProperty.call(snap, id) ? snap[id] : fallback[id];
-        if (val !== undefined && val !== null && String(val) !== '' && el.value !== String(val)) {
-          el.value = val;
+        if (el.tagName === 'SELECT') {
+          el.selectedIndex = 0;
+        } else {
+          el.value = '';
         }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
       });
       if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
     } finally {
-      restoring = false;
+      clearing = false;
     }
   }
 
-  document.addEventListener('pointerdown', (e) => {
+  // Aktifkan mode pasien baru saat klik "Tambah Pasien"
+  document.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn || !btn.closest(WRAP_SEL)) return;
     const txt = (btn.textContent || '').trim().toLowerCase();
-    if (txt === 'simpan' || btn.type === 'submit') {
-      saveMch();
-      setTimeout(saveMch, 200);
-    }
-  }, true);
 
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const txt = (btn.textContent || '').trim().toLowerCase();
-    if (btn.closest(WRAP_SEL) && txt === 'reset') {
+    if (txt.includes('tambah pasien')) {
+      isNewPatientMode = true;
       const raw = readStore();
-      const key = getActiveKey();
-      if (key && raw.mchPatients?.[key]) {
-        delete raw.mchPatients[key].mchFields;
-        writeStore(raw);
+      if (raw.activeMchKey) {
+        delete raw.activeMchKey;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(raw)); } catch {}
       }
+      clearMchForm();
+      [120, 300, 600].forEach((ms) => setTimeout(clearMchForm, ms));
       return;
     }
-    if (btn.closest('#pillar-persalinan-wrapper, [role="dialog"], .modal') || txt.includes('data pasien')) {
-      [150, 350, 700].forEach((ms) => setTimeout(() => restoreMch(), ms));
+
+    // Keluar dari mode pasien baru saat memilih pasien dari daftar atau menyimpan
+    if (txt === 'simpan' || btn.type === 'submit' || txt.includes('data pasien')) {
+      isNewPatientMode = false;
     }
   }, true);
 
+  // Jika user mulai mengetik nama pasien baru, matikan flag kosong paksa tapi jangan restore data lama
   document.addEventListener('input', (e) => {
-    if (!restoring && e.target?.id && FIELDS.includes(e.target.id)) saveMch();
+    if (clearing) return;
+    if (e.target?.id === 'mchNamaIbu' && e.target.value.trim()) {
+      isNewPatientMode = false;
+    }
   }, true);
 
+  // Cegah MutationObserver / timer lama mengisi ulang saat mode Tambah Pasien aktif
   const wrap = document.querySelector(WRAP_SEL);
   if (wrap) {
-    let timer = null;
     const obs = new MutationObserver(() => {
-      if (restoring) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => restoreMch(), 90);
+      if (isNewPatientMode && !clearing) {
+        setTimeout(clearMchForm, 30);
+      }
     });
     obs.observe(wrap, { childList: true, subtree: true });
   }
 
-  setTimeout(() => restoreMch(), 300);
+  // Override ringan agar restore tidak jalan kalau activeMchKey kosong / mode baru
+  const origSetTimeout = window.setTimeout.bind(window);
+  window.__mchIsNewMode = () => isNewPatientMode || !readStore().activeMchKey;
+  void origSetTimeout;
 })();
-</script>
-<script>
+</script><script>
 (() => {
   const DATE_PAIRS = [
     ['ancHpht', 'ancHpl'],
