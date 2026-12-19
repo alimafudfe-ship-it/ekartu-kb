@@ -7818,7 +7818,6 @@ async function captureMchCardCanvas() {
   window.addEventListener('DOMContentLoaded', () => setTimeout(restoreMchLatestHistory, 200));
 })();
 </script>
-
 <script>
 (() => {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
@@ -7837,93 +7836,20 @@ async function captureMchCardCanvas() {
     'mchTglKembali','mchNominal'
   ];
 
-  let isNewPatientMode = false;
-  let clearing = false;
+  let newPatientLock = false;
+  let busy = false;
 
   const readStore = () => {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
   };
+  const writeStore = (d) => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch {}
+  };
+  const slug = (s) => (s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
 
-  function clearMchForm() {
-    const wrap = document.querySelector(WRAP_SEL);
-    if (!wrap) return;
-    clearing = true;
-    try {
-      FIELDS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (!el || el.type === 'file') return;
-        if (el.tagName === 'SELECT') {
-          el.selectedIndex = 0;
-        } else {
-          el.value = '';
-        }
-        el.dispatchEvent(new Event('input', { bubbles: true }));
-        el.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-    } finally {
-      clearing = false;
-    }
-  }
-
-  // Aktifkan mode pasien baru saat klik "Tambah Pasien"
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn || !btn.closest(WRAP_SEL)) return;
-    const txt = (btn.textContent || '').trim().toLowerCase();
-
-    if (txt.includes('tambah pasien')) {
-      isNewPatientMode = true;
-      const raw = readStore();
-      if (raw.activeMchKey) {
-        delete raw.activeMchKey;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(raw)); } catch {}
-      }
-      clearMchForm();
-      [120, 300, 600].forEach((ms) => setTimeout(clearMchForm, ms));
-      return;
-    }
-
-    // Keluar dari mode pasien baru saat memilih pasien dari daftar atau menyimpan
-    if (txt === 'simpan' || btn.type === 'submit' || txt.includes('data pasien')) {
-      isNewPatientMode = false;
-    }
-  }, true);
-
-  // Jika user mulai mengetik nama pasien baru, matikan flag kosong paksa tapi jangan restore data lama
-  document.addEventListener('input', (e) => {
-    if (clearing) return;
-    if (e.target?.id === 'mchNamaIbu' && e.target.value.trim()) {
-      isNewPatientMode = false;
-    }
-  }, true);
-
-  // Cegah MutationObserver / timer lama mengisi ulang saat mode Tambah Pasien aktif
-  const wrap = document.querySelector(WRAP_SEL);
-  if (wrap) {
-    const obs = new MutationObserver(() => {
-      if (isNewPatientMode && !clearing) {
-        setTimeout(clearMchForm, 30);
-      }
-    });
-    obs.observe(wrap, { childList: true, subtree: true });
-  }
-
-  // Override ringan agar restore tidak jalan kalau activeMchKey kosong / mode baru
-  const origSetTimeout = window.setTimeout.bind(window);
-  window.__mchIsNewMode = () => isNewPatientMode || !readStore().activeMchKey;
-  void origSetTimeout;
-})();
-</script><script>
-(() => {
-  const DATE_PAIRS = [
-    ['ancHpht', 'ancHpl'],
-    ['delHpht', 'delHpl']
-  ];
-
-  function toIsoDate(val) {
-    if (!val) return '';
-    const s = String(val).trim();
+  const toIso = (v) => {
+    if (!v) return '';
+    const s = String(v).trim();
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
     const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
     if (!m) return '';
@@ -7931,66 +7857,133 @@ async function captureMchCardCanvas() {
     const day = Number(a) > 12 ? a : b;
     const month = Number(a) > 12 ? b : a;
     return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  }
+  };
 
-  function calcHplFromHpht(iso) {
+  const calcHpl = (iso) => {
     const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!m) return '';
     const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
     dt.setUTCDate(dt.getUTCDate() + 280);
     return dt.toISOString().slice(0, 10);
-  }
+  };
 
-  function syncHphtHpl() {
-    const raw = JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}');
-    const key = raw.activeMchKey;
-    const rec = key ? raw.mchPatients?.[key] : null;
-    const last = Array.isArray(rec?.history) && rec.history.length ? rec.history.at(-1) : {};
-    const snap = { ...(rec?.mchFields || {}), ...(last?.mchFields || {}) };
+  function saveFields() {
+    const raw = readStore();
+    const key = raw.activeMchKey || slug(document.getElementById('mchNamaIbu')?.value);
+    if (!key) return;
+    raw.activeMchKey = key;
+    raw.mchPatients = raw.mchPatients || {};
+    const rec = raw.mchPatients[key] || { id: key };
 
-    DATE_PAIRS.forEach(([hphtId, hplId]) => {
-      const hphtEl = document.getElementById(hphtId);
-      const hplEl = document.getElementById(hplId);
-      if (!hphtEl) return;
-
-      const savedHpht = toIsoDate(snap[hphtId] || hphtEl.value);
-      if (savedHpht && hphtEl.value !== savedHpht) {
-        hphtEl.value = savedHpht;
-        hphtEl.dispatchEvent(new Event('change', { bubbles: true }));
-      }
-
-      if (hplEl) {
-        const savedHpl = toIsoDate(snap[hplId] || hplEl.value) || (savedHpht ? calcHplFromHpht(savedHpht) : '');
-        if (savedHpl && hplEl.value !== savedHpl) {
-          hplEl.value = savedHpl;
-          hplEl.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      }
+    const snap = {};
+    FIELDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.type !== 'file') snap[id] = el.value;
     });
 
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+    rec.mchFields = { ...(rec.mchFields || {}), ...snap };
+    if (Array.isArray(rec.history) && rec.history.length) {
+      const last = rec.history[rec.history.length - 1];
+      last.mchFields = { ...(last.mchFields || {}), ...snap };
+    }
+    raw.mchPatients[key] = rec;
+    writeStore(raw);
   }
 
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('button, [role="button"], tr, li, [data-mch-key], #btnOpenPatientList')) {
-      [200, 450, 850].forEach((ms) => setTimeout(syncHphtHpl, ms));
-    }
-  }, true);
-
-  document.addEventListener('change', (e) => {
-    if (e.target && ['ancHpht', 'delHpht'].includes(e.target.id)) {
-      const iso = toIsoDate(e.target.value);
-      const hplId = e.target.id === 'ancHpht' ? 'ancHpl' : 'delHpl';
-      const hplEl = document.getElementById(hplId);
-      if (iso && hplEl && !hplEl.value) {
-        hplEl.value = calcHplFromHpht(iso);
-        hplEl.dispatchEvent(new Event('change', { bubbles: true }));
-      }
+  function clearFormOnce() {
+    busy = true;
+    try {
+      FIELDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || el.type === 'file') return;
+        if (el.tagName === 'SELECT') el.selectedIndex = 0;
+        else el.value = '';
+      });
       if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+    } finally {
+      busy = false;
+    }
+  }
+
+  function restoreFields() {
+    if (newPatientLock || busy) return;
+    const wrap = document.querySelector(WRAP_SEL);
+    if (!wrap) return;
+    const raw = readStore();
+    const key = raw.activeMchKey;
+    const rec = key ? raw.mchPatients?.[key] : null;
+    if (!rec) return;
+
+    const last = Array.isArray(rec.history) && rec.history.length ? rec.history.at(-1) : {};
+    const snap = { ...(rec.mchFields || {}), ...(last.mchFields || {}) };
+    if (!Object.keys(snap).length) return;
+
+    busy = true;
+    try {
+      FIELDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || el.type === 'file') return;
+        let val = snap[id];
+        if (id === 'ancHpht' || id === 'delHpht') val = toIso(val);
+        if (id === 'ancHpl') val = toIso(val) || calcHpl(toIso(snap.ancHpht));
+        if (id === 'delHpl') val = toIso(val) || calcHpl(toIso(snap.delHpht));
+        if (val !== undefined && val !== null && String(val) !== '' && el.value !== String(val)) {
+          el.value = val;
+        }
+      });
+      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || !btn.closest(WRAP_SEL)) return;
+    const txt = (btn.textContent || '').trim().toLowerCase();
+    if (txt === 'simpan' || btn.type === 'submit') {
+      newPatientLock = false;
+      saveFields();
+      setTimeout(saveFields, 180);
     }
   }, true);
 
-  setTimeout(syncHphtHpl, 500);
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && btn.closest(WRAP_SEL)) {
+      const txt = (btn.textContent || '').trim().toLowerCase();
+      if (txt.includes('tambah pasien')) {
+        newPatientLock = true;
+        const raw = readStore();
+        delete raw.activeMchKey;
+        writeStore(raw);
+        setTimeout(clearFormOnce, 120);
+        return;
+      }
+      if (txt === 'reset') {
+        const raw = readStore();
+        const key = raw.activeMchKey;
+        if (key && raw.mchPatients?.[key]) {
+          delete raw.mchPatients[key].mchFields;
+          writeStore(raw);
+        }
+        return;
+      }
+    }
+
+    if (e.target.closest('[data-mch-key], tr, li, [role="dialog"] button, .modal button')) {
+      newPatientLock = false;
+      [200, 500].forEach((ms) => setTimeout(restoreFields, ms));
+    }
+  }, true);
+
+  document.addEventListener('input', (e) => {
+    if (busy) return;
+    if (e.target?.id === 'mchNamaIbu' && e.target.value.trim()) newPatientLock = false;
+    if (e.target?.id && FIELDS.includes(e.target.id)) saveFields();
+  }, true);
+
+  setTimeout(restoreFields, 350);
 })();
 </script>
 </body>
