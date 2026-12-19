@@ -7420,5 +7420,127 @@ async function captureMchCardCanvas() {
   };
 })();
 </script>
+<script>
+(() => {
+  const ALLOW_EMPTY_PROFILE_EXPORT = true; // ubah ke false jika ingin blokir total saat 0 kunjungan
+
+  const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const escHtml = (v) => String(v ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  function notify(msg) {
+    if (window.AppPatch?.toast) window.AppPatch.toast(msg, 'info');
+    else alert(msg);
+  }
+
+  function getBundle() {
+    try {
+      return JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}');
+    } catch {
+      return {};
+    }
+  }
+
+  function getPatientsFlat(bundle) {
+    const out = [];
+    const pushMap = (obj, kategori) => {
+      if (!obj || typeof obj !== 'object') return;
+      const entries = Array.isArray(obj) ? obj.map((v, i) => [String(i), v]) : Object.entries(obj);
+      entries.forEach(([key, p], idx) => {
+        if (!p || typeof p !== 'object') return;
+        const nama = p.nama || p.name || p.namaPasien || p.namaIbu || '';
+        const visits = Array.isArray(p.visits) ? p.visits : Array.isArray(p.history) ? p.history : [];
+        if (!nama && !visits.length) return;
+        out.push({
+          kategori,
+          id: p.id || p.kode || key || `${kategori}-${idx + 1}`,
+          nama,
+          wa: p.wa || p.noWa || p.phone || '',
+          alamat: p.alamat || '',
+          layanan: p.layanan || p.metode || p.kbMethod || '',
+          jumlah_kunjungan: visits.length
+        });
+      });
+    };
+    pushMap(bundle.patients, 'KB');
+    pushMap(bundle.mchPatients, 'MCH');
+    return out;
+  }
+
+  const origExport = typeof window.exportReport === 'function' ? window.exportReport : null;
+  window.exportReport = function exportReport(format = 'excel') {
+    const bundle = getBundle();
+    const patients = getPatientsFlat(bundle);
+    const hasGlobalRecords =
+      (Array.isArray(window.VISIT_RECORDS) && window.VISIT_RECORDS.length > 0) ||
+      (Array.isArray(window.FINANCE_RECORDS) && window.FINANCE_RECORDS.length > 0);
+
+    if (origExport && (hasGlobalRecords || patients.length > 0)) {
+      try {
+        return origExport.call(this, format);
+      } catch (err) {
+        console.error('[origExport fallback]', err);
+      }
+    }
+
+    if (!ALLOW_EMPTY_PROFILE_EXPORT) {
+      notify('Belum ada data kunjungan/keuangan untuk diekspor.');
+      return;
+    }
+
+    const bidan = bundle.bidan || {};
+    const stamp = new Date().toISOString().slice(0, 10);
+    const type = document.getElementById('report-type')?.value || 'combined';
+    const period = document.getElementById('period-report')?.value || 'monthly';
+
+    if (format === 'csv') {
+      const csv = [
+        ['Klinik/Bidan', 'Alamat', 'WA', 'Status Data'].map(escCsv).join(','),
+        [bidan.nama || '-', bidan.alamat || '-', bidan.wa || '-', 'Belum ada data kunjungan'].map(escCsv).join(',')
+      ].join('\r\n');
+      window.downloadBlob('\uFEFF' + csv, 'text/csv;charset=utf-8;', `laporan-${type}-${period}-${stamp}.csv`);
+      return;
+    }
+
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1" cellspacing="0" cellpadding="6">
+          <tr><th colspan="4" align="left">INFO PROFIL &amp; STATUS LAPORAN (${escHtml(stamp)})</th></tr>
+          <tr><td><b>Nama Bidan/Klinik</b></td><td colspan="3">${escHtml(bidan.nama || '-')}</td></tr>
+          <tr><td><b>Alamat</b></td><td colspan="3">${escHtml(bidan.alamat || '-')}</td></tr>
+          <tr><td><b>No. WA</b></td><td colspan="3">${escHtml(bidan.wa || '-')}</td></tr>
+          <tr><td><b>Catatan</b></td><td colspan="3">Belum ada data kunjungan/keuangan tersimpan.</td></tr>
+        </table>
+      </body></html>`;
+    window.downloadBlob('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-${type}-${period}-${stamp}.xls`);
+  };
+
+  const btn = document.getElementById('btnExportPatientsCsv');
+  if (btn && !btn.dataset.boundPatientsFinal) {
+    btn.dataset.boundPatientsFinal = '1';
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const rows = getPatientsFlat(getBundle());
+      if (!rows.length) {
+        notify('Belum ada data pasien KB/MCH untuk diekspor.');
+        return;
+      }
+      const headers = Object.keys(rows[0]);
+      const csv = [
+        headers.map(escCsv).join(','),
+        ...rows.map((r) => headers.map((h) => escCsv(r[h])).join(','))
+      ].join('\r\n');
+      const stamp = new Date().toISOString().slice(0, 10);
+      window.downloadBlob('\uFEFF' + csv, 'text/csv;charset=utf-8;', `data-pasien-${stamp}.csv`);
+    }, true);
+  }
+})();
+</script>
 </body>
 </html>
