@@ -166,6 +166,20 @@
 #pillar-persalinan-wrapper [class*="bg-rose-600"] {
   padding: 6px !important; /* Ubah ke 4px jika ingin lebih tipis, atau 8px jika ingin sedikit lebih lega */
 }
+/* Kecilkan bingkai/padding kartu Bumil (target asli: p-3.5 pada bg-[#E8BDBD]) */
+body main [class*="bg-[#E8BDBD]"][class*="rounded-2xl"],
+body main [class*="bg-[#e8bdbd]"][class*="rounded-2xl"],
+body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"][class*="rounded-2xl"],
+body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"][class*="rounded-2xl"] {
+  padding: 6px !important; /* Coba 4px jika masih ingin lebih tipis, atau 8px jika agak lega */
+}
+
+/* Jika bagian dalam/kolomnya juga terasa tebal */
+body main [class*="bg-[#E8BDBD]"]:not([class*="rounded-2xl"]),
+body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"]:not([class*="rounded-2xl"]) {
+  padding: 8px !important;
+  gap: 6px !important;
+}
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
