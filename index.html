@@ -2015,21 +2015,27 @@ window.AppPatch = window.AppPatch || {
           </table>
         </div>
 
-<div class="flex flex-wrap items-center justify-between gap-2 mb-4" data-report-tab="visits">
-  <div class="flex flex-wrap items-center gap-2">
-    <select id="period-visits" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
-      <option value="daily">Harian</option>
-      <option value="weekly">Mingguan</option>
-      <option value="monthly" selected>Bulanan</option>
-      <option value="yearly">Tahunan</option>
-    </select>
-    <button type="button" onclick="exportReport('visits', 'excel')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
-      Export Excel (ISO)
-    </button>
-    <button type="button" onclick="exportReport('visits', 'csv')" class="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
-      Export CSV
-    </button>
-  </div>
+<div class="flex flex-wrap items-center gap-2 mb-4" data-report-tab="combined">
+  <select id="report-type" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
+    <option value="combined" selected>Gabungan (Kunjungan &amp; Keuangan)</option>
+    <option value="visits">Kunjungan Saja</option>
+    <option value="finance">Keuangan Saja</option>
+  </select>
+
+  <select id="period-report" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
+    <option value="daily">Harian</option>
+    <option value="weekly">Mingguan</option>
+    <option value="monthly" selected>Bulanan</option>
+    <option value="yearly">Tahunan</option>
+  </select>
+
+  <button type="button" onclick="exportReport('excel')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
+    Export Excel (ISO)
+  </button>
+  <button type="button" onclick="exportReport('csv')" class="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+    Export CSV
+  </button>
+</div>
 
   <div class="flex flex-wrap items-center gap-2" data-report-tab="finance">
     <select id="period-finance" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
@@ -7019,131 +7025,171 @@ async function captureMchCardCanvas() {
     return `Minggu ${wy}-${wm}-${wd}`;
   }
 
-  function buildSummaryRows(items, period) {
-    const map = new Map();
-    for (const row of items) {
-      const key = getPeriodKey(row.date, period);
-      if (!map.has(key)) {
-        map.set(key, { periodKey: key, visits: 0, newPatients: 0, amount: 0 });
-      }
-      const agg = map.get(key);
-      agg.visits += Number(row.visits ?? 1);
-      agg.newPatients += row.isNew ? 1 : 0;
-      agg.amount += Number(row.amount ?? 0);
+function buildSummaryRows(items, period) {
+  const map = new Map();
+  for (const row of items) {
+    const key = getPeriodKey(row.date, period);
+    if (!map.has(key)) {
+      map.set(key, {
+        periodKey: key,
+        visits: 0,
+        newPatients: 0,
+        amount: 0,
+        services: new Set()
+      });
     }
-    return Array.from(map.values()).sort((a, b) => a.periodKey.localeCompare(b.periodKey));
+    const agg = map.get(key);
+    agg.visits += Number(row.visits ?? 1);
+    agg.newPatients += row.isNew ? 1 : 0;
+    agg.amount += Number(row.amount ?? 0);
+    if (row.service) agg.services.add(row.service);
+  }
+  return Array.from(map.values()).sort((a, b) => a.periodKey.localeCompare(b.periodKey));
+}
+
+window.exportReport = function exportReport(format = 'excel') {
+  syncIsoMetaFromStorage();
+
+  const typeEl = document.getElementById('report-type');
+  const periodEl = document.getElementById('period-report');
+  const type = typeEl ? typeEl.value : 'combined';
+  const period = periodEl ? periodEl.value : 'monthly';
+
+  const visitsData = window.VISIT_RECORDS || [];
+  const financeData = window.FINANCE_RECORDS || [];
+
+  if (!visitsData.length && !financeData.length) {
+    if (window.AppPatch?.toast) window.AppPatch.toast('Belum ada data untuk diekspor.', 'info');
+    else alert('Belum ada data untuk diekspor.');
+    return;
   }
 
-  function downloadBlob(content, mime, filename) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const summaryVisits = buildSummaryRows(visitsData, period);
+  const summaryFinance = buildSummaryRows(financeData, period);
+
+  const docCode =
+    type === 'combined'
+      ? `${ISO_META.docCodeVisits}/${ISO_META.docCodeFinance}`
+      : type === 'visits'
+        ? ISO_META.docCodeVisits
+        : ISO_META.docCodeFinance;
+
+  const title =
+    type === 'combined'
+      ? 'LAPORAN TERPADU KUNJUNGAN & KEUANGAN'
+      : type === 'visits'
+        ? 'REKAPITULASI KUNJUNGAN PASIEN'
+        : 'REKAPITULASI KEUANGAN';
+
+  if (format === 'csv') {
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      `"# Dokumen: ${docCode} (${ISO_META.rev})"`,
+      `"# Laporan: ${title} - ${period.toUpperCase()}"`,
+      `"# Dicetak: ${new Date().toLocaleString('id-ID')}"`
+    ];
+
+    if (type === 'visits' || type === 'combined') {
+      rows.push(['Jenis', 'Periode', 'Total Kunjungan', 'Pasien Baru', 'Estimasi Biaya', 'Layanan'].map(esc).join(','));
+      summaryVisits.forEach((r) => {
+        rows.push(['KUNJUNGAN', r.periodKey, r.visits, r.newPatients, r.amount, Array.from(r.services).join('; ')].map(esc).join(','));
+      });
+    }
+
+    if (type === 'finance' || type === 'combined') {
+      rows.push(['Jenis', 'Periode', 'Jumlah Transaksi', 'Total Nominal', 'Layanan'].map(esc).join(','));
+      summaryFinance.forEach((r) => {
+        rows.push(['KEUANGAN', r.periodKey, r.visits, r.amount, Array.from(r.services).join('; ')].map(esc).join(','));
+      });
+    }
+
+    downloadBlob('\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;', `laporan-${type}-${period}-${stamp}.csv`);
+    return;
   }
 
-  window.getPeriodKey = getPeriodKey;
-  window.buildSummaryRows = buildSummaryRows;
-  window.downloadBlob = downloadBlob;
+  const totalVisits = summaryVisits.reduce((s, r) => s + r.visits, 0);
+  const totalNew = summaryVisits.reduce((s, r) => s + r.newPatients, 0);
+  const totalVisitAmount = summaryVisits.reduce((s, r) => s + r.amount, 0);
+  const totalTx = summaryFinance.reduce((s, r) => s + r.visits, 0);
+  const totalFinAmount = summaryFinance.reduce((s, r) => s + r.amount, 0);
 
-  window.exportReport = function exportReport(type, format) {
-    syncIsoMetaFromStorage();
+  const visitsSection = (type === 'visits' || type === 'combined') ? `
+    <tr style="background:#e2e8f0;">
+      <th colspan="5" align="left">A. REKAPITULASI KUNJUNGAN</th>
+    </tr>
+    <tr style="background:#f8fafc;">
+      <th>Periode</th><th>Kunjungan</th><th>Pasien Baru</th><th>Nominal (Rp)</th><th>Layanan</th>
+    </tr>
+    ${summaryVisits.map((r) => `
+      <tr>
+        <td>${r.periodKey}</td>
+        <td align="right">${r.visits}</td>
+        <td align="right">${r.newPatients}</td>
+        <td align="right">${r.amount}</td>
+        <td>${Array.from(r.services).join(', ') || '-'}</td>
+      </tr>
+    `).join('')}
+    <tr style="background:#f1f5f9;">
+      <td><b>TOTAL KUNJUNGAN</b></td>
+      <td align="right"><b>${totalVisits}</b></td>
+      <td align="right"><b>${totalNew}</b></td>
+      <td align="right"><b>${totalVisitAmount}</b></td>
+      <td>-</td>
+    </tr>
+  ` : '';
 
-    const isVisits = type === 'visits';
-    const periodEl = document.getElementById(isVisits ? 'period-visits' : 'period-finance');
-    const period = periodEl ? periodEl.value : 'monthly';
+  const financeSection = (type === 'finance' || type === 'combined') ? `
+    <tr><td colspan="5"></td></tr>
+    <tr style="background:#e2e8f0;">
+      <th colspan="5" align="left">B. REKAPITULASI KEUANGAN</th>
+    </tr>
+    <tr style="background:#f8fafc;">
+      <th>Periode</th><th>Transaksi</th><th>Total (Rp)</th><th>Rata-rata (Rp)</th><th>Keterangan / Layanan</th>
+    </tr>
+    ${summaryFinance.map((r) => {
+      const avg = r.visits ? Math.round(r.amount / r.visits) : 0;
+      return `
+        <tr>
+          <td>${r.periodKey}</td>
+          <td align="right">${r.visits}</td>
+          <td align="right">${r.amount}</td>
+          <td align="right">${avg}</td>
+          <td>${Array.from(r.services).join(', ') || '-'}</td>
+        </tr>
+      `;
+    }).join('')}
+    <tr style="background:#f1f5f9;">
+      <td><b>TOTAL KEUANGAN</b></td>
+      <td align="right"><b>${totalTx}</b></td>
+      <td align="right"><b>${totalFinAmount}</b></td>
+      <td align="right"><b>${totalTx ? Math.round(totalFinAmount / totalTx) : 0}</b></td>
+      <td>-</td>
+    </tr>
+  ` : '';
 
-    const sourceData = isVisits
-      ? (window.VISIT_RECORDS || [])
-      : (window.FINANCE_RECORDS || []);
+  const html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+    <head><meta charset="UTF-8"></head>
+    <body>
+      <table border="1" cellspacing="0" cellpadding="6">
+        <tr><td colspan="5"><b>${ISO_META.clinicName}</b> — ${title} (${period.toUpperCase()})</td></tr>
+        <tr>
+          <td colspan="2"><b>No. Dokumen:</b> ${docCode}</td>
+          <td colspan="3"><b>Revisi / Tgl Cetak:</b> ${ISO_META.rev} / ${stamp}</td>
+        </tr>
+        ${visitsSection}
+        ${financeSection}
+        <tr><td colspan="5"></td></tr>
+        <tr>
+          <td colspan="2" align="center">Dibuat oleh,<br><br><br><u>${ISO_META.preparedBy}</u></td>
+          <td colspan="3" align="center">Mengetahui,<br><br><br><u>${ISO_META.approvedBy}</u></td>
+        </tr>
+      </table>
+    </body></html>`;
 
-    if (!sourceData.length) {
-      if (window.AppPatch?.toast) window.AppPatch.toast('Belum ada data untuk diekspor.', 'info');
-      else alert('Belum ada data untuk diekspor.');
-      return;
-    }
-
-    const summary = buildSummaryRows(sourceData, period);
-    const stamp = new Date().toISOString().slice(0, 10);
-    const title = isVisits ? 'REKAPITULASI KUNJUNGAN PASIEN' : 'REKAPITULASI KEUANGAN';
-    const docCode = isVisits ? ISO_META.docCodeVisits : ISO_META.docCodeFinance;
-
-    if (format === 'csv') {
-      const headers = isVisits
-        ? ['Periode', 'Total Kunjungan', 'Pasien Baru', 'Estimasi Biaya']
-        : ['Periode', 'Jumlah Transaksi', 'Total Nominal'];
-      const lines = summary.map((r) =>
-        isVisits ? [r.periodKey, r.visits, r.newPatients, r.amount] : [r.periodKey, r.visits, r.amount]
-      );
-      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = [
-        `"# Dokumen: ${docCode} (${ISO_META.rev})"`,
-        `"# Laporan: ${title} - ${period.toUpperCase()}"`,
-        `"# Dicetak: ${new Date().toLocaleString('id-ID')}"`,
-        headers.map(esc).join(','),
-        ...lines.map((r) => r.map(esc).join(','))
-      ].join('\n');
-
-      downloadBlob('\uFEFF' + csv, 'text/csv;charset=utf-8;', `${type}-${period}-${stamp}.csv`);
-      return;
-    }
-
-    const totalVisits = summary.reduce((s, r) => s + r.visits, 0);
-    const totalNew = summary.reduce((s, r) => s + r.newPatients, 0);
-    const totalAmount = summary.reduce((s, r) => s + r.amount, 0);
-
-    const bodyRows = summary
-      .map((r) =>
-        isVisits
-          ? `<tr><td>${r.periodKey}</td><td align="right">${r.visits}</td><td align="right">${r.newPatients}</td><td align="right">${r.amount}</td></tr>`
-          : `<tr><td>${r.periodKey}</td><td align="right">${r.visits}</td><td align="right">${r.amount}</td><td>-</td></tr>`
-      )
-      .join('');
-
-    const html = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-      <head><meta charset="UTF-8"></head>
-      <body>
-        <table border="1" cellspacing="0" cellpadding="6">
-          <tr><td colspan="4"><b>${ISO_META.clinicName}</b> — ${title} (${period.toUpperCase()})</td></tr>
-          <tr>
-            <td><b>No. Dokumen</b></td><td>${docCode}</td>
-            <td><b>Revisi / Tgl Cetak</b></td><td>${ISO_META.rev} / ${stamp}</td>
-          </tr>
-          <tr>
-            <td colspan="2"><b>Total Periode:</b> ${summary.length}</td>
-            <td colspan="2"><b>Total Nominal:</b> Rp ${totalAmount.toLocaleString('id-ID')}</td>
-          </tr>
-          <tr style="background:#e2e8f0;">
-            ${
-              isVisits
-                ? '<th>Periode</th><th>Kunjungan</th><th>Pasien Baru</th><th>Nominal (Rp)</th>'
-                : '<th>Periode</th><th>Transaksi</th><th>Total (Rp)</th><th>Keterangan</th>'
-            }
-          </tr>
-          ${bodyRows}
-          <tr style="background:#f1f5f9;">
-            <td><b>TOTAL</b></td>
-            <td align="right"><b>${totalVisits}</b></td>
-            <td align="right"><b>${isVisits ? totalNew : '-'}</b></td>
-            <td align="right"><b>${isVisits ? totalAmount : totalAmount}</b></td>
-          </tr>
-          <tr><td colspan="4"></td></tr>
-          <tr>
-            <td colspan="2" align="center">Dibuat oleh,<br><br><br><u>${ISO_META.preparedBy}</u></td>
-            <td colspan="2" align="center">Mengetahui,<br><br><br><u>${ISO_META.approvedBy}</u></td>
-          </tr>
-        </table>
-      </body></html>`;
-
-    downloadBlob(html, 'application/vnd.ms-excel;charset=utf-8;', `${type}-${period}-${stamp}.xls`);
-  };
-
-  document.addEventListener('DOMContentLoaded', syncIsoMetaFromStorage);
+  downloadBlob(html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-${type}-${period}-${stamp}.xls`);
+};
 })();
 </script>
 </body>
