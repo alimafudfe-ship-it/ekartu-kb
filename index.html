@@ -79,7 +79,7 @@
       border-radius: 9999px;
     }
 
-    /* Gradien / aksen utama */
+/* Gradien / aksen utama */
     main [class*="pink"],
     main [class*="rose"],
     main [class*="magenta"],
@@ -114,15 +114,6 @@
       background-image: none !important;
     }
 
-    @supports (background: color-mix(in srgb, red 10%, white)) {
-      body main [class*="bg-[#E8BDBD]"],
-      body main [class*="bg-[#e8bdbd]"],
-      body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"],
-      body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"] {
-        background-color: color-mix(in srgb, var(--app-accent, #2b4c9b) 18%, #ffffff) !important;
-      }
-    }
-
     /* Bingkai / tombol / badge solid */
     main [class*="bg-pink-500"],
     main [class*="bg-pink-600"],
@@ -137,6 +128,21 @@
     #pillar-persalinan-wrapper [class*="bg-rose-600"] {
       background-color: var(--app-accent, #2b4c9b) !important;
       border-color: var(--app-accent, #2b4c9b) !important;
+    }
+
+    /* Badge & tombol kecil */
+    body main span[class*="pink"],
+    body main span[class*="rose"] {
+      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.18)) !important;
+      color: var(--app-accent, #2b4c9b) !important;
+      border-color: var(--app-accent, #2b4c9b) !important;
+    }
+
+    body main button[class*="pink"],
+    body main button[class*="rose"] {
+      color: var(--app-accent, #2b4c9b) !important;
+      border-color: var(--app-accent, #2b4c9b) !important;
+      background-color: #ffffff !important;
     }
 
     /* Teks & ikon aksen */
