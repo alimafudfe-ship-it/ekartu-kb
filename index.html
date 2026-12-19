@@ -156,28 +156,11 @@
       color: var(--app-accent, #2b4c9b) !important;
     }
 
-    /* Proporsi seragam Kartu KB & Kartu Bumil/Persalinan (tanpa menempel) */
-    #digitalCardCapture,
-    #mchDigitalCardCapture {
-      border-width: 2px !important;
-      padding: 12px !important;
-      border-radius: 24px !important;
-    }
-
-    #mchDigitalCardSection {
-      margin-top: 28px !important;
-      gap: 20px !important;
-    }
-
-    #pillar-persalinan-wrapper #mchDigitalCardCapture .grid {
-      gap: 16px !important;
-    }
-
-    /* Cegah override padding lama membuat frame luar terlihat tebal/berat */
+    /* Rapikan padding frame luar bila terlalu tebal */
     #pillar-persalinan-wrapper .rounded-3xl,
     #pillar-persalinan-wrapper .rounded-\[28px\],
     #pillar-persalinan-wrapper .rounded-\[32px\] {
-      padding: 12px !important;
+      padding: 10px !important;
     }
     
   </style>
@@ -1252,8 +1235,8 @@ window.AppPatch = window.AppPatch || {
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
   <!-- KARTU DIGITAL 2 KOLOM + RIWAYAT (8 KOLOM) -->
   <div class="xl:col-span-8 space-y-3">
-    <div id="mchDigitalCardCapture" class="bg-kbMagenta p-3 rounded-3xl shadow-md border-2 border-pink-200/80 min-h-[520px] flex flex-col">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch flex-1">
+    <div id="mchDigitalCardCapture" class="bg-kbMagenta p-3.5 sm:p-4 rounded-3xl shadow-md border-4 border-pink-200/80 min-h-[520px] flex flex-col">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch flex-1">
         <!-- KOLOM KIRI: RINCIAN LAYANAN AKTIF (SCROLL) & JADWAL KEMBALI + IKON KALENDER -->
         <div class="md:col-span-6 bg-[#E8BDBD] rounded-2xl p-3.5 flex flex-col justify-between gap-3 h-full">
           <div id="mchCardFilledFieldsWrap" class="bg-white rounded-2xl p-3 text-[11px] space-y-1.5 flex-1 flex flex-col">
@@ -6701,10 +6684,8 @@ async function captureMchCardCanvas() {
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
           if (!clonedCard) return;
 
-          clonedCard.style.width = '840px';
-          clonedCard.style.maxWidth = '840px';
-          clonedCard.style.padding = '14px';
-          clonedCard.style.borderWidth = '2px';
+          clonedCard.style.width = '828px';
+          clonedCard.style.maxWidth = '828px';
           clonedCard.style.boxSizing = 'border-box';
 
           // Sejajarkan 2 panel utama kiri-kanan
@@ -6725,8 +6706,8 @@ async function captureMchCardCanvas() {
 
           if (wrapper) {
             wrapper.style.display = 'grid';
-            wrapper.style.gridTemplateColumns = 'minmax(0, 1fr) minmax(0, 1fr)';
-            wrapper.style.gap = '16px';
+            wrapper.style.gridTemplateColumns = '1fr 1fr';
+            wrapper.style.gap = '14px';
             wrapper.style.alignItems = 'stretch';
             Array.from(wrapper.children).forEach((child) => {
               child.style.gridColumn = 'auto';
