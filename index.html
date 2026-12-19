@@ -7674,5 +7674,110 @@ async function captureMchCardCanvas() {
   }
 })();
 </script>
+<script>
+(() => {
+  const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const escHtml = (v) => String(v ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function extractRows() {
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}'); } catch {}
+    const rows = [];
+
+    const addFromMap = (mapObj, kategori) => {
+      if (!mapObj || typeof mapObj !== 'object') return;
+      Object.entries(mapObj).forEach(([key, p]) => {
+        if (!p || typeof p !== 'object') return;
+        const nama = p.nama || p.namaIbu || p.name || key;
+        const hist = Array.isArray(p.history) ? p.history
+          : Array.isArray(p.visits) ? p.visits
+          : Array.isArray(p.riwayat) ? p.riwayat : [];
+
+        if (hist.length) {
+          hist.forEach((h) => {
+            rows.push({
+              kategori,
+              nama,
+              layanan: h?.layanan || h?.jenisKb || h?.jenis || p.layanan || p.jenisKb || kategori,
+              tanggal: h?.tanggal || h?.tglPeriksa || h?.date || p.tglPeriksa || '',
+              kembali: h?.kembali || h?.tglKembali || p.tglKembali || '',
+              nominal: Number(h?.nominal ?? h?.biaya ?? h?.tarif ?? p.nominal ?? p.biaya ?? 0) || 0
+            });
+          });
+        } else {
+          rows.push({
+            kategori,
+            nama,
+            layanan: p.layanan || p.jenisKb || p.jenis || kategori,
+            tanggal: p.tanggal || p.tglPeriksa || '',
+            kembali: p.kembali || p.tglKembali || '',
+            nominal: Number(p.nominal ?? p.biaya ?? p.tarif ?? 0) || 0
+          });
+        }
+      });
+    };
+
+    addFromMap(raw.patients, 'KB');
+    addFromMap(raw.mchPatients, 'Bumil & Persalinan');
+    return rows;
+  }
+
+  function downloadFile(content, mime, filename) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  const origExport = window.exportReport;
+  window.exportReport = function(format = 'excel') {
+    const rows = extractRows();
+    if (!rows.length) {
+      if (typeof origExport === 'function') return origExport.call(this, format);
+      return;
+    }
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    if (format === 'csv') {
+      const lines = [
+        ['Kategori', 'Nama Pasien', 'Layanan', 'Tgl Periksa', 'Tgl Kembali', 'Nominal (Rp)'].map(escCsv).join(','),
+        ...rows.map((r) => [r.kategori, r.nama, r.layanan, r.tanggal, r.kembali, r.nominal].map(escCsv).join(','))
+      ];
+      downloadFile('\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;', `laporan-ekartu-${stamp}.csv`);
+      return;
+    }
+
+    const total = rows.reduce((s, r) => s + r.nominal, 0);
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1" cellspacing="0" cellpadding="6">
+          <tr style="background:#f8fafc;">
+            <th>Kategori</th><th>Nama Pasien</th><th>Layanan</th><th>Tgl Periksa</th><th>Tgl Kembali</th><th>Nominal (Rp)</th>
+          </tr>
+          ${rows.map((r) => `
+            <tr>
+              <td>${escHtml(r.kategori)}</td>
+              <td>${escHtml(r.nama)}</td>
+              <td>${escHtml(r.layanan)}</td>
+              <td>${escHtml(r.tanggal)}</td>
+              <td>${escHtml(r.kembali)}</td>
+              <td align="right">${r.nominal}</td>
+            </tr>
+          `).join('')}
+          <tr><td colspan="5"><b>TOTAL</b></td><td align="right"><b>${total}</b></td></tr>
+        </table>
+      </body></html>`;
+    downloadFile('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-ekartu-${stamp}.xls`);
+  };
+})();
+</script>
 </body>
 </html>
