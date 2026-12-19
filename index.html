@@ -7779,5 +7779,44 @@ async function captureMchCardCanvas() {
   };
 })();
 </script>
+<script>
+(() => {
+  function restoreMchLatestHistory() {
+    let raw = {};
+    try { raw = JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}'); } catch { return; }
+    const key = raw.activeMchKey;
+    const rec = key ? raw.mchPatients?.[key] : null;
+    if (!rec || !Array.isArray(rec.history) || !rec.history.length) return;
+
+    const last = rec.history[rec.history.length - 1] || {};
+    const setIfEmpty = (selectors, val) => {
+      if (val === undefined || val === null || String(val).trim() === '') return;
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (el && !String(el.value || '').trim()) {
+          el.value = val;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+          break;
+        }
+      }
+    };
+
+    setIfEmpty(['#mchTglPeriksa', '#inputTglPeriksa', 'input[name="tglPeriksa"]'], last.tanggal);
+    setIfEmpty(['#mchTglKembali', '#inputTglKembali', 'input[name="tglKembali"]'], last.kembali);
+    setIfEmpty(['#mchTensi', '#inputTensi', 'input[name="tensi"]'], last.tensi);
+    setIfEmpty(['#mchBb', '#inputBb', 'input[name="bb"]'], last.bb);
+    setIfEmpty(['#mchNominal', '#inputNominalBayar', 'input[name="nominal"]'], last.nominal);
+
+    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('button, [role="button"], tr, li, [data-mch-key]')) return;
+    setTimeout(restoreMchLatestHistory, 120);
+  });
+  window.addEventListener('DOMContentLoaded', () => setTimeout(restoreMchLatestHistory, 200));
+})();
+</script>
 </body>
 </html>
