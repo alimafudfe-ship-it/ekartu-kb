@@ -78,36 +78,72 @@
       background: #F48FB1;
       border-radius: 9999px;
     }
-/* Override darurat warna pink/magenta di modul Bumil & Persalinan */
-main [class*="pink"],
-main [class*="rose"],
-main [class*="magenta"],
-main [class*="kbMagenta"],
-#pillar-persalinan-wrapper [class*="pink"],
-#pillar-persalinan-wrapper [class*="rose"],
-#pillar-persalinan-wrapper [class*="magenta"] {
-  --tw-gradient-from: var(--app-accent, #e64980) !important;
-  --tw-gradient-to: var(--app-accent, #e64980) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), var(--app-accent, #e64980), var(--tw-gradient-to) !important;
-}
+body {
+      background-color: var(--app-accent-soft, #FFF5F8) !important;
+    }
 
-/* Bingkai / tombol / badge solid pink */
-main [class*="bg-pink-500"],
-main [class*="bg-pink-600"],
-main [class*="bg-rose-500"],
-main [class*="bg-rose-600"],
-main .bg-kbMagenta {
-  background-color: var(--app-accent, #e64980) !important;
-  border-color: var(--app-accent, #e64980) !important;
-}
+    ::-webkit-scrollbar-thumb {
+      background: var(--app-accent, #F48FB1);
+    }
 
-/* Area latar lembut (jangan dibikin kuning pekat) */
-main [class*="bg-pink-50"],
-main [class*="bg-pink-100"],
-main [class*="bg-rose-50"],
-main [class*="bg-rose-100"] {
-  background-color: var(--app-accent-soft, rgba(230, 73, 128, 0.10)) !important;
-}    
+    /* Override warna pink/rose/magenta di modul Bumil & Persalinan */
+    main [class*="pink"],
+    main [class*="rose"],
+    main [class*="magenta"],
+    main [class*="kbMagenta"],
+    #pillar-persalinan-wrapper [class*="pink"],
+    #pillar-persalinan-wrapper [class*="rose"],
+    #pillar-persalinan-wrapper [class*="magenta"] {
+      --tw-gradient-from: var(--app-accent, #2b4c9b) !important;
+      --tw-gradient-to: var(--app-accent, #2b4c9b) !important;
+      --tw-gradient-stops: var(--tw-gradient-from), var(--app-accent, #2b4c9b), var(--tw-gradient-to) !important;
+    }
+
+    /* Area latar lembut (kolom dalam kartu, badge tipis, panel) */
+    main [class*="bg-pink-50"],
+    main [class*="bg-pink-100"],
+    main [class*="bg-rose-50"],
+    main [class*="bg-rose-100"],
+    #pillar-persalinan-wrapper [class*="bg-pink-50"],
+    #pillar-persalinan-wrapper [class*="bg-pink-100"],
+    #pillar-persalinan-wrapper [class*="bg-rose-50"],
+    #pillar-persalinan-wrapper [class*="bg-rose-100"] {
+      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.10)) !important;
+      background-image: none !important;
+    }
+
+    /* Bingkai / tombol / badge solid */
+    main [class*="bg-pink-500"],
+    main [class*="bg-pink-600"],
+    main [class*="bg-pink-700"],
+    main [class*="bg-rose-500"],
+    main [class*="bg-rose-600"],
+    main [class*="bg-rose-700"],
+    main .bg-kbMagenta,
+    #pillar-persalinan-wrapper [class*="bg-pink-500"],
+    #pillar-persalinan-wrapper [class*="bg-pink-600"],
+    #pillar-persalinan-wrapper [class*="bg-rose-500"],
+    #pillar-persalinan-wrapper [class*="bg-rose-600"] {
+      background-color: var(--app-accent, #2b4c9b) !important;
+      border-color: var(--app-accent, #2b4c9b) !important;
+    }
+
+    /* Teks & ikon aksen */
+    main [class*="text-pink-600"],
+    main [class*="text-pink-700"],
+    main [class*="text-rose-600"],
+    main [class*="text-rose-700"],
+    #pillar-persalinan-wrapper [class*="text-pink-"],
+    #pillar-persalinan-wrapper [class*="text-rose-"] {
+      color: var(--app-accent, #2b4c9b) !important;
+    }
+
+    /* Jaga kotak konten/input tetap putih bersih */
+    #pillar-persalinan-wrapper .bg-white,
+    #pillar-persalinan-wrapper [class*="bg-slate-50"] {
+      background-color: #ffffff !important;
+      background-image: none !important;
+    }
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
