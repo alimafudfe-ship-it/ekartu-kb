@@ -237,6 +237,22 @@ main button[class*="from-kbMagenta"][class*="to-rose-500"] *,
   opacity: 1 !important;
   visibility: visible !important;
 }
+/* Perbaiki tombol "Simpan Data" (gradient + teks putih agar tidak terbalik jadi putih/biru) */
+main button[class*="from-kbMagenta"][class*="to-rose-500"],
+#pillar-persalinan-wrapper button[class*="from-kbMagenta"][class*="to-rose-500"] {
+  background: linear-gradient(90deg, var(--app-accent, #2b4c9b), var(--app-accent-dark, #1e3a8a)) !important;
+  background-color: var(--app-accent, #2b4c9b) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+main button[class*="from-kbMagenta"][class*="to-rose-500"] *,
+#pillar-persalinan-wrapper button[class*="from-kbMagenta"][class*="to-rose-500"] * {
+  color: #ffffff !important;
+  fill: currentColor !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
