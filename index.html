@@ -81,7 +81,7 @@
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
-  version: 'fase-1-2',
+  version: 'fase-3-final',
   toast(msg, type = 'info') {
     if (typeof window.showToast === 'function') {
       return window.showToast(msg, type);
@@ -97,6 +97,28 @@ window.AppPatch = window.AppPatch || {
     console.info('[AppPatch]', type, msg);
   }
 };
+
+  function syncDateBadges() {
+    const pairs = [
+      ['mchTglPeriksa', 'mchTglPeriksaBadge'],
+      ['ancHpht', 'ancHphtBadge'],
+      ['ancHpl', 'ancHplBadge'],
+      ['mchTglKembali', 'mchTglKembaliBadge']
+    ];
+    pairs.forEach(([inputId, badgeId]) => {
+      const inp = document.getElementById(inputId);
+      const badge = document.getElementById(badgeId);
+      if (!inp || !badge) return;
+      const v = (inp.value || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+        const [y, m, d] = v.split('-');
+        badge.textContent = `${d}-${m}-${y}`;
+      } else {
+        badge.textContent = 'dd-mm-yyyy';
+      }
+    });
+  }
+  window.syncDateBadges = syncDateBadges;
 </script>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
@@ -1282,7 +1304,6 @@ window.AppPatch = window.AppPatch || {
     </div>
   </div>
 </div>
-</section>
 </section> <!-- penutup #pillar-persalinan-wrapper -->
 <div id="referralModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
   <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-rose-200 space-y-3 max-h-[92vh] overflow-y-auto text-xs">
@@ -5279,11 +5300,15 @@ let activeMchSubTab = 'anc';
 
 function switchMchSubTab(subKey) {
   activeMchSubTab = subKey;
+  const mchFormEl = document.getElementById('mchExamForm');
+  if (mchFormEl) mchFormEl.setAttribute('data-active-sub-tab', subKey);
+
   document.querySelectorAll('.mch-form-panel').forEach((p) => p.classList.add('hidden'));
   document.getElementById(`mchPanel-${subKey}`)?.classList.remove('hidden');
 
   document.querySelectorAll('.mch-sub-btn').forEach((btn) => {
     const active = btn.getAttribute('data-mch-tab') === subKey;
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
     btn.className = active
       ? 'mch-sub-btn p-4 rounded-2xl border-2 border-kbMagenta bg-pink-50/70 text-left transition'
       : 'mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition';
@@ -6508,6 +6533,7 @@ async function captureMchCardCanvas() {
       logging: false,
       backgroundColor: '#FFF5F8',
       onclone: (clonedDoc) => {
+          clonedDoc.querySelectorAll('[data-capture-hide="true"]').forEach((el) => el.remove());
         try {
           clonedDoc.body.style.fontFamily = computedFont;
           const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
@@ -6779,7 +6805,7 @@ async function captureMchCardCanvas() {
         el.required = isVisible || isExtra;
       } else {
         // Pada Bumil & Persalinan, wajibkan semua field yang tampil di panel aktif + jadwal kembali & biaya
-        el.required = isVisible || ['mchTglKembali', 'mchNominal'].includes(el.id);
+        el.required = isVisible && !['mchTglKembali', 'mchNominal'].includes(el.id) && !el.readOnly;
       }
 
       el.oninvalid = function () {
@@ -6857,16 +6883,20 @@ async function captureMchCardCanvas() {
       const form = event?.target || document.getElementById('mchExamForm');
       const activeSubTab =
         form?.dataset?.activeSubTab ||
-        document.querySelector('[data-mch-subtab].active, [data-mch-subtab][aria-selected="true"]')?.dataset?.mchSubtab ||
+        document.querySelector('.mch-sub-btn[aria-selected="true"], [data-mch-tab].border-kbMagenta')?.getAttribute('data-mch-tab') ||
         'anc';
 
       if (form) {
-        const tensi = form.querySelector('#ancTensi, [name="ancTensi"]')?.value ?? '';
-        const bb = form.querySelector('#ancBb, [name="ancBb"]')?.value ?? '';
+        const val = (id) => form.querySelector(`#${id}, [name="${id}"]`)?.value ?? '';
+        const snapshotByTab = {
+          anc: { tensi: val('ancTensi'), bb: val('ancBb'), uk: val('ancUk'), djj: val('ancDjj') },
+          delivery: { jamLahir: val('delJamLahir'), jkBayi: val('delJkBayi'), bbBayi: val('delBbBayi'), pbBayi: val('delPbBayi') },
+          pnc: { kunjungan: val('pncKunjungan'), ttv: val('pncTtv'), laktasi: val('pncLaktasi') },
+          baby: { knKe: val('babyKnKe'), bb: val('babyBb'), pb: val('babyPb'), vital: val('babyVital') }
+        };
         window.AppPatch.mchSnapshots = window.AppPatch.mchSnapshots || {};
         window.AppPatch.mchSnapshots[activeSubTab] = {
-          tensi,
-          bb,
+          ...(snapshotByTab[activeSubTab] || {}),
           updatedAt: new Date().toISOString()
         };
       }
