@@ -5182,27 +5182,37 @@ function renderScheduleAndRevenueReport() {
 
 let __lastAppAccent = '';
 
+function toSoftAccent(color) {
+      const s = String(color || '').trim();
+      const hex = /^#([0-9a-f]{6})$/i.exec(s);
+      if (hex) {
+        const r = parseInt(hex[1].slice(0, 2), 16);
+        const g = parseInt(hex[1].slice(2, 4), 16);
+        const b = parseInt(hex[1].slice(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, 0.18)`;
+      }
+      const rgb = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(s);
+      if (rgb) {
+        return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, 0.18)`;
+      }
+      return 'rgba(140, 198, 63, 0.18)';
+    }
+
     function applyAppAccentTheme(color) {
       if (!color) return;
       const normalized = String(color).trim();
-      if (normalized === __lastAppAccent) return;
-      __lastAppAccent = normalized;
+      const softColor = toSoftAccent(normalized);
 
       const root = document.documentElement;
       root.style.setProperty('--app-accent', normalized);
-
-      const hexMatch = /^#([0-9a-f]{6})$/i.exec(normalized);
-      const softColor = hexMatch
-        ? `#${hexMatch[1]}18`
-        : 'rgba(43, 76, 155, 0.10)';
       root.style.setProperty('--app-accent-soft', softColor);
 
       const wrap = document.getElementById('pillar-persalinan-wrapper');
       if (wrap) {
         wrap.style.setProperty('--persalinan-accent', normalized);
+        wrap.style.setProperty('--app-accent-soft', softColor);
       }
     }
-
 (function bindHeaderAccentSync() {
       const header = document.querySelector('header');
       if (!header) return;
