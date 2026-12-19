@@ -7881,5 +7881,302 @@ async function captureMchCardCanvas() {
   }, true);
 })();
 </script>
+
+<script>
+(function () {
+  'use strict';
+
+  const KB_FIELD_IDS = [
+    'inputNama', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat',
+    'inputTglPeriksa', 'inputJenisKb', 'inputJenisKbManual', 'inputTensi',
+    'inputBb', 'inputTglKembali', 'inputNominalBayar', 'inputCatatan'
+  ];
+
+  const MCH_FIELD_IDS = [
+    'mchNamaIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
+    'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
+    'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
+    'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
+    'delUmurPasutri', 'delGpa', 'delHpht', 'delHpl', 'delScore', 'delTfu',
+    'delAlamat', 'delJamLahir', 'delJkBayi', 'delBbBayi', 'delPbBayi', 'delTerapi', 'delKondisiIbu',
+    'pncKunjungan', 'pncKeluhan', 'pncTtv', 'pncLaktasi', 'pncPayudara',
+    'pncAbdomen', 'pncGenetalia', 'pncEliminasi', 'pncAssessment', 'pncCatatan',
+    'babyNoReg', 'babyNama', 'babyKnKe', 'babyLahirInfo', 'babyBb', 'babyPb',
+    'babyLk', 'babyVital', 'babyTaliPusat', 'babyImunisasi', 'babyCatatan', 'babyTandaBahaya',
+    'mchTglKembali', 'mchNominal'
+  ];
+
+  const PATCH_STORE_KEY = 'ekartu_kb_full_fields_v1';
+  let newMchMode = false;
+
+  function readPatchStore() {
+    try {
+      const raw = localStorage.getItem(PATCH_STORE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        kb: (parsed && parsed.kb) || {},
+        mch: (parsed && parsed.mch) || {}
+      };
+    } catch (_) {
+      return { kb: {}, mch: {} };
+    }
+  }
+
+  function writePatchStore(store) {
+    try {
+      localStorage.setItem(PATCH_STORE_KEY, JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  function collectFields(ids) {
+    const out = {};
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      out[id] = el.value ?? '';
+    });
+    return out;
+  }
+
+  function applyFields(ids, data) {
+    if (!data || typeof data !== 'object') return;
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (Object.prototype.hasOwnProperty.call(data, id)) {
+        if (id === 'inputJenisKb' && data[id]) {
+          const exists = Array.from(el.options).some((o) => o.value === data[id]);
+          if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = data[id];
+            opt.textContent = `${data[id]} (Tersimpan)`;
+            el.insertBefore(opt, el.querySelector('option[value="__manual__"]') || null);
+          }
+        }
+        el.value = data[id] ?? '';
+      }
+    });
+    if (typeof window.syncDateBadges === 'function') {
+      try { window.syncDateBadges(); } catch (_) {}
+    }
+  }
+
+  function clearAllFields(ids, keepTodayId) {
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === keepTodayId) {
+        el.value = new Date().toISOString().slice(0, 10);
+      } else if (el.tagName === 'SELECT') {
+        el.selectedIndex = 0;
+      } else {
+        el.value = '';
+      }
+    });
+    const manualWrap = document.getElementById('manualJenisKbWrap');
+    if (manualWrap) manualWrap.classList.add('hidden');
+    if (typeof window.syncDateBadges === 'function') {
+      try { window.syncDateBadges(); } catch (_) {}
+    }
+  }
+
+  function getMainAppState() {
+    try {
+      const raw = localStorage.getItem('ekartu_kb_app_v14');
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveMainAppState(appState) {
+    try {
+      localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(appState));
+    } catch (_) {}
+  }
+
+  function slugKey(name) {
+    return (String(name || 'pasien')
+      .toLowerCase()
+      .replace(/^(ny\.?|tn\.?|sdr\.?|ibu|bapak)\s+/i, '')
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'pasien') + '_' + Date.now().toString(36).slice(-4);
+  }
+
+  // 1. Patch Tambah Pasien KB (kosongkan semua field)
+  const origStartNewPatientMode = window.startNewPatientMode;
+  window.startNewPatientMode = function () {
+    clearAllFields(KB_FIELD_IDS, 'inputTglPeriksa');
+    const badge = document.getElementById('patientModeBadge');
+    if (badge) {
+      badge.textContent = 'Mode: Tambah Pasien Baru';
+      badge.className = 'text-[11px] font-extrabold text-kbPinkDark';
+    }
+    const namaEl = document.getElementById('inputNama');
+    if (namaEl) namaEl.focus();
+    if (typeof origStartNewPatientMode === 'function') {
+      // Keep fields cleared after any legacy defaults
+      setTimeout(() => clearAllFields(KB_FIELD_IDS, 'inputTglPeriksa'), 0);
+    }
+  };
+
+  // 2. Patch Tambah Pasien Bumil & Persalinan (kosongkan semua field)
+  const origTambahPasienBumil = window.tambahPasienBumil;
+  window.tambahPasienBumil = function () {
+    newMchMode = true;
+    clearAllFields(MCH_FIELD_IDS, 'mchTglPeriksa');
+    const appState = getMainAppState();
+    if (appState) {
+      appState.activeMchKey = '';
+      saveMainAppState(appState);
+    }
+    const ibuEl = document.getElementById('mchNamaIbu');
+    if (ibuEl) ibuEl.focus();
+    if (typeof window.renderMchDigitalCard === 'function') {
+      try { window.renderMchDigitalCard(); } catch (_) {}
+    }
+    if (typeof window.AppPatch?.toast === 'function') {
+      window.AppPatch.toast('Mode Tambah Pasien Bumil & Persalinan: semua field dikosongkan.', 'info');
+    }
+  };
+
+  // 3. Patch Simpan Form KB agar menyimpan seluruh field
+  const kbForm = document.getElementById('examForm');
+  if (kbForm) {
+    kbForm.addEventListener('submit', function () {
+      const snap = collectFields(KB_FIELD_IDS);
+      const nama = (snap.inputNama || '').trim();
+      if (!nama) return;
+
+      const store = readPatchStore();
+      const appState = getMainAppState() || { patients: {}, activePreset: '' };
+      appState.patients = appState.patients || {};
+
+      let key = appState.activePreset;
+      const isNew = !key || !appState.patients[key] ||
+        (appState.patients[key].nama || '').trim().toLowerCase() !== nama.toLowerCase();
+
+      if (isNew) {
+        key = Object.keys(appState.patients).find(
+          (k) => (appState.patients[k]?.nama || '').trim().toLowerCase() === nama.toLowerCase()
+        ) || slugKey(nama);
+      }
+
+      store.kb[key] = snap;
+      writePatchStore(store);
+
+      setTimeout(() => {
+        const latestState = getMainAppState() || appState;
+        latestState.patients = latestState.patients || {};
+        if (latestState.patients[key]) {
+          latestState.patients[key].fullFields = snap;
+          const hist = latestState.patients[key].history;
+          if (Array.isArray(hist) && hist.length > 0) {
+            hist[hist.length - 1].fullFields = snap;
+          }
+        }
+        latestState.activePreset = key;
+        saveMainAppState(latestState);
+      }, 60);
+    }, true);
+  }
+
+  // 4. Patch Simpan Form Bumil & Persalinan agar menyimpan seluruh field & pasien baru
+  const mchForm = document.getElementById('mchExamForm');
+  if (mchForm) {
+    mchForm.addEventListener('submit', function (e) {
+      const snap = collectFields(MCH_FIELD_IDS);
+      const namaIbu = (snap.mchNamaIbu || '').trim();
+      if (!namaIbu) return;
+
+      const store = readPatchStore();
+      const appState = getMainAppState() || { mchPatients: {}, activeMchKey: '' };
+      appState.mchPatients = appState.mchPatients || {};
+
+      let key = (!newMchMode && appState.activeMchKey && appState.mchPatients[appState.activeMchKey])
+        ? appState.activeMchKey
+        : (Object.keys(appState.mchPatients).find(
+            (k) => (appState.mchPatients[k]?.namaIbu || appState.mchPatients[k]?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
+          ) || slugKey(namaIbu));
+
+      const activeTab = mchForm.getAttribute('data-active-sub-tab') || 'anc';
+      const labels = {
+        anc: 'Pemeriksaan Kehamilan (ANC)',
+        delivery: 'Persalinan Normal',
+        pnc: 'Perawatan Nifas & Menyusui',
+        baby: 'Perawatan Kehamilan dan Bayi'
+      };
+
+      const existing = appState.mchPatients[key] || { id: key, history: [] };
+      const visit = {
+        tanggal: snap.mchTglPeriksa || new Date().toISOString().slice(0, 10),
+        layanan: labels[activeTab] || 'Pemeriksaan Kehamilan (ANC)',
+        tensi: snap.ancTensi || snap.pncTtv || '-',
+        bb: snap.ancBb || snap.delBbBayi || snap.babyBb || '-',
+        kembali: snap.mchTglKembali || '',
+        nominal: Number(snap.mchNominal) || 0,
+        fullFields: snap
+      };
+
+      existing.id = key;
+      existing.namaIbu = namaIbu;
+      existing.nama = namaIbu;
+      existing.namaSuami = snap.mchNamaSuami || '';
+      existing.suami = snap.mchNamaSuami || '';
+      existing.wa = snap.mchWa || '';
+      existing.alamat = snap.ancAlamatDesa || snap.delAlamat || '';
+      existing.layanan = labels[activeTab] || 'Pemeriksaan Kehamilan (ANC)';
+      existing.fullFields = snap;
+      existing.history = Array.isArray(existing.history) ? existing.history : [];
+      existing.history.push(visit);
+
+      appState.mchPatients[key] = existing;
+      appState.activeMchKey = key;
+      saveMainAppState(appState);
+
+      store.mch[key] = snap;
+      writePatchStore(store);
+      newMchMode = false;
+
+      if (typeof window.renderMchDigitalCard === 'function') {
+        try { window.renderMchDigitalCard(); } catch (_) {}
+      }
+    }, true);
+  }
+
+  // 5. Patch saat memilih pasien dari Modal Direktori (KB maupun Bumil)
+  const dirList = document.getElementById('patientDirectoryList');
+  if (dirList) {
+    dirList.addEventListener('click', function (e) {
+      const card = e.target.closest('[data-select-patient]');
+      if (!card) return;
+      const key = card.getAttribute('data-select-patient');
+      if (!key) return;
+
+      setTimeout(() => {
+        const store = readPatchStore();
+        const appState = getMainAppState();
+        const isMchVisible = !document.getElementById('pillar-persalinan-wrapper')?.classList.contains('hidden');
+
+        if (isMchVisible) {
+          newMchMode = false;
+          const p = appState?.mchPatients?.[key];
+          const lastHist = Array.isArray(p?.history) && p.history.length ? p.history[p.history.length - 1] : null;
+          const snap = (lastHist && lastHist.fullFields) || p?.fullFields || store.mch[key];
+          if (snap) applyFields(MCH_FIELD_IDS, snap);
+          if (typeof window.renderMchDigitalCard === 'function') {
+            try { window.renderMchDigitalCard(); } catch (_) {}
+          }
+        } else {
+          const p = appState?.patients?.[key];
+          const lastHist = Array.isArray(p?.history) && p.history.length ? p.history[p.history.length - 1] : null;
+          const snap = (lastHist && lastHist.fullFields) || p?.fullFields || store.kb[key];
+          if (snap) applyFields(KB_FIELD_IDS, snap);
+        }
+      }, 40);
+    }, true);
+  }
+})();
+</script>
 </body>
 </html>
