@@ -144,6 +144,34 @@ body {
       background-color: #ffffff !important;
       background-image: none !important;
     }
+
+    /* Samakan permukaan dalam kartu Bumil (termasuk shade 200/300 & gradient) */
+    body main [class*="bg-pink-"],
+    body main [class*="bg-rose-"],
+    body #pillar-persalinan-wrapper [class*="bg-pink-"],
+    body #pillar-persalinan-wrapper [class*="bg-rose-"] {
+      background-image: none !important;
+    }
+
+    body main [class*="bg-pink-200"],
+    body main [class*="bg-pink-300"],
+    body main [class*="bg-rose-200"],
+    body main [class*="bg-rose-300"],
+    body #pillar-persalinan-wrapper [class*="bg-pink-200"],
+    body #pillar-persalinan-wrapper [class*="bg-rose-200"] {
+      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.14)) !important;
+    }
+
+    /* Jaga tombol/badge pekat tetap pakai warna utama */
+    body main [class*="bg-pink-500"],
+    body main [class*="bg-pink-600"],
+    body main [class*="bg-pink-700"],
+    body main [class*="bg-rose-500"],
+    body main [class*="bg-rose-600"],
+    body main [class*="bg-rose-700"] {
+      background-color: var(--app-accent, #2b4c9b) !important;
+      border-color: var(--app-accent, #2b4c9b) !important;
+    }
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
