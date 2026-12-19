@@ -7821,7 +7821,10 @@ async function captureMchCardCanvas() {
 <script>
 (() => {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
-  const MCH_FIELD_IDS = [
+  const form = document.getElementById('mchExamForm');
+  if (!form) return;
+
+  const ids = [
     'mchNamaIbu','mchNamaSuami','mchWa','mchTglPeriksa',
     'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
     'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
@@ -7835,160 +7838,47 @@ async function captureMchCardCanvas() {
     'mchTglKembali','mchNominal'
   ];
 
-  const DEFAULT_VALUES = {
-    ancEdukasi: 'TT / Fe rutin, edukasi kehamilan normal.',
-    delKondisiIbu: 'Persalinan normal, kontraksi baik, APGAR 8/9, IMD 1 jam.',
-    pncAssessment: 'P...A... masa nifas normal dengan laktasi baik.',
-    pncCatatan: 'Edukasi tanda bahaya nifas, nutrisi/istirahat, perawatan bayi & KB pasca salin.',
-    babyCatatan: 'Kesadaran baik, tali pusat bersih, Vit K1/HB0/salep mata & konseling ASI diberikan.'
-  };
+  const slug = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
 
-  const readStore = () => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-  };
-  const writeStore = (d) => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch {}
-  };
-  const slugKey = (s) => (s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
-
-  const toIsoDate = (v) => {
-    if (!v) return '';
-    const s = String(v).trim();
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
-    const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (!m) return '';
-    const [, a, b, y] = m;
-    const day = Number(a) > 12 ? a : b;
-    const month = Number(a) > 12 ? b : a;
-    return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-  };
-
-  const calcHplIso = (iso) => {
-    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (!m) return '';
-    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-    dt.setUTCDate(dt.getUTCDate() + 280);
-    return dt.toISOString().slice(0, 10);
-  };
-
-  function collectMchFields() {
+  const snapshotNow = () => {
     const snap = {};
-    MCH_FIELD_IDS.forEach((id) => {
+    ids.forEach((id) => {
       const el = document.getElementById(id);
       if (el && el.type !== 'file') snap[id] = el.value;
     });
-    const hphtIso = toIsoDate(snap.ancHpht);
-    if (hphtIso && !snap.ancHpl) snap.ancHpl = calcHplIso(hphtIso);
     return snap;
-  }
+  };
 
-  function applyMchFields(rec) {
-    if (!rec) return;
-    const last = Array.isArray(rec.history) && rec.history.length ? rec.history.at(-1) : {};
-    const snap = { ...(rec.mchFields || {}), ...(last.mchFields || {}) };
+  const persistSnapshot = (snap) => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      raw.mchPatients = raw.mchPatients || {};
+      const key = raw.activeMchKey || slug(snap.mchNamaIbu);
+      if (!key) return;
 
-    MCH_FIELD_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el || el.type === 'file') return;
-      let val = Object.prototype.hasOwnProperty.call(snap, id) ? snap[id] : undefined;
-      if (id === 'ancHpht' || id === 'delHpht') val = toIsoDate(val);
-      if (id === 'ancHpl') val = toIsoDate(val) || calcHplIso(toIsoDate(snap.ancHpht));
-      if (id === 'delHpl') val = toIsoDate(val) || calcHplIso(toIsoDate(snap.delHpht));
-
-      if (val !== undefined && val !== null && String(val) !== '') {
-        if (el.tagName === 'SELECT') {
-          const hasOpt = [...el.options].some((o) => o.value === String(val));
-          if (hasOpt) el.value = String(val);
-        } else {
-          el.value = String(val);
-        }
+      if (!raw.mchPatients[key]) {
+        raw.mchPatients[key] = { id: key, namaIbu: snap.mchNamaIbu, nama: snap.mchNamaIbu, history: [] };
       }
-    });
-
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  function resetMchFormClean() {
-    const form = document.getElementById('mchExamForm');
-    if (form) form.reset();
-    MCH_FIELD_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el || el.type === 'file') return;
-      if (el.tagName === 'SELECT') el.selectedIndex = 0;
-      else el.value = Object.prototype.hasOwnProperty.call(DEFAULT_VALUES, id) ? DEFAULT_VALUES[id] : '';
-    });
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  // 1. Bungkus tambahPasienBumil() asli agar form benar-benar kosong saat buat pasien baru
-  if (typeof window.tambahPasienBumil === 'function') {
-    const origTambah = window.tambahPasienBumil;
-    window.tambahPasienBumil = function (...args) {
-      const raw = readStore();
-      delete raw.activeMchKey;
-      writeStore(raw);
-      const res = origTambah.apply(this, args);
-      resetMchFormClean();
-      return res;
-    };
-  }
-
-  // 2. Bungkus handleMchFormSubmit() asli agar mchFields + HPHT/HPL selalu ikut tersimpan
-  if (typeof window.handleMchFormSubmit === 'function') {
-    const origSubmit = window.handleMchFormSubmit;
-    window.handleMchFormSubmit = function (e, ...args) {
-      const hphtEl = document.getElementById('ancHpht');
-      const hplEl = document.getElementById('ancHpl');
-      const hphtIso = toIsoDate(hphtEl?.value);
-      if (hphtIso && hplEl && !hplEl.value) hplEl.value = calcHplIso(hphtIso);
-
-      const snap = collectMchFields();
-      const key = slugKey(document.getElementById('mchNamaIbu')?.value) || readStore().activeMchKey;
-      const res = origSubmit.apply(this, [e, ...args]);
-
-      const raw = readStore();
-      const targetKey = raw.activeMchKey || key;
-      if (targetKey) {
-        raw.activeMchKey = targetKey;
-        raw.mchPatients = raw.mchPatients || {};
-        const rec = raw.mchPatients[targetKey] || { id: targetKey };
-        rec.mchFields = { ...(rec.mchFields || {}), ...snap };
-        if (Array.isArray(rec.history) && rec.history.length) {
-          const last = rec.history.at(-1);
-          last.mchFields = { ...(last.mchFields || {}), ...snap };
-        }
-        raw.mchPatients[targetKey] = rec;
-        writeStore(raw);
+      const rec = raw.mchPatients[key];
+      rec.mchFields = { ...(rec.mchFields || {}), ...snap };
+      if (Array.isArray(rec.history) && rec.history.length) {
+        const last = rec.history[rec.history.length - 1];
+        last.mchFields = { ...(last.mchFields || {}), ...snap };
       }
-      return res;
-    };
-  }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
+    } catch {}
+  };
 
-  // 3. Perkuat calcHplFromHpht() asli agar ancHpl ikut terisi otomatis
-  if (typeof window.calcHplFromHpht === 'function') {
-    const origCalc = window.calcHplFromHpht;
-    window.calcHplFromHpht = function (...args) {
-      const res = origCalc.apply(this, args);
-      const hphtIso = toIsoDate(document.getElementById('ancHpht')?.value);
-      const hplEl = document.getElementById('ancHpl');
-      if (hphtIso && hplEl) hplEl.value = calcHplIso(hphtIso);
-      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-      return res;
-    };
-  }
-
-  // 4. Sinkronkan saat user memilih pasien dari modal Data Pasien
-  let lastKey = readStore().activeMchKey || '';
-  setInterval(() => {
-    const raw = readStore();
-    const cur = raw.activeMchKey || '';
-    if (cur && cur !== lastKey) {
-      lastKey = cur;
-      applyMchFields(raw.mchPatients?.[cur]);
-    } else if (!cur && lastKey) {
-      lastKey = '';
+  form.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[type="submit"], button');
+    if (!btn || !form.contains(btn)) return;
+    const txt = (btn.textContent || '').trim().toLowerCase();
+    if (btn.type === 'submit' || txt.includes('simpan')) {
+      const snap = snapshotNow();
+      persistSnapshot(snap);
+      [250, 700, 1400].forEach((ms) => setTimeout(() => persistSnapshot(snap), ms));
     }
-  }, 250);
+  }, true);
 })();
 </script>
 </body>
