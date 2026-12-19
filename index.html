@@ -173,6 +173,28 @@ body {
       background-color: var(--app-accent, #2b4c9b) !important;
       border-color: var(--app-accent, #2b4c9b) !important;
     }
+    /* Rapikan ketebalan list pinggir kartu Bumil */
+    body main [class*="bg-[#E8BDBD]"],
+    body main [class*="bg-[#e8bdbd]"],
+    body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"],
+    body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"] {
+      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.10)) !important;
+      background-image: none !important;
+    }
+
+    /* Kurangi padding/frame luar kartu bila terlalu tebal */
+    #pillar-persalinan-wrapper .rounded-3xl,
+    #pillar-persalinan-wrapper .rounded-\[28px\],
+    #pillar-persalinan-wrapper .rounded-\[32px\] {
+      padding: 10px !important;
+    }
+
+    /* Samakan kotak ikon kecil (logo, BUMIL & KIA, PERSALINAN, jadwal) */
+    #pillar-persalinan-wrapper [class*="bg-pink-50"],
+    #pillar-persalinan-wrapper [class*="bg-rose-50"] {
+      background-color: var(--app-accent-soft, rgba(43, 76, 155, 0.10)) !important;
+      background-image: none !important;
+    }
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
