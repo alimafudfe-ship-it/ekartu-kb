@@ -180,6 +180,34 @@ body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"]:not([class*="rounded-2xl
   padding: 8px !important;
   gap: 6px !important;
 }
+/* Pastikan teks & ikon pada tombol solid (termasuk tombol Simpan di sebelah Kirim ke WA) selalu terlihat */
+body main button[class*="bg-kbMagenta"],
+body main button[class*="bg-pink-500"],
+body main button[class*="bg-pink-600"],
+body main button[class*="bg-pink-700"],
+body main button[class*="bg-rose-500"],
+body main button[class*="bg-rose-600"],
+body main button[class*="bg-rose-700"],
+#pillar-persalinan-wrapper button[class*="bg-kbMagenta"],
+#pillar-persalinan-wrapper button[class*="bg-pink-500"],
+#pillar-persalinan-wrapper button[class*="bg-pink-600"],
+#pillar-persalinan-wrapper button[class*="bg-rose-500"],
+#pillar-persalinan-wrapper button[class*="bg-rose-600"] {
+  background-color: var(--app-accent, #2b4c9b) !important;
+  border-color: var(--app-accent, #2b4c9b) !important;
+  color: #ffffff !important;
+}
+
+body main button[class*="bg-kbMagenta"] *,
+body main button[class*="bg-pink-500"] *,
+body main button[class*="bg-pink-600"] *,
+body main button[class*="bg-pink-700"] *,
+body main button[class*="bg-rose-500"] *,
+body main button[class*="bg-rose-600"] *,
+body main button[class*="bg-rose-700"] * {
+  color: #ffffff !important;
+  fill: currentColor;
+}
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
