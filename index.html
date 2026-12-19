@@ -78,7 +78,36 @@
       background: #F48FB1;
       border-radius: 9999px;
     }
-    
+/* Override darurat warna pink/magenta di modul Bumil & Persalinan */
+main [class*="pink"],
+main [class*="rose"],
+main [class*="magenta"],
+main [class*="kbMagenta"],
+#pillar-persalinan-wrapper [class*="pink"],
+#pillar-persalinan-wrapper [class*="rose"],
+#pillar-persalinan-wrapper [class*="magenta"] {
+  --tw-gradient-from: var(--app-accent, #e64980) !important;
+  --tw-gradient-to: var(--app-accent, #e64980) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--app-accent, #e64980), var(--tw-gradient-to) !important;
+}
+
+/* Bingkai / tombol / badge solid pink */
+main [class*="bg-pink-500"],
+main [class*="bg-pink-600"],
+main [class*="bg-rose-500"],
+main [class*="bg-rose-600"],
+main .bg-kbMagenta {
+  background-color: var(--app-accent, #e64980) !important;
+  border-color: var(--app-accent, #e64980) !important;
+}
+
+/* Area latar lembut (jangan dibikin kuning pekat) */
+main [class*="bg-pink-50"],
+main [class*="bg-pink-100"],
+main [class*="bg-rose-50"],
+main [class*="bg-rose-100"] {
+  background-color: var(--app-accent-soft, rgba(230, 73, 128, 0.10)) !important;
+}    
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
