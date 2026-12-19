@@ -7818,5 +7818,106 @@ async function captureMchCardCanvas() {
   window.addEventListener('DOMContentLoaded', () => setTimeout(restoreMchLatestHistory, 200));
 })();
 </script>
+<script>
+(() => {
+  const STORAGE_KEY = 'ekartu_kb_app_v14';
+  const WRAP_SEL = '#pillar-persalinan-wrapper';
+  const FIELDS = [
+    'mchNamaIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+    'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
+    'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
+    'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
+    'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat',
+    'delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
+    'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen',
+    'pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
+    'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk',
+    'babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya',
+    'mchTglKembali','mchNominal'
+  ];
+
+  const readStore = () => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+  };
+  const writeStore = (d) => localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+
+  function captureMch(targetKey) {
+    const raw = readStore();
+    const key = targetKey || raw.activeMchKey;
+    const rec = key ? raw.mchPatients?.[key] : null;
+    if (!rec) return;
+
+    const snap = {};
+    FIELDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.type !== 'file') snap[id] = el.value;
+    });
+
+    rec.mchFields = { ...(rec.mchFields || {}), ...snap };
+    if (Array.isArray(rec.history) && rec.history.length) {
+      const last = rec.history[rec.history.length - 1];
+      last.mchFields = { ...(last.mchFields || {}), ...snap };
+    }
+    writeStore(raw);
+  }
+
+  function applyMch(targetKey) {
+    const wrap = document.querySelector(WRAP_SEL);
+    if (!wrap) return;
+    const raw = readStore();
+    const key = targetKey || raw.activeMchKey;
+    const rec = key ? raw.mchPatients?.[key] : null;
+    if (!rec) return;
+
+    const last = Array.isArray(rec.history) && rec.history.length ? rec.history[rec.history.length - 1] : {};
+    const snap = { ...(rec.mchFields || {}), ...(last.mchFields || {}) };
+    const fallback = {
+      mchTglPeriksa: last.tanggal || '',
+      mchTglKembali: last.kembali || '',
+      ancTensi: last.tensi || '',
+      ancBb: last.bb || '',
+      mchNominal: last.nominal ?? ''
+    };
+
+    FIELDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el || el.type === 'file') return;
+      const val = Object.prototype.hasOwnProperty.call(snap, id) ? snap[id] : fallback[id];
+      if (val !== undefined && val !== null && String(val) !== '') {
+        el.value = val;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+  }
+
+  // Tangkap klik simpan (meski ada field opsional kosong) & klik pilih pasien
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && btn.closest(WRAP_SEL)) {
+      const txt = (btn.textContent || '').toLowerCase();
+      if (txt.includes('simpan') || btn.type === 'submit') {
+        captureMch();
+        setTimeout(captureMch, 150);
+      }
+    }
+    if (e.target.closest('button, [role="button"], tr, li, [data-mch-key], #btnOpenPatientList')) {
+      [120, 300, 600].forEach((ms) => setTimeout(() => applyMch(), ms));
+    }
+  }, true);
+
+  // Pantau perubahan activeMchKey saat memilih pasien dari modal/daftar
+  let lastKey = readStore().activeMchKey || '';
+  setInterval(() => {
+    const cur = readStore().activeMchKey || '';
+    if (cur && cur !== lastKey) {
+      lastKey = cur;
+      applyMch(cur);
+    }
+  }, 250);
+})();
+</script>
 </body>
 </html>
