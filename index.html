@@ -675,9 +675,9 @@ window.AppPatch = window.AppPatch || {
           <i class="fa-solid fa-user-nurse"></i>
           <span>3. Profil &amp; Keamanan</span>
         </button>
-        <button type="button" onclick="switchTab('tab-laporan')" id="btn-tab-laporan" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
-          <i class="fa-solid fa-calendar-check"></i>
-          <span>4. Jadwal &amp; Laporan</span>
+<button type="button" onclick="switchTab('tab-laporan')" id="btn-tab-laporan" class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>4. Laporan</span>
         </button>
         <button type="button" onclick="switchTab('tab-panduan')" id="btn-tab-panduan" class="tab-btn col-span-2 sm:col-span-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-white hover:bg-white/15 transition">
           <i class="fa-solid fa-book-open"></i>
@@ -1971,8 +1971,8 @@ window.AppPatch = window.AppPatch || {
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 4: JADWAL KEMBALI & LAPORAN PENDAPATAN REAL           -->
+<!-- ========================================================= -->
+    <!-- TAB 4: LAPORAN KUNJUNGAN & PENDAPATAN REAL                -->
     <!-- ========================================================= -->
     <section id="tab-laporan" class="tab-content hidden space-y-5 fade-in">
       <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-5">
@@ -1980,62 +1980,33 @@ window.AppPatch = window.AppPatch || {
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
               <span class="w-2.5 h-6 rounded-full bg-kbMagenta inline-block"></span>
-              <span>Laporan Jadwal Kembali Pasien KB</span>
+              <span>Laporan Terpadu Kunjungan &amp; Keuangan</span>
             </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Pantau pasien yang jatuh tempo, mendekati jadwal, atau telat kembali dan kirim pengingat WA</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5" id="reportFilterButtons">
-            <button type="button" data-filter="all" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-white">Semua</button>
-            <button type="button" data-filter="overdue" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">Telat Kembali</button>
-            <button type="button" data-filter="due_soon" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Jatuh Tempo (&le;7 Hari)</button>
-            <button type="button" data-filter="scheduled" class="report-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Terjadwal</button>
+            <p class="text-xs text-slate-500 mt-0.5">Ekspor rekap ISO/CSV dan pantau pendapatan real kunjungan pasien</p>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="reportSummaryCards"></div>
+        <div class="flex flex-wrap items-center gap-2 mb-4" data-report-tab="combined">
+          <select id="report-type" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
+            <option value="combined" selected>Gabungan (Kunjungan &amp; Keuangan)</option>
+            <option value="visits">Kunjungan Saja</option>
+            <option value="finance">Keuangan Saja</option>
+          </select>
 
-        <div class="relative">
-          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-3"></i>
-          <input type="text" id="reportSearchInput" placeholder="Cari nama pasien, No. WA, atau jenis KB..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-xs sm:text-sm" />
+          <select id="period-report" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
+            <option value="daily">Harian</option>
+            <option value="weekly">Mingguan</option>
+            <option value="monthly" selected>Bulanan</option>
+            <option value="yearly">Tahunan</option>
+          </select>
+
+          <button type="button" onclick="exportReport('excel')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
+            Export Excel (ISO)
+          </button>
+          <button type="button" onclick="exportReport('csv')" class="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
+            Export CSV
+          </button>
         </div>
-
-        <div class="overflow-x-auto rounded-2xl border border-slate-200">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-50 text-slate-700 border-b border-slate-200">
-                <th class="py-3 px-3.5 font-extrabold">Nama Pasien</th>
-                <th class="py-3 px-3.5 font-extrabold">Layanan KB</th>
-                <th class="py-3 px-3.5 font-extrabold">Periksa Terakhir</th>
-                <th class="py-3 px-3.5 font-extrabold">Jadwal Kembali</th>
-                <th class="py-3 px-3.5 font-extrabold">Status</th>
-                <th class="py-3 px-3.5 font-extrabold text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="reportTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-
-<div class="flex flex-wrap items-center gap-2 mb-4" data-report-tab="combined">
-  <select id="report-type" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
-    <option value="combined" selected>Gabungan (Kunjungan &amp; Keuangan)</option>
-    <option value="visits">Kunjungan Saja</option>
-    <option value="finance">Keuangan Saja</option>
-  </select>
-
-  <select id="period-report" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold bg-white text-slate-700">
-    <option value="daily">Harian</option>
-    <option value="weekly">Mingguan</option>
-    <option value="monthly" selected>Bulanan</option>
-    <option value="yearly">Tahunan</option>
-  </select>
-
-  <button type="button" onclick="exportReport('excel')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition">
-    Export Excel (ISO)
-  </button>
-  <button type="button" onclick="exportReport('csv')" class="px-3.5 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition">
-    Export CSV
-  </button>
-</div>
 
         <!-- Rekap Pendapatan Real -->
         <div id="realRevenuePanel" class="mt-6 pt-6 border-t border-pink-100 space-y-5">
@@ -2078,7 +2049,6 @@ window.AppPatch = window.AppPatch || {
         </div>
       </div>
     </section>
-
     <!-- ========================================================= -->
     <!-- TAB 5: PANDUAN LENGKAP APLIKASI (LANGSUNG TAMPIL)         -->
     <!-- ========================================================= -->
@@ -2171,8 +2141,8 @@ window.AppPatch = window.AppPatch || {
             <span class="w-6 h-6 rounded-full bg-kbMagenta text-white text-xs flex items-center justify-center font-extrabold">5</span>
             <span>Laporan Pendapatan &amp; Jadwal Kunjungan Real-Time</span>
           </h3>
-          <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-            <li>Buka tab <strong>4. Jadwal &amp; Laporan</strong> untuk memantau status jadwal kembali pasien (<em>Telat Kembali</em>, <em>Jatuh Tempo &le;7 Hari</em>, atau <em>Terjadwal Aman</em>) dan langsung mengirim pengingat WA.</li>
+<ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <li>Buka tab <strong>4. Laporan</strong> untuk memilih jenis laporan (<em>Gabungan</em>, <em>Kunjungan Saja</em>, atau <em>Keuangan Saja</em>), menentukan periode, lalu mengunduh rekap <strong>Excel (ISO)</strong> atau <strong>CSV</strong>.</li>
             <li>Gulir ke bagian <strong>Rekap Pendapatan Real Kunjungan</strong> untuk melihat total kunjungan, akumulasi pendapatan real, rata-rata per kunjungan, serta rincian layanan yang diperbarui secara <em>real-time</em> berdasarkan data tersimpan.</li>
           </ol>
         </div>
@@ -4957,11 +4927,18 @@ let activeBackupScope = 'kb'; // 'kb' | 'bumil'
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
-    function renderScheduleAndRevenueReport() {
+function renderScheduleAndRevenueReport() {
       const sec = document.getElementById('tab-laporan');
+      if (!sec) return;
+
+      // Tetap render pendapatan real meski tabel jadwal sudah dihapus
+      if (typeof renderRealRevenueSection === 'function') {
+        renderRealRevenueSection();
+      }
+
       const summaryEl = document.getElementById('reportSummaryCards');
       const tbody = document.getElementById('reportTableBody');
-      if (!sec || !summaryEl || !tbody) return;
+      if (!summaryEl || !tbody) return;
 
       const allRows = Object.entries(state.patients)
         .map(([key, p]) => {
@@ -5084,8 +5061,6 @@ let activeBackupScope = 'kb'; // 'kb' | 'bumil'
           openExternalUrl(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`);
         });
       });
-
-      renderRealRevenueSection();
     }
 
     function renderRealRevenueSection() {
