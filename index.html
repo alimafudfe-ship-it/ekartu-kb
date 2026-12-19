@@ -7046,7 +7046,18 @@ function buildSummaryRows(items, period) {
   }
   return Array.from(map.values()).sort((a, b) => a.periodKey.localeCompare(b.periodKey));
 }
-
+function downloadBlob(content, mime, filename) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+  window.downloadBlob = downloadBlob;
 window.exportReport = function exportReport(format = 'excel') {
   syncIsoMetaFromStorage();
 
