@@ -7260,161 +7260,267 @@ function buildSummaryRows(items, period) {
   }
   return Array.from(map.values()).sort((a, b) => a.periodKey.localeCompare(b.periodKey));
 }
-function downloadBlob(content, mime, filename) {
+<script>
+(() => {
+  const DEFAULT_ISO_META = {
+    clinicName: 'Klinik / Praktik Bidan',
+    docCodeVisits: 'FRM-KUNJ-01',
+    docCodeFinance: 'FRM-KEU-01',
+    rev: 'Rev. 00',
+    preparedBy: 'Bidan Pelaksana',
+    approvedBy: 'Penanggung Jawab'
+  };
+
+  function escHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function escCsv(val) {
+    return `"${String(val ?? '').replace(/"/g, '""')}"`;
+  }
+
+  function getSafeIsoMeta() {
+    if (typeof window.syncIsoMetaFromStorage === 'function') {
+      try {
+        window.syncIsoMetaFromStorage();
+      } catch (err) {
+        console.warn('[syncIsoMetaFromStorage]', err);
+      }
+    }
+    const raw = typeof ISO_META !== 'undefined' && ISO_META ? ISO_META : {};
+    return { ...DEFAULT_ISO_META, ...raw };
+  }
+
+  function readRecordsFromAppStorage() {
+    const visits = Array.isArray(window.VISIT_RECORDS) ? window.VISIT_RECORDS : [];
+    const finance = Array.isArray(window.FINANCE_RECORDS) ? window.FINANCE_RECORDS : [];
+    if (visits.length || finance.length) {
+      return { visitsData: visits, financeData: finance };
+    }
+
+    try {
+      const raw = localStorage.getItem('ekartu_kb_app_v14');
+      if (!raw) return { visitsData: [], financeData: [] };
+      const parsed = JSON.parse(raw);
+      const storedVisits = Array.isArray(parsed?.visits)
+        ? parsed.visits
+        : Array.isArray(parsed?.records)
+          ? parsed.records
+          : [];
+      const storedFinance = Array.isArray(parsed?.finance)
+        ? parsed.finance
+        : Array.isArray(parsed?.transactions)
+          ? parsed.transactions
+          : [];
+      return { visitsData: storedVisits, financeData: storedFinance };
+    } catch {
+      return { visitsData: [], financeData: [] };
+    }
+  }
+
+  function fallbackSummaryRows(records, period) {
+    const map = new Map();
+    records.forEach((rec) => {
+      const dateStr = String(rec?.date || rec?.tanggal || rec?.createdAt || '').slice(0, 10);
+      const periodKey =
+        period === 'yearly'
+          ? (dateStr.slice(0, 4) || 'Tanpa Tanggal')
+          : period === 'daily'
+            ? (dateStr || 'Tanpa Tanggal')
+            : (dateStr.slice(0, 7) || 'Tanpa Tanggal');
+
+      if (!map.has(periodKey)) {
+        map.set(periodKey, { periodKey, visits: 0, newPatients: 0, amount: 0, services: new Set() });
+      }
+      const row = map.get(periodKey);
+      row.visits += 1;
+      if (rec?.isNewPatient) row.newPatients += 1;
+      row.amount += Number(rec?.amount ?? rec?.fee ?? rec?.biaya ?? 0) || 0;
+      const service = rec?.service || rec?.layanan || rec?.method;
+      if (service) row.services.add(String(service));
+    });
+    return Array.from(map.values());
+  }
+
+  function downloadBlob(content, mime, filename) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
+    a.style.display = 'none';
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
   window.downloadBlob = downloadBlob;
-window.exportReport = function exportReport(format = 'excel') {
-  syncIsoMetaFromStorage();
 
-  const typeEl = document.getElementById('report-type');
-  const periodEl = document.getElementById('period-report');
-  const type = typeEl ? typeEl.value : 'combined';
-  const period = periodEl ? periodEl.value : 'monthly';
+  window.exportReport = function exportReport(format = 'excel') {
+    const isoMeta = getSafeIsoMeta();
 
-  const visitsData = window.VISIT_RECORDS || [];
-  const financeData = window.FINANCE_RECORDS || [];
+    const typeEl = document.getElementById('report-type');
+    const periodEl = document.getElementById('period-report');
+    const type = typeEl ? typeEl.value : 'combined';
+    const period = periodEl ? periodEl.value : 'monthly';
 
-  if (!visitsData.length && !financeData.length) {
-    if (window.AppPatch?.toast) window.AppPatch.toast('Belum ada data untuk diekspor.', 'info');
-    else alert('Belum ada data untuk diekspor.');
-    return;
-  }
+    const { visitsData, financeData } = readRecordsFromAppStorage();
 
-  const stamp = new Date().toISOString().slice(0, 10);
-  const summaryVisits = buildSummaryRows(visitsData, period);
-  const summaryFinance = buildSummaryRows(financeData, period);
-
-  const docCode =
-    type === 'combined'
-      ? `${ISO_META.docCodeVisits}/${ISO_META.docCodeFinance}`
-      : type === 'visits'
-        ? ISO_META.docCodeVisits
-        : ISO_META.docCodeFinance;
-
-  const title =
-    type === 'combined'
-      ? 'LAPORAN TERPADU KUNJUNGAN & KEUANGAN'
-      : type === 'visits'
-        ? 'REKAPITULASI KUNJUNGAN PASIEN'
-        : 'REKAPITULASI KEUANGAN';
-
-  if (format === 'csv') {
-    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = [
-      `"# Dokumen: ${docCode} (${ISO_META.rev})"`,
-      `"# Laporan: ${title} - ${period.toUpperCase()}"`,
-      `"# Dicetak: ${new Date().toLocaleString('id-ID')}"`
-    ];
-
-    if (type === 'visits' || type === 'combined') {
-      rows.push(['Jenis', 'Periode', 'Total Kunjungan', 'Pasien Baru', 'Estimasi Biaya', 'Layanan'].map(esc).join(','));
-      summaryVisits.forEach((r) => {
-        rows.push(['KUNJUNGAN', r.periodKey, r.visits, r.newPatients, r.amount, Array.from(r.services).join('; ')].map(esc).join(','));
-      });
+    if (!visitsData.length && !financeData.length) {
+      const msg = 'Belum ada data untuk diekspor.';
+      if (window.AppPatch?.toast) window.AppPatch.toast(msg, 'info');
+      else alert(msg);
+      return;
     }
 
-    if (type === 'finance' || type === 'combined') {
-      rows.push(['Jenis', 'Periode', 'Jumlah Transaksi', 'Total Nominal', 'Layanan'].map(esc).join(','));
-      summaryFinance.forEach((r) => {
-        rows.push(['KEUANGAN', r.periodKey, r.visits, r.amount, Array.from(r.services).join('; ')].map(esc).join(','));
-      });
+    const buildRows = typeof window.buildSummaryRows === 'function'
+      ? window.buildSummaryRows
+      : fallbackSummaryRows;
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    const summaryVisits = buildRows(visitsData, period) || [];
+    const summaryFinance = buildRows(financeData, period) || [];
+
+    const docCode =
+      type === 'combined'
+        ? `${isoMeta.docCodeVisits}/${isoMeta.docCodeFinance}`
+        : type === 'visits'
+          ? isoMeta.docCodeVisits
+          : isoMeta.docCodeFinance;
+
+    const title =
+      type === 'combined'
+        ? 'LAPORAN TERPADU KUNJUNGAN & KEUANGAN'
+        : type === 'visits'
+          ? 'REKAPITULASI KUNJUNGAN PASIEN'
+          : 'REKAPITULASI KEUANGAN';
+
+    if (format === 'csv') {
+      const rows = [
+        escCsv(`# Dokumen: ${docCode} (${isoMeta.rev})`),
+        escCsv(`# Laporan: ${title} - ${period.toUpperCase()}`),
+        escCsv(`# Dicetak: ${new Date().toLocaleString('id-ID')}`)
+      ];
+
+      if (type === 'visits' || type === 'combined') {
+        rows.push(['Jenis', 'Periode', 'Total Kunjungan', 'Pasien Baru', 'Estimasi Biaya', 'Layanan'].map(escCsv).join(','));
+        summaryVisits.forEach((r) => {
+          rows.push([
+            'KUNJUNGAN',
+            r.periodKey,
+            r.visits,
+            r.newPatients,
+            r.amount,
+            Array.from(r.services || []).join('; ')
+          ].map(escCsv).join(','));
+        });
+      }
+
+      if (type === 'finance' || type === 'combined') {
+        rows.push(['Jenis', 'Periode', 'Jumlah Transaksi', 'Total Nominal', 'Layanan'].map(escCsv).join(','));
+        summaryFinance.forEach((r) => {
+          rows.push([
+            'KEUANGAN',
+            r.periodKey,
+            r.visits,
+            r.amount,
+            Array.from(r.services || []).join('; ')
+          ].map(escCsv).join(','));
+        });
+      }
+
+      downloadBlob('\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8;', `laporan-${type}-${period}-${stamp}.csv`);
+      return;
     }
 
-    downloadBlob('\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8;', `laporan-${type}-${period}-${stamp}.csv`);
-    return;
-  }
+    const totalVisits = summaryVisits.reduce((s, r) => s + (Number(r.visits) || 0), 0);
+    const totalNew = summaryVisits.reduce((s, r) => s + (Number(r.newPatients) || 0), 0);
+    const totalVisitAmount = summaryVisits.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const totalTx = summaryFinance.reduce((s, r) => s + (Number(r.visits) || 0), 0);
+    const totalFinAmount = summaryFinance.reduce((s, r) => s + (Number(r.amount) || 0), 0);
 
-  const totalVisits = summaryVisits.reduce((s, r) => s + r.visits, 0);
-  const totalNew = summaryVisits.reduce((s, r) => s + r.newPatients, 0);
-  const totalVisitAmount = summaryVisits.reduce((s, r) => s + r.amount, 0);
-  const totalTx = summaryFinance.reduce((s, r) => s + r.visits, 0);
-  const totalFinAmount = summaryFinance.reduce((s, r) => s + r.amount, 0);
-
-  const visitsSection = (type === 'visits' || type === 'combined') ? `
-    <tr style="background:#e2e8f0;">
-      <th colspan="5" align="left">A. REKAPITULASI KUNJUNGAN</th>
-    </tr>
-    <tr style="background:#f8fafc;">
-      <th>Periode</th><th>Kunjungan</th><th>Pasien Baru</th><th>Nominal (Rp)</th><th>Layanan</th>
-    </tr>
-    ${summaryVisits.map((r) => `
-      <tr>
-        <td>${r.periodKey}</td>
-        <td align="right">${r.visits}</td>
-        <td align="right">${r.newPatients}</td>
-        <td align="right">${r.amount}</td>
-        <td>${Array.from(r.services).join(', ') || '-'}</td>
+    const visitsSection = (type === 'visits' || type === 'combined') ? `
+      <tr style="background:#e2e8f0;">
+        <th colspan="5" align="left">A. REKAPITULASI KUNJUNGAN</th>
       </tr>
-    `).join('')}
-    <tr style="background:#f1f5f9;">
-      <td><b>TOTAL KUNJUNGAN</b></td>
-      <td align="right"><b>${totalVisits}</b></td>
-      <td align="right"><b>${totalNew}</b></td>
-      <td align="right"><b>${totalVisitAmount}</b></td>
-      <td>-</td>
-    </tr>
-  ` : '';
-
-  const financeSection = (type === 'finance' || type === 'combined') ? `
-    <tr><td colspan="5"></td></tr>
-    <tr style="background:#e2e8f0;">
-      <th colspan="5" align="left">B. REKAPITULASI KEUANGAN</th>
-    </tr>
-    <tr style="background:#f8fafc;">
-      <th>Periode</th><th>Transaksi</th><th>Total (Rp)</th><th>Rata-rata (Rp)</th><th>Keterangan / Layanan</th>
-    </tr>
-    ${summaryFinance.map((r) => {
-      const avg = r.visits ? Math.round(r.amount / r.visits) : 0;
-      return `
+      <tr style="background:#f8fafc;">
+        <th>Periode</th><th>Kunjungan</th><th>Pasien Baru</th><th>Nominal (Rp)</th><th>Layanan</th>
+      </tr>
+      ${summaryVisits.map((r) => `
         <tr>
-          <td>${r.periodKey}</td>
-          <td align="right">${r.visits}</td>
-          <td align="right">${r.amount}</td>
-          <td align="right">${avg}</td>
-          <td>${Array.from(r.services).join(', ') || '-'}</td>
+          <td>${escHtml(r.periodKey)}</td>
+          <td align="right">${Number(r.visits) || 0}</td>
+          <td align="right">${Number(r.newPatients) || 0}</td>
+          <td align="right">${Number(r.amount) || 0}</td>
+          <td>${escHtml(Array.from(r.services || []).join(', ') || '-')}</td>
         </tr>
-      `;
-    }).join('')}
-    <tr style="background:#f1f5f9;">
-      <td><b>TOTAL KEUANGAN</b></td>
-      <td align="right"><b>${totalTx}</b></td>
-      <td align="right"><b>${totalFinAmount}</b></td>
-      <td align="right"><b>${totalTx ? Math.round(totalFinAmount / totalTx) : 0}</b></td>
-      <td>-</td>
-    </tr>
-  ` : '';
+      `).join('')}
+      <tr style="background:#f1f5f9;">
+        <td><b>TOTAL KUNJUNGAN</b></td>
+        <td align="right"><b>${totalVisits}</b></td>
+        <td align="right"><b>${totalNew}</b></td>
+        <td align="right"><b>${totalVisitAmount}</b></td>
+        <td>-</td>
+      </tr>
+    ` : '';
 
-  const html = `
-    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-    <head><meta charset="UTF-8"></head>
-    <body>
-      <table border="1" cellspacing="0" cellpadding="6">
-        <tr><td colspan="5"><b>${ISO_META.clinicName}</b> — ${title} (${period.toUpperCase()})</td></tr>
-        <tr>
-          <td colspan="2"><b>No. Dokumen:</b> ${docCode}</td>
-          <td colspan="3"><b>Revisi / Tgl Cetak:</b> ${ISO_META.rev} / ${stamp}</td>
-        </tr>
-        ${visitsSection}
-        ${financeSection}
-        <tr><td colspan="5"></td></tr>
-        <tr>
-          <td colspan="2" align="center">Dibuat oleh,<br><br><br><u>${ISO_META.preparedBy}</u></td>
-          <td colspan="3" align="center">Mengetahui,<br><br><br><u>${ISO_META.approvedBy}</u></td>
-        </tr>
-      </table>
-    </body></html>`;
+    const financeSection = (type === 'finance' || type === 'combined') ? `
+      <tr><td colspan="5"></td></tr>
+      <tr style="background:#e2e8f0;">
+        <th colspan="5" align="left">B. REKAPITULASI KEUANGAN</th>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <th>Periode</th><th>Transaksi</th><th>Total (Rp)</th><th>Rata-rata (Rp)</th><th>Keterangan / Layanan</th>
+      </tr>
+      ${summaryFinance.map((r) => {
+        const visitsCount = Number(r.visits) || 0;
+        const amountVal = Number(r.amount) || 0;
+        const avg = visitsCount ? Math.round(amountVal / visitsCount) : 0;
+        return `
+          <tr>
+            <td>${escHtml(r.periodKey)}</td>
+            <td align="right">${visitsCount}</td>
+            <td align="right">${amountVal}</td>
+            <td align="right">${avg}</td>
+            <td>${escHtml(Array.from(r.services || []).join(', ') || '-')}</td>
+          </tr>
+        `;
+      }).join('')}
+      <tr style="background:#f1f5f9;">
+        <td><b>TOTAL KEUANGAN</b></td>
+        <td align="right"><b>${totalTx}</b></td>
+        <td align="right"><b>${totalFinAmount}</b></td>
+        <td align="right"><b>${totalTx ? Math.round(totalFinAmount / totalTx) : 0}</b></td>
+        <td>-</td>
+      </tr>
+    ` : '';
 
-  downloadBlob(html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-${type}-${period}-${stamp}.xls`);
-};
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1" cellspacing="0" cellpadding="6">
+          <tr><td colspan="5"><b>${escHtml(isoMeta.clinicName)}</b> — ${escHtml(title)} (${escHtml(period.toUpperCase())})</td></tr>
+          <tr>
+            <td colspan="2"><b>No. Dokumen:</b> ${escHtml(docCode)}</td>
+            <td colspan="3"><b>Revisi / Tgl Cetak:</b> ${escHtml(isoMeta.rev)} / ${escHtml(stamp)}</td>
+          </tr>
+          ${visitsSection}
+          ${financeSection}
+          <tr><td colspan="5"></td></tr>
+          <tr>
+            <td colspan="2" align="center">Dibuat oleh,<br><br><br><u>${escHtml(isoMeta.preparedBy)}</u></td>
+            <td colspan="3" align="center">Mengetahui,<br><br><br><u>${escHtml(isoMeta.approvedBy)}</u></td>
+          </tr>
+        </table>
+      </body></html>`;
+
+    downloadBlob('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-${type}-${period}-${stamp}.xls`);
+  };
 })();
 </script>
 </body>
