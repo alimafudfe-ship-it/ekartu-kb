@@ -7869,35 +7869,16 @@ async function captureMchCardCanvas() {
     } catch {}
   };
 
-let isSaving = false;
-let snapshotTimers = [];
-
-form.addEventListener('click', (e) => {
-  const btn = e.target.closest('button[type="submit"], button');
-  if (!btn || !form.contains(btn)) return;
-
-  const txt = (btn.textContent || '').trim().toLowerCase();
-  if (btn.type === 'submit' || txt.includes('simpan')) {
-    if (isSaving) return;
-    isSaving = true;
-    btn.disabled = true;
-
-    snapshotTimers.forEach((id) => clearTimeout(id));
-    snapshotTimers = [];
-
-    const snap = snapshotNow();
-    persistSnapshot(snap);
-
-    snapshotTimers = [250, 700, 1400].map((ms) =>
-      setTimeout(() => persistSnapshot(snap), ms)
-    );
-
-    setTimeout(() => {
-      isSaving = false;
-      btn.disabled = false;
-    }, 1600);
-  }
-}, true);
+  form.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[type="submit"], button');
+    if (!btn || !form.contains(btn)) return;
+    const txt = (btn.textContent || '').trim().toLowerCase();
+    if (btn.type === 'submit' || txt.includes('simpan')) {
+      const snap = snapshotNow();
+      persistSnapshot(snap);
+      [250, 700, 1400].forEach((ms) => setTimeout(() => persistSnapshot(snap), ms));
+    }
+  }, true);
 })();
 </script>
 
