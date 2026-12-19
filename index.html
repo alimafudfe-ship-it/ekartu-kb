@@ -145,7 +145,7 @@
       background-color: #ffffff !important;
     }
 
-/* Teks & ikon aksen */
+    /* Teks & ikon aksen */
     main [class*="text-pink-600"],
     main [class*="text-pink-700"],
     main [class*="text-rose-600"],
@@ -156,20 +156,30 @@
       color: var(--app-accent, #2b4c9b) !important;
     }
 
-    /* Bingkai luar kartu Bumil: tipis, rapi, dan ikut warna aksen tema */
-    #pillar-persalinan-wrapper .bg-kbMagenta.rounded-3xl,
-    body main .bg-kbMagenta.rounded-3xl {
-      padding: 6px !important; /* Ubah ke 4px jika ingin lebih tipis, atau 8px jika agak lega */
-      border-width: 1px !important;
-      border-color: var(--app-accent, #2b4c9b) !important;
-    }
+/* Rapikan padding frame luar kartu Bumil (agar bingkai tidak terlalu tebal) */
+#pillar-persalinan-wrapper .rounded-3xl,
+#pillar-persalinan-wrapper .rounded-\[28px\],
+#pillar-persalinan-wrapper .rounded-\[32px\],
+#pillar-persalinan-wrapper [class*="bg-pink-500"],
+#pillar-persalinan-wrapper [class*="bg-pink-600"],
+#pillar-persalinan-wrapper [class*="bg-rose-500"],
+#pillar-persalinan-wrapper [class*="bg-rose-600"] {
+  padding: 6px !important; /* Ubah ke 4px jika ingin lebih tipis, atau 8px jika ingin sedikit lebih lega */
+}
+/* Kecilkan bingkai/padding kartu Bumil (target asli: p-3.5 pada bg-[#E8BDBD]) */
+body main [class*="bg-[#E8BDBD]"][class*="rounded-2xl"],
+body main [class*="bg-[#e8bdbd]"][class*="rounded-2xl"],
+body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"][class*="rounded-2xl"],
+body #pillar-persalinan-wrapper [class*="bg-[#e8bdbd]"][class*="rounded-2xl"] {
+  padding: 6px !important; /* Coba 4px jika masih ingin lebih tipis, atau 8px jika agak lega */
+}
 
-    /* Rapikan jarak antar kolom di dalam kartu Bumil */
-    #pillar-persalinan-wrapper .bg-kbMagenta.rounded-3xl .grid,
-    body main .bg-kbMagenta.rounded-3xl .grid {
-      gap: 8px !important;
-    }
-    
+/* Jika bagian dalam/kolomnya juga terasa tebal */
+body main [class*="bg-[#E8BDBD]"]:not([class*="rounded-2xl"]),
+body #pillar-persalinan-wrapper [class*="bg-[#E8BDBD]"]:not([class*="rounded-2xl"]) {
+  padding: 8px !important;
+  gap: 6px !important;
+}
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
