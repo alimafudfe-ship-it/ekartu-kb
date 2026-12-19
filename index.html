@@ -79,6 +79,25 @@
       border-radius: 9999px;
     }
   </style>
+  <script>
+window.AppPatch = window.AppPatch || {
+  version: 'fase-1-2',
+  toast(msg, type = 'info') {
+    if (typeof window.showToast === 'function') {
+      return window.showToast(msg, type);
+    }
+    const el = document.getElementById('appToast') || document.querySelector('[data-toast]');
+    if (el) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__appPatchToastTimer);
+      window.__appPatchToastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      return;
+    }
+    console.info('[AppPatch]', type, msg);
+  }
+};
+</script>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
@@ -6794,6 +6813,66 @@ async function captureMchCardCanvas() {
       }
     }, true);
   });
+})();
+</script>
+<script>
+(function () {
+  if (window.__appPatchApplied) return;
+  window.__appPatchApplied = true;
+
+  function isElementVisible(el) {
+    if (!el) return false;
+    if (el.closest('.hidden, [hidden], [aria-hidden="true"]')) return false;
+    const style = window.getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  }
+
+  // Fase 2: Perketat validasi field tersembunyi tanpa menghapus fungsi asli
+  const origSyncRequiredFields = window.syncRequiredFields;
+  window.syncRequiredFields = function patchedSyncRequiredFields(...args) {
+    const res = typeof origSyncRequiredFields === 'function'
+      ? origSyncRequiredFields.apply(this, args)
+      : undefined;
+
+    const form = document.getElementById('mchExamForm');
+    if (form) {
+      form.querySelectorAll('[required][data-patch-relaxed]').forEach((el) => {
+        el.required = false;
+        el.removeAttribute('data-patch-relaxed');
+      });
+      form.querySelectorAll('[required]').forEach((el) => {
+        if (!isElementVisible(el)) {
+          el.required = false;
+          el.setAttribute('data-patch-relaxed', '1');
+        }
+      });
+    }
+    return res;
+  };
+
+  // Fase 3 awal: Pisahkan snapshot riwayat per sub-tab Bumil (kompatibel ke belakang)
+  const origHandleMchSubmit = window.handleMchFormSubmit;
+  if (typeof origHandleMchSubmit === 'function') {
+    window.handleMchFormSubmit = function patchedHandleMchFormSubmit(event) {
+      const form = event?.target || document.getElementById('mchExamForm');
+      const activeSubTab =
+        form?.dataset?.activeSubTab ||
+        document.querySelector('[data-mch-subtab].active, [data-mch-subtab][aria-selected="true"]')?.dataset?.mchSubtab ||
+        'anc';
+
+      if (form) {
+        const tensi = form.querySelector('#ancTensi, [name="ancTensi"]')?.value ?? '';
+        const bb = form.querySelector('#ancBb, [name="ancBb"]')?.value ?? '';
+        window.AppPatch.mchSnapshots = window.AppPatch.mchSnapshots || {};
+        window.AppPatch.mchSnapshots[activeSubTab] = {
+          tensi,
+          bb,
+          updatedAt: new Date().toISOString()
+        };
+      }
+      return origHandleMchSubmit.call(this, event);
+    };
+  }
 })();
 </script>
 </body>
