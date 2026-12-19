@@ -78,46 +78,7 @@
       background: #F48FB1;
       border-radius: 9999px;
     }
-    :root {
-      --app-accent: #ec4899;
-      --app-accent-soft: rgba(236, 72, 153, 0.10);
-      --app-accent-border: rgba(236, 72, 153, 0.35);
-    }
-
-    body {
-      background-color: var(--app-accent-soft, #FFF5F8);
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: var(--app-accent, #F48FB1);
-      border-radius: 9999px;
-    }
-
-    #pillar-persalinan-wrapper {
-      --persalinan-accent: var(--app-accent, #ec4899);
-    }
-
-    #pillar-persalinan-wrapper [class*="border-pink-"],
-    #pillar-persalinan-wrapper [class*="border-rose-"] {
-      border-color: var(--persalinan-accent) !important;
-    }
-
-    #pillar-persalinan-wrapper [class*="text-pink-"],
-    #pillar-persalinan-wrapper [class*="text-rose-"],
-    #pillar-persalinan-wrapper .text-kbMagenta {
-      color: var(--persalinan-accent) !important;
-    }
-
-    #pillar-persalinan-wrapper .bg-kbMagenta,
-    #pillar-persalinan-wrapper [class*="bg-pink-6"],
-    #pillar-persalinan-wrapper [class*="bg-rose-6"] {
-      background-color: var(--persalinan-accent) !important;
-    }
-
-    #pillar-persalinan-wrapper [class*="ring-pink-"],
-    #pillar-persalinan-wrapper [class*="ring-rose-"] {
-      --tw-ring-color: var(--persalinan-accent) !important;
-    }
+    
   </style>
   <script>
 window.AppPatch = window.AppPatch || {
@@ -5103,8 +5064,6 @@ function renderScheduleAndRevenueReport() {
       });
     }
 
-
-    
     function renderRealRevenueSection() {
       const monthSelect = document.getElementById('realRevenueMonthFilter');
       const cardsEl = document.getElementById('realRevenueCards');
