@@ -8055,5 +8055,84 @@ async function captureMchCardCanvas() {
   setTimeout(() => restoreMch(), 300);
 })();
 </script>
+<script>
+(() => {
+  const DATE_PAIRS = [
+    ['ancHpht', 'ancHpl'],
+    ['delHpht', 'delHpl']
+  ];
+
+  function toIsoDate(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (!m) return '';
+    const [, a, b, y] = m;
+    const day = Number(a) > 12 ? a : b;
+    const month = Number(a) > 12 ? b : a;
+    return `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+
+  function calcHplFromHpht(iso) {
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return '';
+    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    dt.setUTCDate(dt.getUTCDate() + 280);
+    return dt.toISOString().slice(0, 10);
+  }
+
+  function syncHphtHpl() {
+    const raw = JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}');
+    const key = raw.activeMchKey;
+    const rec = key ? raw.mchPatients?.[key] : null;
+    const last = Array.isArray(rec?.history) && rec.history.length ? rec.history.at(-1) : {};
+    const snap = { ...(rec?.mchFields || {}), ...(last?.mchFields || {}) };
+
+    DATE_PAIRS.forEach(([hphtId, hplId]) => {
+      const hphtEl = document.getElementById(hphtId);
+      const hplEl = document.getElementById(hplId);
+      if (!hphtEl) return;
+
+      const savedHpht = toIsoDate(snap[hphtId] || hphtEl.value);
+      if (savedHpht && hphtEl.value !== savedHpht) {
+        hphtEl.value = savedHpht;
+        hphtEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      if (hplEl) {
+        const savedHpl = toIsoDate(snap[hplId] || hplEl.value) || (savedHpht ? calcHplFromHpht(savedHpht) : '');
+        if (savedHpl && hplEl.value !== savedHpl) {
+          hplEl.value = savedHpl;
+          hplEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    });
+
+    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('button, [role="button"], tr, li, [data-mch-key], #btnOpenPatientList')) {
+      [200, 450, 850].forEach((ms) => setTimeout(syncHphtHpl, ms));
+    }
+  }, true);
+
+  document.addEventListener('change', (e) => {
+    if (e.target && ['ancHpht', 'delHpht'].includes(e.target.id)) {
+      const iso = toIsoDate(e.target.value);
+      const hplId = e.target.id === 'ancHpht' ? 'ancHpl' : 'delHpl';
+      const hplEl = document.getElementById(hplId);
+      if (iso && hplEl && !hplEl.value) {
+        hplEl.value = calcHplFromHpht(iso);
+        hplEl.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+    }
+  }, true);
+
+  setTimeout(syncHphtHpl, 500);
+})();
+</script>
 </body>
 </html>
