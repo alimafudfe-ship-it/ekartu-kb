@@ -7818,7 +7818,10 @@ async function captureMchCardCanvas() {
   window.addEventListener('DOMContentLoaded', () => setTimeout(restoreMchLatestHistory, 200));
 })();
 </script>
+
+
 <script>
+
 (() => {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
   const form = document.getElementById('mchExamForm');
@@ -7837,7 +7840,34 @@ async function captureMchCardCanvas() {
     'babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya',
     'mchTglKembali','mchNominal'
   ];
+function pushVisitHistory(rec, newVisit) {
+  rec.history = Array.isArray(rec.history) ? rec.history : [];
 
+  // Cegah duplikat klik ganda persis di detik/payload yang sama
+  const last = rec.history[rec.history.length - 1];
+  const isExactDoubleClick =
+    last &&
+    last.tanggalPeriksa === newVisit.tanggalPeriksa &&
+    last.layanan === newVisit.layanan &&
+    last.td === newVisit.td &&
+    last.bb === newVisit.bb &&
+    last.biaya === newVisit.biaya &&
+    Math.abs((newVisit.savedAt || Date.now()) - (last.savedAt || 0)) < 3000;
+
+  if (isExactDoubleClick) {
+    rec.history[rec.history.length - 1] = { ...last, ...newVisit };
+    return rec.history;
+  }
+
+  // Kunjungan baru atau kunjungan ulang di hari/sesi berbeda -> TETAP PUSH
+  rec.history.push({
+    ...newVisit,
+    id: newVisit.id || ('visit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    savedAt: Date.now()
+  });
+
+  return rec.history;
+}
   const slug = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
 
   const snapshotNow = () => {
