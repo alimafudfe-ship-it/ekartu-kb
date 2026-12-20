@@ -7921,7 +7921,7 @@ window.startNewPatientForm = function startNewPatientForm() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
     } catch {}
   };
-  
+
 let isSaving = false;
 let snapshotTimers = [];
 
@@ -8248,6 +8248,185 @@ form.addEventListener('click', (e) => {
       }, 40);
     }, true);
   }
+})();
+</script>
+<script>
+(() => {
+  const MCH_LABELS = {
+    anc: 'Pemeriksaan Kehamilan (ANC)',
+    delivery: 'Persalinan Normal',
+    pnc: 'Perawatan Nifas & Menyusui',
+    baby: 'Perawatan Kehamilan dan Bayi'
+  };
+
+  function readAppState() {
+    try {
+      return JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeAppState(next) {
+    localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(next));
+  }
+
+  function fmtDmy(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || '-');
+  }
+
+  function fmtRp(n) {
+    return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+  }
+
+  // 1. Render Kartu Digital + SEMUA Riwayat Bumil (tidak hanya terbaru)
+  function renderMchDigitalCard() {
+    const app = readAppState();
+    const store = app.mchPatients && typeof app.mchPatients === 'object' ? app.mchPatients : {};
+    const activeKey = app.activeMchKey && store[app.activeMchKey]
+      ? app.activeMchKey
+      : Object.keys(store)[0];
+    const patient = activeKey ? store[activeKey] : null;
+
+    const bidan = app.bidan || {};
+    const setText = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = v;
+    };
+
+    setText('mchCardBidanNama', bidan.nama || 'Praktik Bidan');
+    setText('mchCardBidanAlamat', (bidan.alamat || '').replace(/\n+/g, ', ') || '...');
+    setText('mchCardBidanWa', bidan.wa ? `WA/Telp: ${bidan.wa}` : '...');
+
+    const tbody = document.getElementById('mchCardHistoryList');
+    const mobileList = document.getElementById('mchCardHistoryMobileList');
+    const countBadge = document.getElementById('mchCardHistoryCount');
+    const subtitle = document.getElementById('mchHistoryManageSubtitle');
+
+    if (!patient) {
+      if (countBadge) countBadge.textContent = '0 Kunjungan';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td></tr>';
+      if (mobileList) mobileList.innerHTML = '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
+      return;
+    }
+
+    setText('mchCardNamaIbu', patient.namaIbu || patient.nama || '...');
+    setText('mchCardNamaSuami', patient.namaSuami || patient.suami || '...');
+    setText('mchCardWa', patient.wa || '...');
+
+    const history = Array.isArray(patient.history) ? patient.history : [];
+    const sorted = history
+      .map((item, idx) => ({ item, idx }))
+      .sort((a, b) => String(a.item?.tanggal || '').localeCompare(String(b.item?.tanggal || '')) || a.idx - b.idx);
+
+    const latest = sorted[sorted.length - 1]?.item || {};
+    setText('mchCardTglPeriksa', fmtDmy(latest.tanggal));
+    setText('mchCardTglKembali', fmtDmy(latest.kembali));
+
+    const nomWrap = document.getElementById('mchCardNominalWrap');
+    if (nomWrap) {
+      nomWrap.classList.toggle('hidden', !(Number(latest.nominal) > 0));
+      setText('mchCardNominal', fmtRp(latest.nominal));
+    }
+
+    if (countBadge) countBadge.textContent = `${sorted.length} Kunjungan`;
+    if (subtitle) subtitle.textContent = `Riwayat ${patient.namaIbu || patient.nama || 'Pasien'} (semua kunjungan tersimpan)`;
+
+    if (!sorted.length) {
+      if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td></tr>';
+      if (mobileList) mobileList.innerHTML = '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
+      return;
+    }
+
+    if (tbody) {
+      tbody.innerHTML = sorted.map(({ item }, i) => `
+        <tr class="hover:bg-pink-50/40">
+          <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">#${i + 1} ${fmtDmy(item.tanggal)}</td>
+          <td class="py-2 px-3 text-slate-700 font-semibold">${item.layanan || item.jenisKb || '-'}</td>
+          <td class="py-2 px-3 text-slate-600">TD ${item.tensi || '-'} • BB ${item.bb || '-'} kg</td>
+          <td class="py-2 px-3 font-extrabold text-kbPinkDark whitespace-nowrap">${fmtDmy(item.kembali)}</td>
+          <td class="py-2 px-3 font-bold text-emerald-700 text-right whitespace-nowrap">${fmtRp(item.nominal)}</td>
+        </tr>
+      `).join('');
+    }
+
+    if (mobileList) {
+      mobileList.innerHTML = sorted.map(({ item }, i) => `
+        <div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs space-y-1">
+          <div class="flex items-center justify-between font-extrabold text-slate-800">
+            <span>#${i + 1} • ${fmtDmy(item.tanggal)}</span>
+            <span class="text-emerald-700">${fmtRp(item.nominal)}</span>
+          </div>
+          <div class="text-slate-700 font-semibold">${item.layanan || item.jenisKb || '-'}</div>
+          <div class="text-slate-500">TD ${item.tensi || '-'} • BB ${item.bb || '-'} kg • Kembali: <strong class="text-kbPinkDark">${fmtDmy(item.kembali)}</strong></div>
+        </div>
+      `).join('');
+    }
+
+    const waPreview = document.getElementById('mchWaPreviewText');
+    if (waPreview && typeof getMchSummaryText === 'function') {
+      waPreview.textContent = getMchSummaryText();
+    }
+  }
+
+  // 2. Saat data Bumil dipanggil dari Data Pasien, isi form + render ulang riwayatnya
+  const origApplyMch = window.applyPatientToMchForm;
+  window.applyPatientToMchForm = function (key, patientObj) {
+    if (typeof origApplyMch === 'function') origApplyMch(key, patientObj);
+    const app = readAppState();
+    app.activeMchKey = key;
+    writeAppState(app);
+    const p = patientObj || app.mchPatients?.[key];
+    const latest = Array.isArray(p?.history) ? p.history[p.history.length - 1] : null;
+    if (latest) {
+      const tglEl = document.getElementById('mchTglPeriksa');
+      const kemEl = document.getElementById('mchTglKembali');
+      const nomEl = document.getElementById('mchNominal');
+      if (tglEl && latest.tanggal) tglEl.value = latest.tanggal;
+      if (kemEl && latest.kembali) kemEl.value = latest.kembali;
+      if (nomEl && latest.nominal !== undefined) nomEl.value = latest.nominal;
+    }
+    renderMchDigitalCard();
+  };
+
+  // 3. Reset activeMchKey saat tambah pasien Bumil baru
+  const origTambahBumil = window.tambahPasienBumil;
+  window.tambahPasienBumil = function () {
+    const app = readAppState();
+    app.activeMchKey = '';
+    writeAppState(app);
+    if (typeof origTambahBumil === 'function') origTambahBumil();
+    renderMchDigitalCard();
+  };
+
+  // 4. Pastikan riwayat KB di tab-preview juga menampilkan semua baris (terlama -> terbaru)
+  const origRenderCardAndWa = window.renderCardAndWa;
+  if (typeof origRenderCardAndWa === 'function') {
+    window.renderCardAndWa = function () {
+      origRenderCardAndWa();
+      const app = readAppState();
+      const p = app.patients?.[app.activePreset] || Object.values(app.patients || {})[0];
+      const body = document.getElementById('cardHistoryBody');
+      if (p && body && Array.isArray(p.history)) {
+        const sorted = p.history
+          .map((item, idx) => ({ item, idx }))
+          .sort((a, b) => String(a.item?.tanggal || '').localeCompare(String(b.item?.tanggal || '')) || a.idx - b.idx);
+        body.innerHTML = sorted.map(({ item }) => `
+          <tr class="even:bg-pink-50/50">
+            <td class="py-2 px-1 border-r border-pink-200 w-[29%] whitespace-nowrap align-middle">${fmtDmy(item.tanggal)}</td>
+            <td class="py-2 px-1 border-r border-pink-200 w-[20%] whitespace-nowrap align-middle">${item.tensi || '-'}</td>
+            <td class="py-2 px-1 border-r border-pink-200 w-[19%] whitespace-nowrap align-middle">${item.bb || '-'} kg</td>
+            <td class="history-return-cell py-2 px-1 font-bold text-kbPinkDark w-[32%] whitespace-nowrap align-middle">${fmtDmy(item.kembali)}</td>
+          </tr>
+        `).join('');
+      }
+    };
+  }
+
+  window.renderMchDigitalCard = renderMchDigitalCard;
+  document.addEventListener('DOMContentLoaded', renderMchDigitalCard);
+  document.getElementById('mchExamForm')?.addEventListener('submit', () => setTimeout(renderMchDigitalCard, 50));
 })();
 </script>
 </body>
