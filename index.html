@@ -8626,5 +8626,23 @@ window.addDaysToLocalIso = resolvedAddDays;
   }
 })();
 </script>
+<script>
+(() => {
+  const clean = (v) => String(v || '').replace(/^IBU-/i, '').trim();
+  const syncReg = () => {
+    const reg = clean(document.getElementById('mchNoRegIbu')?.value);
+    if (!reg) return;
+    document.querySelectorAll('tr, li, p, div, pre').forEach((el) => {
+      if (el.children.length > 2) return;
+      const t = el.textContent || '';
+      if (/No\.?\s*Reg\s*ANC/i.test(t) && /(\.\.\.|…|IBU-)/i.test(t)) {
+        el.textContent = t.replace(/(No\.?\s*Reg\s*ANC\s*:?\s*)(\.\.\.|…|IBU-[^\s\n<]+)/i, `$1${reg}`);
+      }
+    });
+  };
+  ['input', 'change', 'click'].forEach((ev) => document.addEventListener(ev, () => setTimeout(syncReg, 60), true));
+  window.addEventListener('load', () => setTimeout(syncReg, 120));
+})();
+</script>
 </body>
 </html>
