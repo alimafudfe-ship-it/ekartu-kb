@@ -7219,7 +7219,36 @@ async function captureMchCardCanvas() {
     renderMchDigitalCard();
   }
 })();
-// clearKbFormOnRefresh dihapus agar data form KB tetap tersimpan saat refresh.
+populateProfileForm();
+      renderCardAndWa();
+      if (typeof renderMchDigitalCard === 'function') {
+        renderMchDigitalCard();
+      }
+
+      // TEMPEL DI SINI
+      const regAncVal = (
+        document.getElementById('noRegAnc')?.value ||
+        document.getElementById('mchNoReg')?.value ||
+        document.getElementById('noRegIbu')?.value ||
+        ''
+      ).trim();
+
+      if (regAncVal) {
+        const cardEl = document.getElementById('mchDigitalCard') || document.querySelector('[id*="mch"][id*="Card"]');
+        if (cardEl) {
+          cardEl.innerHTML = cardEl.innerHTML.replace(
+            /(No\.\s*Reg\s*ANC\s*<\/[^>]+>\s*:\s*<[^>]+>)(?:\.{2,}|-|—|\s*)(?=<)/gi,
+            `$1${regAncVal}`
+          );
+        }
+        const waEl = document.getElementById('mchWaPreview') || document.querySelector('[id*="waPreview"], [data-wa-preview]');
+        if (waEl) {
+          waEl.textContent = waEl.textContent.replace(
+            /(No\.\s*Reg\s*ANC:\s*)(?:\.{2,}|-|—|\s*)+/gi,
+            `$1${regAncVal}`
+          );
+        }
+      }
 
 </script>
 <script>
