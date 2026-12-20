@@ -6493,6 +6493,7 @@ window.tambahPasienBumil = tambahPasienBumil;
       badge: 'KARTU PEMERIKSAAN KEHAMILAN (ANC)',
       waTitle: 'PEMERIKSAAN KEHAMILAN (ANC)',
       fields: {
+        mchNoRegIbu: 'No. Reg.',
         ancNoReg: 'No. Reg ANC',
         ancUmur: 'Umur Ibu',
         ancTb: 'Tinggi Badan',
@@ -6520,6 +6521,7 @@ window.tambahPasienBumil = tambahPasienBumil;
       badge: 'KARTU PERSALINAN NORMAL',
       waTitle: 'PERSALINAN NORMAL',
       fields: {
+        mchNoRegIbu: 'No. Reg.',
         delUmurPasutri: 'Umur Pasutri',
         delGpa: 'GPA',
         delHpht: 'HPHT',
@@ -6540,6 +6542,7 @@ window.tambahPasienBumil = tambahPasienBumil;
       badge: 'KARTU PERAWATAN NIFAS & MENYUSUI',
       waTitle: 'PERAWATAN NIFAS & MENYUSUI',
       fields: {
+        mchNoRegIbu: 'No. Reg.',
         pncKunjungan: 'Kunjungan Nifas',
         pncKeluhan: 'Keluhan / Skrining',
         pncTtv: 'TTV Ibu',
@@ -6557,6 +6560,7 @@ window.tambahPasienBumil = tambahPasienBumil;
       badge: 'KARTU PERAWATAN BAYI',
       waTitle: 'PERAWATAN BAYI',
       fields: {
+        mchNoRegIbu: 'No. Reg.'
         babyNoReg: 'No. Reg Bayi',
         babyNama: 'Nama Bayi',
         babyKnKe: 'Kunjungan Bayi',
@@ -8629,21 +8633,29 @@ window.addDaysToLocalIso = resolvedAddDays;
 <script>
 (() => {
   const clean = (v) => String(v || '').replace(/^IBU-/i, '').trim();
-  const syncReg = () => {
+  const syncDeliveryReg = () => {
     const reg = clean(document.getElementById('mchNoRegIbu')?.value);
     if (!reg) return;
-    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const scope = document.getElementById('mchPanel-delivery') || document.body;
+    const list = scope.querySelector('[class*="rincian"]');
+    if (list && !list.querySelector('[data-sync-reg]') && !/No\.\s*Reg/i.test(list.textContent || '')) {
+      const row = document.createElement('div');
+      row.dataset.syncReg = '1';
+      row.textContent = `No. Reg : ${reg}`;
+      list.prepend(row);
+    }
+    const w = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
       const p = n.parentElement;
       if (!p || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.tagName)) continue;
-      if (/No\.?\s*Reg\s*ANC/i.test(p.textContent || '') && /(\.\.\.|…|IBU-)/.test(n.nodeValue || '')) {
-        n.nodeValue = n.nodeValue.replace(/(\.\.\.|…|IBU-[^\s\n]+)/i, reg);
+      if (/\*PERSALINAN NORMAL\*/i.test(n.nodeValue || '') && !/No\.\s*Reg/i.test(p.textContent || '')) {
+        n.nodeValue = n.nodeValue.replace(/(\*PERSALINAN NORMAL\*[^\n]*\n)/i, `$1• No. Reg: ${reg}\n`);
       }
     }
   };
-  ['input', 'change', 'click'].forEach((ev) => document.addEventListener(ev, () => setTimeout(syncReg, 80), true));
-  window.addEventListener('load', () => setTimeout(syncReg, 150));
+  ['input', 'change', 'click'].forEach((ev) => document.addEventListener(ev, () => setTimeout(syncDeliveryReg, 120), true));
+  window.addEventListener('load', () => setTimeout(syncDeliveryReg, 200));
 })();
 </script>
 </body>
