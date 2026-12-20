@@ -8564,5 +8564,65 @@ window.addDaysToLocalIso = resolvedAddDays;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
   else bind();
 </script>
+<script id="ekartu-custom-logo-patch">
+(() => {
+  const STORAGE_KEY = 'ekartu_kb_custom_logo_v1';
+  const DEFAULT_LOGO = './assets/icon.svg';
+
+  function apply(src) {
+    const url = src || DEFAULT_LOGO;
+    document.querySelectorAll('[data-brand-logo]').forEach((el) => {
+      if (el.tagName === 'IMG') el.src = url;
+    });
+    const icon = document.querySelector('link[rel="icon"]');
+    if (icon) icon.href = url;
+  }
+
+  function fromFile(file, maxSize = 256) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          const out = canvas.toDataURL('image/png', 0.9);
+          localStorage.setItem(STORAGE_KEY, out);
+          apply(out);
+        } catch (_) {
+          apply(String(reader.result || ''));
+        }
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function reset() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    apply(DEFAULT_LOGO);
+  }
+
+  window.EkartuLogo = { apply, fromFile, reset };
+
+  const boot = () => {
+    let saved = '';
+    try { saved = localStorage.getItem(STORAGE_KEY) || ''; } catch (_) {}
+    apply(saved || DEFAULT_LOGO);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
+</script>
 </body>
 </html>
