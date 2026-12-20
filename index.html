@@ -8429,5 +8429,92 @@ form.addEventListener('click', (e) => {
   document.getElementById('mchExamForm')?.addEventListener('submit', () => setTimeout(renderMchDigitalCard, 50));
 })();
 </script>
+<script>
+(() => {
+  const form = document.getElementById('mchExamForm');
+  if (!form) return;
+
+  function notify(msg, isError = false) {
+    let el = document.getElementById('mchSaveToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'mchSaveToast';
+      el.className = 'fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-xs font-bold text-white shadow-lg';
+      document.body.appendChild(el);
+    }
+    el.style.background = isError ? '#be123c' : '#0f766e';
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+  }
+
+  // Fallback simpan langsung ke localStorage jika handler utama belum/gagal jalan
+  function fallbackSaveMch() {
+    const KEY = 'ekartu_kb_app_v14';
+    const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+    state.mchPatients = state.mchPatients || {};
+
+    const val = (id) => (document.getElementById(id)?.value || '').trim();
+    const namaIbu = val('mchNamaIbu') || 'Pasien Bumil';
+    const namaSuami = val('mchNamaSuami');
+    const wa = val('mchWa');
+    const tanggal = val('mchTglPeriksa') || new Date().toISOString().slice(0, 10);
+    const kembali = val('mchTglKembali');
+    const nominal = Number(val('mchNominal') || 0);
+
+    const key = state.activeMchKey && state.mchPatients[state.activeMchKey]
+      ? state.activeMchKey
+      : namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('bumil_' + Date.now());
+
+    const existing = state.mchPatients[key] || { namaIbu, namaSuami, wa, history: [] };
+    existing.namaIbu = namaIbu;
+    existing.namaSuami = namaSuami || existing.namaSuami || '';
+    existing.wa = wa || existing.wa || '';
+    existing.history = Array.isArray(existing.history) ? existing.history : [];
+
+    existing.history.push({
+      tanggal,
+      kembali,
+      nominal,
+      tensi: val('mchTensi'),
+      bb: val('mchBb'),
+      tfu: val('mchTfu'),
+      djj: val('mchDjj'),
+      layanan: 'Pemeriksaan Kehamilan (ANC)'
+    });
+
+    state.mchPatients[key] = existing;
+    state.activeMchKey = key;
+    localStorage.setItem(KEY, JSON.stringify(state));
+
+    if (typeof window.renderMchDigitalCard === 'function') window.renderMchDigitalCard();
+    if (typeof window.renderPatientHistoryManager === 'function') window.renderPatientHistoryManager();
+    notify(`Tersimpan (${existing.history.length} kunjungan) untuk ${namaIbu}`);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    try {
+      if (typeof window.handleMchFormSubmit === 'function') {
+        const before = JSON.stringify(JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}').mchPatients || {});
+        window.handleMchFormSubmit(e);
+        const after = JSON.stringify(JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}').mchPatients || {});
+        if (before === after) {
+          fallbackSaveMch();
+        } else {
+          if (typeof window.renderMchDigitalCard === 'function') window.renderMchDigitalCard();
+          notify('Data Bumil berhasil disimpan & riwayat diperbarui.');
+        }
+      } else {
+        fallbackSaveMch();
+      }
+    } catch (err) {
+      console.error('MCH save error:', err);
+      fallbackSaveMch();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
