@@ -6165,9 +6165,10 @@ function escapeHtml(str) {
 
     setTxt('mchCardBidanNama', bidan.nama || 'Praktik Bidan');
     const addrEl = document.getElementById('mchCardBidanAlamat');
-    if (addrEl) {
-      const addr = String(bidan.alamat || '').trim();
-      addrEl.innerHTML = addr ? escapeHtml(addr).replace(/\n/g, '<br />') : '...';
+if (addrEl) {
+      const safeAddr = String(bidan.alamat || '...')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      addrEl.innerHTML = safeAddr.replace(/\n/g, '<br />');
     }
     setTxt('mchCardBidanWa', bidan.wa ? `WA/Telp: ${bidan.wa}` : '...');
     setTxt('mchCardBadgeTitle', (window.MCH_SERVICE_LABELS && (MCH_SERVICE_LABELS[subKey] || MCH_SERVICE_LABELS.anc)) || 'Kartu Bumil & Persalinan');
@@ -6256,27 +6257,25 @@ function escapeHtml(str) {
         : '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
     }
 
-    // Pratinjau WA MCH (dengan fallback agar tidak pernah kosong)
+// Pratinjau WA MCH (pakai sumber yang sama dengan kartu)
     const waPreview = document.getElementById('mchWaPreviewText');
     if (waPreview) {
-      const customMsg = (typeof window.getMchSummaryText === 'function')
+      const fromFn = (typeof window.getMchSummaryText === 'function')
         ? String(window.getMchSummaryText() || '').trim()
         : '';
-      const rincianLine = activeItems.slice(0, 5).map((it) => `- ${it.lbl}: ${it.val}`).join('\n');
-      waPreview.textContent = customMsg || [
+      const rincian = (listEl ? Array.from(listEl.children).map((row) => row.textContent.trim()).filter(Boolean) : []);
+      waPreview.textContent = fromFn || [
         `*${bidan.nama || 'Praktik Bidan'}*`,
-        `Ringkasan Bumil & Persalinan`,
         `Nama Ibu: ${namaIbu || '-'}`,
         `Nama Suami: ${namaSuami || '-'}`,
         `No. WA: ${wa || '-'}`,
         `Tanggal Periksa: ${fmtDmy(tglPeriksa)}`,
         `Jadwal Kembali: ${fmtDmy(tglKembali)}`,
-        rincianLine ? `\nRincian:\n${rincianLine}` : ''
-      ].filter(Boolean).join('\n');
+        ...rincian.slice(0, 6)
+      ].join('\n');
     }
 
-    if (typeof applyMchLogoUi === 'function') applyMchLogoUi();
-  }
+    if (typeof applyMchLogoUi === 'function') applyMchLogoUi();  }
 
   function tambahPasienBumil() {
     if (window.__ekartuState) window.__ekartuState.activeMchKey = '';
