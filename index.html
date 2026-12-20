@@ -237,22 +237,7 @@ main button[class*="from-kbMagenta"][class*="to-rose-500"] *,
   opacity: 1 !important;
   visibility: visible !important;
 }
-/* Perbaiki tombol "Simpan Data" (gradient + teks putih agar tidak terbalik jadi putih/biru) */
-main button[class*="from-kbMagenta"][class*="to-rose-500"],
-#pillar-persalinan-wrapper button[class*="from-kbMagenta"][class*="to-rose-500"] {
-  background: linear-gradient(90deg, var(--app-accent, #2b4c9b), var(--app-accent-dark, #1e3a8a)) !important;
-  background-color: var(--app-accent, #2b4c9b) !important;
-  color: #ffffff !important;
-  border-color: transparent !important;
-}
 
-main button[class*="from-kbMagenta"][class*="to-rose-500"] *,
-#pillar-persalinan-wrapper button[class*="from-kbMagenta"][class*="to-rose-500"] * {
-  color: #ffffff !important;
-  fill: currentColor !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
 /* Kontras badge jumlah kunjungan (#mchCardHistoryCount) agar tetap terbaca di semua tema */
 #mchCardHistoryCount,
 #patientHistoryManageCard #mchCardHistoryCount,
@@ -2669,6 +2654,7 @@ const DEFAULT_STATE = {
     };
 
     let state = loadState();
+    window.__ekartuState = state;
     let isCreatingNewPatient = false;
     let selectedPlanId = 'yearly';
     let verifiedLicenseCache = null;
@@ -6090,2431 +6076,312 @@ window.sendReferralWa = sendReferralWa;
     }
   })();
   </script>
-  <script>
-function tambahPasienBumil() {
-  const wrapper = document.getElementById('pillar-persalinan-wrapper');
-  if (!wrapper) {
-    alert('Bagian form Persalinan tidak ditemukan.');
-    return;
-  }
-
-  const todayIso = new Date().toISOString().split('T')[0];
-  wrapper.querySelectorAll('input, select, textarea').forEach((el) => {
-    if (el.type === 'hidden') return;
-    if (el.type === 'date') {
-      el.value = todayIso;
-    } else if (el.tagName === 'SELECT') {
-      el.selectedIndex = 0;
-    } else {
-      el.value = '';
-    }
-  });
-
-  const firstInput = wrapper.querySelector('input:not([type="hidden"])');
-  if (firstInput) firstInput.focus();
-}
-window.tambahPasienBumil = tambahPasienBumil;
-</script>
-<script>
-(() => {
-  const MCH_FIELD_LABELS = {
-    ancNoReg: 'No. Reg ANC',
-    ancUmur: 'Umur Ibu',
-    ancTb: 'Tinggi Badan',
-    ancLila: 'LiLA',
-    ancAlamatDesa: 'Alamat / Desa',
-    ancPosyandu: 'Posyandu',
-    ancKeluhan: 'Keluhan ANC',
-    ancGpa: 'GPA',
-    ancHpht: 'HPHT',
-    ancHpl: 'HPL',
-    ancUk: 'Usia Kehamilan',
-    ancRiwayatObstetri: 'Riwayat Obstetri',
-    ancRiwayatKb: 'Riwayat KB',
-    ancTensi: 'TD (ANC)',
-    ancBb: 'BB (ANC)',
-    ancTfu: 'TFU (ANC)',
-    ancDjj: 'DJJ',
-    ancLabKhusus: 'Lab / Khusus',
-    ancEdukasi: 'Edukasi ANC',
-    ancResikoTinggi: 'Risiko Tinggi',
-    delUmurPasutri: 'Umur Pasutri',
-    delGpa: 'GPA Persalinan',
-    delHpht: 'HPHT Persalinan',
-    delHpl: 'HPL Persalinan',
-    delScore: 'Skor Risiko',
-    delTfu: 'TFU Persalinan',
-    delAlamat: 'Alamat Persalinan',
-    delJamLahir: 'Jam Lahir',
-    delJkBayi: 'JK Bayi',
-    delBbBayi: 'BB Bayi',
-    delPbBayi: 'PB Bayi',
-    delTerapi: 'Terapi Persalinan',
-    delKondisiIbu: 'Kondisi Ibu & Bayi',
-    pncKunjungan: 'Kunjungan Nifas',
-    pncKeluhan: 'Keluhan Nifas',
-    pncTtv: 'TTV Nifas',
-    pncLaktasi: 'Laktasi / ASI',
-    pncPayudara: 'Payudara',
-    pncAbdomen: 'Abdomen / TFU',
-    pncGenetalia: 'Genetalia / Lochea',
-    pncEliminasi: 'Eliminasi',
-    pncAssessment: 'Assessment Nifas',
-    pncCatatan: 'Catatan Nifas',
-    babyNoReg: 'No. Reg Bayi',
-    babyNama: 'Nama Bayi',
-    babyKnKe: 'Kunjungan Bayi',
-    babyLahirInfo: 'Info Lahir Bayi',
-    babyBb: 'BB Bayi',
-    babyPb: 'PB Bayi',
-    babyLk: 'LK Bayi',
-    babyVital: 'Vital Bayi',
-    babyTaliPusat: 'Tali Pusat & ASI',
-    babyImunisasi: 'Imunisasi Bayi',
-    babyCatatan: 'Catatan Bayi',
-    babyTandaBahaya: 'Tanda Bahaya Bayi',
-    mchTglKembali: 'Jadwal Kembali',
-    mchNominal: 'Biaya / Tarif'
-  };
-
-  function getActiveMchValues() {
-    const filled = [];
-    for (const [id, label] of Object.entries(MCH_FIELD_LABELS)) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      const val = (el.value || '').trim();
-      if (!val || val === '-') continue;
-      filled.push({ id, label, value: val });
-    }
-    return filled;
-  }
-
-  function isMchContextActive() {
-    const wrapper = document.getElementById('pillar-persalinan-wrapper');
-    if (wrapper && !wrapper.classList.contains('hidden') && wrapper.offsetParent !== null) {
-      return true;
-    }
-
-    const namaInput = (document.getElementById('mchNamaIbu')?.value || '').trim();
-    if (namaInput) return true;
-
-    const raw = localStorage.getItem('ekartu_kb_app_v14');
-    if (!raw) return false;
-    try {
-      const state = JSON.parse(raw);
-      const p = state.activePreset && state.patients ? state.patients[state.activePreset] : null;
-      const textCheck = `${p?.jenisKb || ''} ${(p?.history || []).map(h => h.jenisKb || '').join(' ')}`;
-      return /kehamilan|anc|persalinan|bersalin|nifas|pnc|bayi|kia|bumil/i.test(textCheck);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function setNamaRowLabel(isMch) {
-    const rows = document.querySelectorAll('#digitalCardCapture [data-capture-bio-row="true"]');
-    rows.forEach(row => {
-      const firstSpan = row.querySelector('span');
-      if (!firstSpan) return;
-      const txt = firstSpan.textContent.trim();
-      if (txt === 'Nama Akseptor' || txt === 'Nama Ibu') {
-        firstSpan.textContent = isMch ? 'Nama Ibu' : 'Nama Akseptor';
-      }
-    });
-  }
-
-  function syncDynamicMchCard() {
-    const dynamicBox = document.getElementById('cardMchDynamicFields');
-    if (!dynamicBox) return;
-
-    const mchActive = isMchContextActive();
-    setNamaRowLabel(mchActive);
-
-    const extraFields = getActiveMchValues();
-    const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim();
-    const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim();
-    const waIbu = (document.getElementById('mchWa')?.value || '').trim();
-    const alamatMch = (document.getElementById('ancAlamatDesa')?.value || document.getElementById('delAlamat')?.value || '').trim();
-
-    const pillTexts = [...document.querySelectorAll('#digitalCardCapture [data-capture-pill-text="true"]')];
-    const titlePill = pillTexts.find(el => /KARTU AKSEPTOR KB|KARTU BUMIL|KARTU PERSALINAN|KARTU NIFAS|KARTU BAYI/i.test(el.textContent));
-    const historyTitle = document.getElementById('cardHistoryTitle');
-    const waFileEl = document.getElementById('waAttachmentFileName');
-
-    if (mchActive) {
-      if (namaIbu && document.getElementById('cardPasienNama')) {
-        document.getElementById('cardPasienNama').textContent = namaIbu;
-      }
-      if (namaSuami && document.getElementById('cardPasienSuami')) {
-        document.getElementById('cardPasienSuami').textContent = namaSuami;
-      }
-      if (alamatMch && document.getElementById('cardPasienAlamat')) {
-        document.getElementById('cardPasienAlamat').textContent = alamatMch;
-      }
-      if (waIbu && document.getElementById('waRecipientLabel')) {
-        document.getElementById('waRecipientLabel').textContent = `Tujuan: ${waIbu}`;
-      }
-
-      const hasDelivery = extraFields.some(f => f.id.startsWith('del'));
-      const hasPnc = extraFields.some(f => f.id.startsWith('pnc'));
-      const hasBaby = extraFields.some(f => f.id.startsWith('baby'));
-
-      let cardBadge = 'KARTU BUMIL & KIA';
-      if (hasDelivery) cardBadge = 'KARTU PERSALINAN & KIA';
-      else if (hasPnc) cardBadge = 'KARTU NIFAS (PNC) & KIA';
-      else if (hasBaby) cardBadge = 'KARTU BAYI & KIA';
-
-      if (titlePill) titlePill.textContent = cardBadge;
-      if (historyTitle) historyTitle.textContent = 'Riwayat Kunjungan & Layanan';
-      if (waFileEl) waFileEl.textContent = 'Kartu_Bumil_Persalinan_Pasien.jpg';
-
-      const shown = extraFields.slice(0, 8);
-      if (shown.length > 0) {
-        dynamicBox.classList.remove('hidden');
-        dynamicBox.innerHTML = shown.map(item => `
-          <div data-capture-bio-row="true" class="flex items-start gap-1">
-            <span class="w-22 font-bold text-slate-700 shrink-0">${item.label}</span>
-            <span class="font-bold">:</span>
-            <span class="font-semibold text-slate-800 border-b border-dotted border-slate-300 flex-1 pb-0.5 leading-snug">${item.value}</span>
-          </div>
-        `).join('');
-      } else {
-        dynamicBox.classList.add('hidden');
-        dynamicBox.innerHTML = '';
-      }
-    } else {
-      if (titlePill) titlePill.textContent = 'KARTU AKSEPTOR KB';
-      if (historyTitle) historyTitle.textContent = 'Riwayat Kunjungan KB';
-      if (waFileEl) waFileEl.textContent = 'Kartu_Akseptor_KB_Pasien.jpg';
-      dynamicBox.classList.add('hidden');
-      dynamicBox.innerHTML = '';
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', syncDynamicMchCard);
-  document.addEventListener('input', e => {
-    if (e.target && e.target.closest('#mchExamForm')) syncDynamicMchCard();
-  });
-  document.addEventListener('change', e => {
-    if (e.target && (e.target.closest('#mchExamForm') || e.target.closest('#pillar-persalinan-wrapper'))) {
-      syncDynamicMchCard();
-    }
-  });
-  document.addEventListener('click', () => {
-    setTimeout(syncDynamicMchCard, 60);
-  });
-})();
-</script>
-<script>
-(() => {
-  const SERVICE_CONFIG = {
-    anc: {
-      panelId: 'mchPanel-anc',
-      badge: 'KARTU PEMERIKSAAN KEHAMILAN (ANC)',
-      waTitle: 'PEMERIKSAAN KEHAMILAN (ANC)',
-      fields: {
-        ancNoReg: 'No. Reg ANC',
-        ancUmur: 'Umur Ibu',
-        ancTb: 'Tinggi Badan',
-        ancLila: 'LiLA',
-        ancAlamatDesa: 'Alamat / Desa',
-        ancPosyandu: 'Posyandu',
-        ancKeluhan: 'Keluhan',
-        ancGpa: 'GPA',
-        ancHpht: 'HPHT',
-        ancHpl: 'HPL',
-        ancUk: 'Usia Kehamilan',
-        ancRiwayatObstetri: 'Riwayat Obstetri',
-        ancRiwayatKb: 'Riwayat KB',
-        ancTensi: 'Tekanan Darah',
-        ancBb: 'Berat Badan',
-        ancTfu: 'TFU',
-        ancDjj: 'DJJ',
-        ancLabKhusus: 'Lab / Khusus',
-        ancEdukasi: 'Edukasi & Terapi',
-        ancResikoTinggi: 'Risiko Tinggi'
-      }
-    },
-    delivery: {
-      panelId: 'mchPanel-delivery',
-      badge: 'KARTU PERSALINAN NORMAL',
-      waTitle: 'PERSALINAN NORMAL',
-      fields: {
-        delUmurPasutri: 'Umur Pasutri',
-        delGpa: 'GPA',
-        delHpht: 'HPHT',
-        delHpl: 'HPL',
-        delScore: 'Skor Risiko',
-        delTfu: 'TFU',
-        delAlamat: 'Alamat Persalinan',
-        delJamLahir: 'Jam Lahir',
-        delJkBayi: 'Jenis Kelamin Bayi',
-        delBbBayi: 'BB Bayi Lahir',
-        delPbBayi: 'PB Bayi Lahir',
-        delTerapi: 'Terapi / Obat',
-        delKondisiIbu: 'Kondisi Ibu & Bayi'
-      }
-    },
-    pnc: {
-      panelId: 'mchPanel-pnc',
-      badge: 'KARTU PERAWATAN NIFAS & MENYUSUI',
-      waTitle: 'PERAWATAN NIFAS & MENYUSUI',
-      fields: {
-        pncKunjungan: 'Kunjungan Nifas',
-        pncKeluhan: 'Keluhan / Skrining',
-        pncTtv: 'TTV Ibu',
-        pncLaktasi: 'Laktasi & Menyusui',
-        pncPayudara: 'Kondisi Payudara',
-        pncAbdomen: 'Abdomen / TFU',
-        pncGenetalia: 'Genetalia / Lochea',
-        pncEliminasi: 'Eliminasi',
-        pncAssessment: 'Kesimpulan Nifas',
-        pncCatatan: 'Edukasi & Catatan Nifas'
-      }
-    },
-    baby: {
-      panelId: 'mchPanel-baby',
-      badge: 'KARTU PERAWATAN BAYI',
-      waTitle: 'PERAWATAN BAYI',
-      fields: {
-        babyNoReg: 'No. Reg Bayi',
-        babyNama: 'Nama Bayi',
-        babyKnKe: 'Kunjungan Bayi',
-        babyLahirInfo: 'Data Kelahiran',
-        babyBb: 'Berat Badan Bayi',
-        babyPb: 'Panjang Badan Bayi',
-        babyLk: 'Lingkar Kepala',
-        babyVital: 'Tanda Vital Bayi',
-        babyTaliPusat: 'Tali Pusat & ASI',
-        babyImunisasi: 'Imunisasi',
-        babyCatatan: 'Catatan Perawatan Bayi',
-        babyTandaBahaya: 'Tanda Bahaya / Rujukan'
-      }
-    }
-  };
-
-  const PRESET_ICONS = {
-    heart: 'fa-solid fa-heart-pulse',
-    baby: 'fa-solid fa-baby',
-    clinic: 'fa-solid fa-hospital'
-  };
-
-  let latestCardSnapshot = null;
-
-  function formatMchDateId(rawValue) {
-    const str = String(rawValue ?? '').trim();
-    if (!str || str === '-' || str === '...') return '...';
-    const parts = str.split('-').map(Number);
-    if (parts.length === 3 && !parts.some(Number.isNaN)) {
-      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-      return dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-    }
-    return str;
-  }
-
-  function getAppData() {
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      return raw ? JSON.parse(raw) : {};
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function getLogoConfig(appData) {
-    const cfg = appData?.mchCardLogo;
-    if (!cfg || typeof cfg !== 'object') {
-      return { mode: 'heart', dataUrl: '' };
-    }
-    return {
-      mode: PRESET_ICONS[cfg.mode] ? cfg.mode : 'heart',
-      dataUrl: typeof cfg.dataUrl === 'string' ? cfg.dataUrl : ''
-    };
-  }
-
-  function saveLogoConfig(cfg) {
-    const appData = getAppData();
-    appData.mchCardLogo = {
-      mode: PRESET_ICONS[cfg.mode] ? cfg.mode : 'heart',
-      dataUrl: cfg.dataUrl || ''
-    };
-    try {
-      localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(appData));
-    } catch (_) {}
-  }
-
-  function applyLogoToUi(logoCfg) {
-    const mode = PRESET_ICONS[logoCfg?.mode] ? logoCfg.mode : 'heart';
-    const dataUrl = logoCfg?.dataUrl || '';
-    const iconClass = PRESET_ICONS[mode];
-
-    const cardImg = document.getElementById('mchCardLogoImg');
-    const cardIcon = document.getElementById('mchCardLogoIcon');
-    const thumbImg = document.getElementById('mchLogoPreviewThumb');
-    const thumbBadge = document.getElementById('mchLogoDefaultBadge');
-
-    document.querySelectorAll('.mch-preset-btn').forEach((btn) => {
-      const isActive = !dataUrl && btn.dataset.logoPreset === mode;
-      btn.className = isActive
-        ? 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition'
-        : 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition';
-    });
-
-    if (dataUrl) {
-      if (cardImg) { cardImg.src = dataUrl; cardImg.classList.remove('hidden'); }
-      if (cardIcon) { cardIcon.classList.add('hidden'); }
-      if (thumbImg) { thumbImg.src = dataUrl; thumbImg.classList.remove('hidden'); }
-      if (thumbBadge) { thumbBadge.classList.add('hidden'); }
-    } else {
-      if (cardImg) { cardImg.removeAttribute('src'); cardImg.classList.add('hidden'); }
-      if (cardIcon) {
-        cardIcon.className = `${iconClass} text-2xl text-kbMagenta`;
-        cardIcon.classList.remove('hidden');
-      }
-      if (thumbImg) { thumbImg.removeAttribute('src'); thumbImg.classList.add('hidden'); }
-      if (thumbBadge) {
-        thumbBadge.innerHTML = `<i class="${iconClass}"></i>`;
-        thumbBadge.classList.remove('hidden');
-      }
-    }
-  }
-
-  function findMchPatientRecord(appData) {
-    const mchPatients = (appData.mchPatients && typeof appData.mchPatients === 'object')
-      ? appData.mchPatients
-      : ((appData.bumil && typeof appData.bumil === 'object' && !Array.isArray(appData.bumil)) ? appData.bumil : {});
-
-    if (appData.activeMchKey && mchPatients[appData.activeMchKey]) {
-      return mchPatients[appData.activeMchKey];
-    }
-
-    const entries = Object.values(mchPatients);
-    if (!entries.length) return null;
-
-    return entries.slice().sort((a, b) => {
-      const lastA = (a.history && a.history[a.history.length - 1]?.tanggal) || '';
-      const lastB = (b.history && b.history[b.history.length - 1]?.tanggal) || '';
-      return lastB.localeCompare(lastA);
-    })[0];
-  }
-
-  function getActiveServiceKey(lastHistory) {
-    for (const [key, cfg] of Object.entries(SERVICE_CONFIG)) {
-      const panel = document.getElementById(cfg.panelId);
-      if (panel && !panel.classList.contains('hidden') && panel.offsetParent !== null) {
-        return key;
-      }
-    }
-
-    const layananText = (lastHistory?.jenisKb || '').toLowerCase();
-    if (/persalinan|bersalin|delivery/.test(layananText)) return 'delivery';
-    if (/nifas|menyusui|pnc/.test(layananText)) return 'pnc';
-    if (/bayi|kn/.test(layananText)) return 'baby';
-    return 'anc';
-  }
-
-function getHistoryFallbackForField(id, lastHistory) {
-    if (!lastHistory) return '';
-    if (id === 'ancTensi' || id === 'pncTtv') {
-      return lastHistory.tensi && lastHistory.tensi !== '-' ? `${lastHistory.tensi} mmHg` : '';
-    }
-    if (id === 'ancBb' || id === 'babyBb') {
-      return lastHistory.bb && lastHistory.bb !== '-' ? `${lastHistory.bb} kg` : '';
-    }
-    return '';
-  }
-
-function renderMchCardHistory(patient, fallbackHist) {
-    const tbody = document.getElementById('mchCardHistoryList');
-    const mobileWrap = document.getElementById('mchCardHistoryMobileList');
-    const countEl = document.getElementById('mchCardHistoryCount');
-    const subtitleEl = document.getElementById('mchHistoryManageSubtitle');
-    if (!tbody && !mobileWrap) return;
-
-    const rawHist = Array.isArray(patient?.history) && patient.history.length
-      ? patient.history
-      : (fallbackHist && (fallbackHist.tanggal || fallbackHist.layanan || fallbackHist.jenisKb) ? [fallbackHist] : []);
-
-    if (countEl) countEl.textContent = `${rawHist.length} Kunjungan`;
-    if (subtitleEl) {
-      subtitleEl.textContent = patient?.nama
-        ? `Riwayat pemeriksaan untuk ${patient.nama} (semua kunjungan tersimpan)`
-        : 'Semua kunjungan Bumil & Persalinan tersimpan';
-    }
-
-    if (!rawHist.length) {
-      if (tbody) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td></tr>';
-      }
-      if (mobileWrap) {
-        mobileWrap.innerHTML = '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
-      }
-      return;
-    }
-
-    const sorted = rawHist
-      .map((item, idx) => ({ item, idx }))
-      .sort((a, b) => {
-        const tA = String(a.item?.tanggal || '');
-        const tB = String(b.item?.tanggal || '');
-        if (tA !== tB) return tA.localeCompare(tB);
-        return a.idx - b.idx;
-      });
-
-    const rows = sorted.map(({ item }, i) => {
-      const isLatest = i === sorted.length - 1;
-      const tgl = formatMchDateId(item?.tanggal || '');
-      const layanan = (item?.layanan || item?.jenisKb || 'Kunjungan').trim();
-
-      const klinisParts = [
-        item?.tensi && item.tensi !== '-' ? `TD ${item.tensi}` : '',
-        item?.uk && item.uk !== '-' ? `UK ${item.uk}` : '',
-        item?.djj && item.djj !== '-' ? `DJJ ${item.djj}` : '',
-        item?.bb && item.bb !== '-' ? `BB ${item.bb}` : '',
-        item?.catatan && item.catatan !== '-' ? item.catatan : ''
-      ].filter(Boolean);
-      const klinis = klinisParts.length ? klinisParts.join(' • ') : '-';
-
-      const kembali = item?.kembali ? formatMchDateId(item.kembali) : '-';
-      const nominal = Number(item?.nominal || 0);
-      const biaya = `Rp ${nominal.toLocaleString('id-ID')}`;
-
-      return { isLatest, tgl, layanan, klinis, kembali, biaya, num: i + 1 };
-    });
-
-    if (tbody) {
-      tbody.innerHTML = rows.map(r => `
-        <tr class="hover:bg-pink-50/40 transition">
-          <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">
-            <span class="text-[11px] text-slate-400 mr-1">#${r.num}</span>
-            ${r.tgl}
-            ${r.isLatest ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-pink-100 text-kbPinkDark text-[10px] font-extrabold">Terbaru</span>' : ''}
-          </td>
-          <td class="py-2.5 px-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${r.layanan}</td>
-          <td class="py-2.5 px-3 text-xs text-slate-700">${r.klinis}</td>
-          <td class="py-2.5 px-3 text-xs font-extrabold text-kbPinkDark whitespace-nowrap">${r.kembali}</td>
-          <td class="py-2.5 px-3 text-xs font-bold text-emerald-700 text-right whitespace-nowrap">${r.biaya}</td>
-        </tr>
-      `).join('');
-    }
-
-    if (mobileWrap) {
-      mobileWrap.innerHTML = rows.map(r => `
-        <div class="rounded-xl border ${r.isLatest ? 'border-pink-300 bg-pink-50/40' : 'border-pink-100 bg-white'} p-3 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-[11px] font-bold text-slate-400">#${r.num}</span>
-              <span class="text-xs font-extrabold text-slate-900 truncate">${r.tgl}</span>
-              ${r.isLatest ? '<span class="px-1.5 py-0.5 rounded bg-kbMagenta text-white text-[9.5px] font-extrabold shrink-0">Terbaru</span>' : ''}
-            </div>
-            <span class="px-2 py-0.5 rounded bg-pink-100 text-kbPinkDark text-[10px] font-extrabold shrink-0">${r.layanan}</span>
-          </div>
-          <div class="text-[11px] text-slate-700 leading-snug">${r.klinis}</div>
-          <div class="flex items-center justify-between gap-2 pt-1 border-t border-pink-100/70 text-[11px]">
-            <span class="font-bold text-kbPinkDark">Kembali: ${r.kembali}</span>
-            <span class="font-extrabold text-emerald-700">${r.biaya}</span>
-          </div>
-        </div>
-      `).join('');
-    }
-  }
-
-  function renderMchDigitalCard() {
-    const listEl = document.getElementById('mchCardFilledFieldsList');
-    const waPreviewEl = document.getElementById('mchWaPreviewText');
-    if (!listEl || !waPreviewEl) return;
-
-    const appData = getAppData();
-    const logoCfg = getLogoConfig(appData);
-    applyLogoToUi(logoCfg);
-
-    const bidan = appData.bidan || {};
-    const patient = findMchPatientRecord(appData);
-    const lastHist = patient && Array.isArray(patient.history) && patient.history.length
-      ? patient.history[patient.history.length - 1]
-      : {};
-
-    const serviceKey = getActiveServiceKey(lastHist);
-    const cfg = SERVICE_CONFIG[serviceKey] || SERVICE_CONFIG.anc;
-
-    const bidanNama = (bidan.nama || 'Praktik Bidan').trim();
-    const bidanAlamat = (bidan.alamat || '...').trim();
-    const bidanWa = (bidan.wa || bidan.telp || '...').trim();
-
-    if (document.getElementById('mchCardBidanNama')) {
-      document.getElementById('mchCardBidanNama').textContent = bidanNama;
-    }
-    if (document.getElementById('mchCardBidanAlamat')) {
-      document.getElementById('mchCardBidanAlamat').innerHTML = bidanAlamat.replace(/\n/g, '<br>');
-    }
-    if (document.getElementById('mchCardBidanWa')) {
-      document.getElementById('mchCardBidanWa').textContent = bidanWa && bidanWa !== '...' ? `WA/Telp: ${bidanWa}` : 'WA/Telp: ...';
-    }
-
-    const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim() || (patient?.nama || '').trim() || '...';
-    const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim() || (patient?.suami || '').trim() || '...';
-    const waPasien = (document.getElementById('mchWa')?.value || '').trim() || (patient?.wa || '').trim() || '...';
-
-    const rawTglPeriksa = (document.getElementById('mchTglPeriksa')?.value || '').trim() || (lastHist?.tanggal || '').trim();
-    const rawTglKembali = (document.getElementById('mchTglKembali')?.value || '').trim() || (lastHist?.kembali || '').trim();
-
-    const tglPeriksa = formatMchDateId(rawTglPeriksa);
-    const tglKembali = formatMchDateId(rawTglKembali);
-
-    const rawNominal = (document.getElementById('mchNominal')?.value || '').trim();
-    const histNominal = (lastHist?.nominal !== undefined && lastHist?.nominal !== null) ? String(lastHist.nominal) : '';
-    const nominal = rawNominal || histNominal;
-
-    if (document.getElementById('mchCardBadgeTitle')) {
-      document.getElementById('mchCardBadgeTitle').textContent = cfg.badge;
-    }
-    if (document.getElementById('mchCardNamaIbu')) {
-      document.getElementById('mchCardNamaIbu').textContent = namaIbu;
-    }
-    if (document.getElementById('mchCardNamaSuami')) {
-      document.getElementById('mchCardNamaSuami').textContent = namaSuami;
-    }
-    if (document.getElementById('mchCardWa')) {
-      document.getElementById('mchCardWa').textContent = waPasien;
-    }
-    if (document.getElementById('mchCardTglPeriksa')) {
-      document.getElementById('mchCardTglPeriksa').textContent = tglPeriksa;
-    }
-    if (document.getElementById('mchCardTglKembali')) {
-      document.getElementById('mchCardTglKembali').textContent = tglKembali;
-    }
-
-    const nominalWrap = document.getElementById('mchCardNominalWrap');
-    const nominalEl = document.getElementById('mchCardNominal');
-    if (nominalWrap && nominalEl) {
-      if (nominal && nominal !== '0') {
-        nominalWrap.classList.remove('hidden');
-        nominalEl.textContent = `Rp ${Number(nominal).toLocaleString('id-ID')}`;
-      } else {
-        nominalWrap.classList.add('hidden');
-        nominalEl.textContent = '...';
-      }
-    }
-
-    const serviceRows = Object.entries(cfg.fields).map(([id, label]) => {
-      const el = document.getElementById(id);
-      const rawVal = (el?.value || '').trim();
-      const fallbackVal = (!rawVal || rawVal === '-') ? getHistoryFallbackForField(id, lastHist) : rawVal;
-      const cleanedVal = String(fallbackVal ?? '').trim();
-      const finalVal = (!cleanedVal || cleanedVal === '-' || cleanedVal === '...') ? '...' : formatMchDateId(cleanedVal);
-      return { id, label, value: finalVal, isEmpty: finalVal === '...' };
-    });
-
-    latestCardSnapshot = {
-      logoCfg,
-      badge: cfg.badge,
-      waTitle: cfg.waTitle,
-      bidanNama,
-      bidanAlamat,
-      bidanWa,
-      namaIbu,
-      namaSuami,
-      waPasien,
-      tglPeriksa,
-      tglKembali,
-      nominal,
-      serviceRows
-    };
-
-    const mid = Math.ceil(serviceRows.length / 2);
-    const leftRows = serviceRows.slice(0, mid);
-    const rightRows = serviceRows.slice(mid);
-
-    const buildSubTable = (rows) => `
-      <table class="w-full table-fixed border-collapse text-[9.5px] leading-[1.3]">
-        <colgroup>
-          <col style="width: 44%;">
-          <col style="width: 5%;">
-          <col style="width: 51%;">
-        </colgroup>
-        <tbody>
-          ${rows.map((item) => `
-            <tr style="border-bottom: 1px solid #cbd5e1;" class="last:[border-bottom:none]">
-              <td class="py-[4px] pr-1 font-bold text-slate-700 align-top break-words">${item.label}</td>
-              <td class="py-[4px] text-center font-bold text-slate-500 align-top">:</td>
-              <td class="py-[4px] pl-0.5 align-top break-words ${item.isEmpty ? 'text-slate-400 font-semibold' : 'font-semibold text-slate-800'}">${item.value}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    `;
-
-    listEl.innerHTML = `
-      <div class="grid grid-cols-2 gap-1.5 items-stretch">
-        <div class="rounded-lg border border-pink-100/90 bg-pink-50/35 px-1.5 py-1 flex flex-col justify-between">${buildSubTable(leftRows)}</div>
-        <div class="rounded-lg border border-pink-100/90 bg-pink-50/35 px-1.5 py-1 flex flex-col justify-between">${buildSubTable(rightRows)}</div>
-      </div>
-    `;
-
-    const waLines = [
-      `Halo ${namaIbu}, berikut ringkasan *${cfg.waTitle}* di *${bidanNama}*:`,
-      `• Tanggal: ${tglPeriksa}`,
-      `• Suami: ${namaSuami}`,
-      ...serviceRows.map((item) => `• ${item.label}: ${item.value}`),
-      `• Jadwal Kembali: ${tglKembali}`
-    ];
-    if (nominal && nominal !== '0') {
-      waLines.push(`• Biaya: Rp ${Number(nominal).toLocaleString('id-ID')}`);
-    }
-    waLines.push('', `Lokasi: ${bidanAlamat}`, `Kontak: ${bidanWa}`);
-    waPreviewEl.textContent = waLines.join('\n');
-
-    renderMchCardHistory(patient, lastHist);
-  }
-async function captureMchCardCanvas() {
-    if (typeof renderMchDigitalCard === 'function') {
-      renderMchDigitalCard();
-    }
-    await new Promise((r) => setTimeout(r, 50));
-
-    const cardEl = document.getElementById('mchDigitalCardCapture');
-    if (!cardEl || typeof html2canvas !== 'function') {
-      throw new Error('Pustaka html2canvas atau elemen kartu tidak ditemukan.');
-    }
-
-    const computedFont = window.getComputedStyle(document.body).fontFamily || 'sans-serif';
-
-    return await html2canvas(cardEl, {
-      scale: 2,
-      useCORS: true,
-      allowTaint: true,
-      logging: false,
-      backgroundColor: '#FFF5F8',
-      onclone: (clonedDoc) => {
-          clonedDoc.querySelectorAll('[data-capture-hide="true"]').forEach((el) => el.remove());
-        try {
-          clonedDoc.body.style.fontFamily = computedFont;
-          const clonedCard = clonedDoc.getElementById('mchDigitalCardCapture');
-          if (!clonedCard) return;
-
-          clonedCard.style.width = '828px';
-          clonedCard.style.maxWidth = '828px';
-          clonedCard.style.boxSizing = 'border-box';
-
-          // Sejajarkan 2 panel utama kiri-kanan
-          const listEl = clonedCard.querySelector('#mchCardFilledFieldsList');
-          const bidanEl = clonedCard.querySelector('#mchCardBidanNama');
-          let wrapper = null;
-
-          if (listEl && bidanEl) {
-            let p = listEl.parentElement;
-            while (p && p !== clonedCard) {
-              if (p.contains(bidanEl)) {
-                wrapper = p;
-                break;
-              }
-              p = p.parentElement;
-            }
-          }
-
-          if (wrapper) {
-            wrapper.style.display = 'grid';
-            wrapper.style.gridTemplateColumns = '1fr 1fr';
-            wrapper.style.gap = '14px';
-            wrapper.style.alignItems = 'stretch';
-            Array.from(wrapper.children).forEach((child) => {
-              child.style.gridColumn = 'auto';
-              child.style.width = '100%';
-              child.style.minWidth = '0';
-              child.style.boxSizing = 'border-box';
-            });
-          }
-
-          // Cegah huruf nama bidan terpotong
-          if (bidanEl) {
-            bidanEl.style.lineHeight = '1.35';
-            bidanEl.style.overflow = 'visible';
-          }
-
-          // Ratakan teks di dalam kapsul agar pas di tengah kotaknya
-          const badgeEl = clonedCard.querySelector('#mchCardBadgeTitle');
-          if (badgeEl) {
-            badgeEl.style.display = 'flex';
-            badgeEl.style.flexDirection = 'column';
-            badgeEl.style.alignItems = 'center';
-            badgeEl.style.justifyContent = 'center';
-            badgeEl.style.lineHeight = '1.25';
-          }
-
-          // Hilangkan tulisan "Gulir bila panjang" & buka scroll agar isi tidak terpotong
-          clonedCard.querySelectorAll('*').forEach((node) => {
-            const txt = (node.textContent || '').trim().toLowerCase();
-            if (node.children.length === 0 && txt === 'gulir bila panjang') {
-              node.style.display = 'none';
-            }
-            const st = window.getComputedStyle(node);
-            if (st.overflowY === 'auto' || st.overflowY === 'scroll' || st.overflow === 'auto' || st.overflow === 'scroll') {
-              node.style.maxHeight = 'none';
-              node.style.height = 'auto';
-              node.style.overflow = 'visible';
-            }
-          });
-        } catch (_) {}
-      }
-    });
-  }
-  async function downloadMchCardAsJpeg() {
-    try {
-      const canvas = await captureMchCardCanvas();
-      const namaRaw = latestCardSnapshot?.namaIbu || document.getElementById('mchNamaIbu')?.value || 'Pasien';
-      const safeName = String(namaRaw).trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Pasien';
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-      const link = document.createElement('a');
-      link.download = `Kartu_Bumil_Persalinan_${safeName}.jpg`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (err) {
-      console.error('Gagal ekspor JPEG:', err);
-      alert('Gagal mengunduh kartu JPEG: ' + (err?.message || err));
-    }
-  }
-
-  async function printCardAsPdf() {
-    try {
-      const canvas = await captureMchCardCanvas();
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
-      const namaRaw = latestCardSnapshot?.namaIbu || document.getElementById('mchNamaIbu')?.value || 'Pasien';
-      const safeName = String(namaRaw).trim().replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Pasien';
-
-      if (jsPdfLib) {
-        const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
-        const pdf = new jsPdfLib({ orientation, unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const pageH = pdf.internal.pageSize.getHeight();
-        const margin = 12;
-        const maxW = pageW - margin * 2;
-        const maxH = pageH - margin * 2;
-        const ratio = canvas.height / canvas.width;
-
-        let renderW = maxW;
-        let renderH = renderW * ratio;
-        if (renderH > maxH) {
-          renderH = maxH;
-          renderW = renderH / ratio;
-        }
-
-        const x = (pageW - renderW) / 2;
-        const y = (pageH - renderH) / 2;
-        pdf.addImage(imgData, 'JPEG', x, y, renderW, renderH);
-        pdf.save(`Kartu_Bumil_Persalinan_${safeName}.pdf`);
-        return;
-      }
-
-      const win = window.open('', '_blank', 'width=900,height=700');
-      if (!win) return;
-      win.document.write(`
-        <html>
-        <head><title>Kartu Digital Bumil & Persalinan</title></head>
-        <body style="margin:0;padding:24px;background:#FFF5F8;display:flex;justify-content:center;align-items:center;">
-          <img src="${imgData}" style="max-width:100%;height:auto;border-radius:16px;" />
-          <script>window.onload = () => window.print();<\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
-    } catch (err) {
-      console.error('Gagal cetak/PDF:', err);
-      alert('Gagal membuat PDF kartu Bumil & Persalinan: ' + (err?.message || err));
-    }
-  }
-
-  document.addEventListener('click', (e) => {
-    const presetBtn = e.target.closest('.mch-preset-btn');
-    if (presetBtn) {
-      e.preventDefault();
-      const chosen = presetBtn.dataset.logoPreset;
-      if (PRESET_ICONS[chosen]) {
-        const cfg = { mode: chosen, dataUrl: '' };
-        saveLogoConfig(cfg);
-        applyLogoToUi(cfg);
-        renderMchDigitalCard();
-      }
-      return;
-    }
-
-    
-    if (e.target.closest('#btnMchResetLogo')) {
-      e.preventDefault();
-      const cfg = { mode: 'heart', dataUrl: '' };
-      saveLogoConfig(cfg);
-      applyLogoToUi(cfg);
-      renderMchDigitalCard();
-      return;
-    }
-
-    if (e.target.closest('#btnMchPrintPdf') || e.target.closest('#btnMchPrintPdfBottom')) {
-      e.preventDefault();
-      printCardAsPdf();
-      return;
-    }
-
-    if (e.target.closest('#btnMchDownloadJpeg') || e.target.closest('#btnMchDownloadJpegBottom')) {
-      e.preventDefault();
-      downloadMchCardAsJpeg();
-      return;
-    }
-
-// <-- TAMBAHKAN BLOK INI DI SINI -->
-    if (e.target.closest('#btnMchSendWaTop')) {
-      e.preventDefault();
-      if (typeof renderMchDigitalCard === 'function') {
-        renderMchDigitalCard();
-      }
-      if (typeof sendMchWaSummary === 'function') {
-        sendMchWaSummary();
-      }
-      return;
-    }    
-
-    if (e.target.closest('#btnMchCopyCardWa')) {
-      e.preventDefault();
-      const text = document.getElementById('mchWaPreviewText')?.textContent || '';
-      if (!text) return;
-      navigator.clipboard?.writeText(text).then(() => {
-        const hint = document.getElementById('mchWaStatusHint');
-        if (hint) {
-          hint.classList.remove('hidden');
-          setTimeout(() => hint.classList.add('hidden'), 2000);
-        }
-      }).catch(() => {});
-      return;
-    }
-
-    if (e.target && (e.target.closest('#pillar-persalinan-wrapper') || e.target.closest('[data-patient-key]'))) {
-      setTimeout(renderMchDigitalCard, 80);
-    }
-  });
-
-  document.addEventListener('change', (e) => {
-    const fileInput = e.target.closest('#mchUploadLogoInput');
-    if (fileInput) {
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement('canvas');
-          const maxDim = 220;
-          const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
-          c.width = Math.max(1, Math.round(img.width * scale));
-          c.height = Math.max(1, Math.round(img.height * scale));
-          const g = c.getContext('2d');
-          if (g) g.drawImage(img, 0, 0, c.width, c.height);
-          const cfg = { mode: 'custom', dataUrl: c.toDataURL('image/png', 0.9) };
-          saveLogoConfig(cfg);
-          applyLogoToUi(cfg);
-          renderMchDigitalCard();
-        };
-        img.src = String(reader.result || '');
-      };
-      reader.readAsDataURL(file);
-      return;
-    }
-
-    if (e.target && e.target.closest('#pillar-persalinan-wrapper')) {
-      renderMchDigitalCard();
-    }
-  });
-
-  document.addEventListener('input', (e) => {
-    if (e.target && e.target.closest('#pillar-persalinan-wrapper')) {
-      renderMchDigitalCard();
-    }
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', renderMchDigitalCard);
-  } else {
-    renderMchDigitalCard();
-  }
-})();
-// clearKbFormOnRefresh dihapus agar data form KB tetap tersimpan saat refresh.
-
-</script>
-<script>
-(function () {
-  function syncRequiredFields(containerSelector, extraIds = []) {
-    const container = document.querySelector(containerSelector);
-    if (!container) return;
-
-    const controls = container.querySelectorAll('input, select, textarea');
-    controls.forEach((el) => {
-      if (['hidden', 'file', 'button', 'submit', 'reset', 'checkbox', 'radio'].includes(el.type)) return;
-      if (el.id === 'inputJenisKbManual') return; // diatur oleh syncManualJenisKbVisibility
-
-      const isVisible = el.offsetParent !== null;
-      const isExtra = extraIds.includes(el.id);
-
-      if (containerSelector === '#examForm') {
-        el.required = isVisible || isExtra;
-      } else {
-        // Pada Bumil & Persalinan, wajibkan semua field yang tampil di panel aktif + jadwal kembali & biaya
-        el.required = isVisible && !['mchTglKembali', 'mchNominal'].includes(el.id) && !el.readOnly;
-      }
-
-      el.oninvalid = function () {
-        this.setCustomValidity('Harap lengkapi kolom ini terlebih dahulu.');
-      };
-      el.oninput = el.onchange = function () {
-        this.setCustomValidity('');
-      };
-    });
-  }
-
-  function refreshAllFormValidation() {
-    syncRequiredFields('#examForm', ['inputNama', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat', 'inputTglPeriksa', 'inputJenisKb', 'inputTensi', 'inputBb', 'inputTglKembali', 'inputNominalBayar']);
-    syncRequiredFields('#mchExamForm');
-  }
-
-  document.addEventListener('DOMContentLoaded', refreshAllFormValidation);
-  document.addEventListener('click', () => setTimeout(refreshAllFormValidation, 80));
-  document.addEventListener('change', () => setTimeout(refreshAllFormValidation, 80));
-
-  // Tangkap submit manual bila ada field kosong di form aktif
-  ['examForm', 'mchExamForm'].forEach((formId) => {
-    const form = document.getElementById(formId);
-    if (!form) return;
-    form.addEventListener('submit', (e) => {
-      refreshAllFormValidation();
-      if (!form.checkValidity()) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        form.reportValidity();
-      }
-    }, true);
-  });
-})();
-</script>
-<script>
-(function () {
-  if (window.__appPatchApplied) return;
-  window.__appPatchApplied = true;
-
-  function isElementVisible(el) {
-    if (!el) return false;
-    if (el.closest('.hidden, [hidden], [aria-hidden="true"]')) return false;
-    const style = window.getComputedStyle(el);
-    return style.display !== 'none' && style.visibility !== 'hidden';
-  }
-
-  // Fase 2: Perketat validasi field tersembunyi tanpa menghapus fungsi asli
-  const origSyncRequiredFields = window.syncRequiredFields;
-  window.syncRequiredFields = function patchedSyncRequiredFields(...args) {
-    const res = typeof origSyncRequiredFields === 'function'
-      ? origSyncRequiredFields.apply(this, args)
-      : undefined;
-
-    const form = document.getElementById('mchExamForm');
-    if (form) {
-      form.querySelectorAll('[required][data-patch-relaxed]').forEach((el) => {
-        el.required = false;
-        el.removeAttribute('data-patch-relaxed');
-      });
-      form.querySelectorAll('[required]').forEach((el) => {
-        if (!isElementVisible(el)) {
-          el.required = false;
-          el.setAttribute('data-patch-relaxed', '1');
-        }
-      });
-    }
-    return res;
-  };
-
-  // Fase 3 awal: Pisahkan snapshot riwayat per sub-tab Bumil (kompatibel ke belakang)
-  const origHandleMchSubmit = window.handleMchFormSubmit;
-  if (typeof origHandleMchSubmit === 'function') {
-    window.handleMchFormSubmit = function patchedHandleMchFormSubmit(event) {
-      const form = event?.target || document.getElementById('mchExamForm');
-      const activeSubTab =
-        form?.dataset?.activeSubTab ||
-        document.querySelector('.mch-sub-btn[aria-selected="true"], [data-mch-tab].border-kbMagenta')?.getAttribute('data-mch-tab') ||
-        'anc';
-
-      if (form) {
-        const val = (id) => form.querySelector(`#${id}, [name="${id}"]`)?.value ?? '';
-        const snapshotByTab = {
-          anc: { tensi: val('ancTensi'), bb: val('ancBb'), uk: val('ancUk'), djj: val('ancDjj') },
-          delivery: { jamLahir: val('delJamLahir'), jkBayi: val('delJkBayi'), bbBayi: val('delBbBayi'), pbBayi: val('delPbBayi') },
-          pnc: { kunjungan: val('pncKunjungan'), ttv: val('pncTtv'), laktasi: val('pncLaktasi') },
-          baby: { knKe: val('babyKnKe'), bb: val('babyBb'), pb: val('babyPb'), vital: val('babyVital') }
-        };
-        window.AppPatch.mchSnapshots = window.AppPatch.mchSnapshots || {};
-        window.AppPatch.mchSnapshots[activeSubTab] = {
-          ...(snapshotByTab[activeSubTab] || {}),
-          updatedAt: new Date().toISOString()
-        };
-      }
-      return origHandleMchSubmit.call(this, event);
-    };
-  }
-})();
-</script>
-<script>
-(() => {
-  const DEFAULT_ISO_META = {
-    clinicName: 'Klinik / Praktik Bidan',
-    docCodeVisits: 'FRM-KUNJ-01',
-    docCodeFinance: 'FRM-KEU-01',
-    rev: 'Rev. 00',
-    preparedBy: 'Bidan Pelaksana',
-    approvedBy: 'Penanggung Jawab'
-  };
-
-  function escHtml(val) {
-    return String(val ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function escCsv(val) {
-    return `"${String(val ?? '').replace(/"/g, '""')}"`;
-  }
-
-  function getSafeIsoMeta() {
-    if (typeof window.syncIsoMetaFromStorage === 'function') {
-      try {
-        window.syncIsoMetaFromStorage();
-      } catch (err) {
-        console.warn('[syncIsoMetaFromStorage]', err);
-      }
-    }
-    const raw = typeof ISO_META !== 'undefined' && ISO_META ? ISO_META : {};
-    return { ...DEFAULT_ISO_META, ...raw };
-  }
-
-  function readRecordsFromAppStorage() {
-    const visits = Array.isArray(window.VISIT_RECORDS) ? window.VISIT_RECORDS : [];
-    const finance = Array.isArray(window.FINANCE_RECORDS) ? window.FINANCE_RECORDS : [];
-    if (visits.length || finance.length) {
-      return { visitsData: visits, financeData: finance };
-    }
-
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      if (!raw) return { visitsData: [], financeData: [] };
-      const parsed = JSON.parse(raw);
-      const storedVisits = Array.isArray(parsed?.visits)
-        ? parsed.visits
-        : Array.isArray(parsed?.records)
-          ? parsed.records
-          : [];
-      const storedFinance = Array.isArray(parsed?.finance)
-        ? parsed.finance
-        : Array.isArray(parsed?.transactions)
-          ? parsed.transactions
-          : [];
-      return { visitsData: storedVisits, financeData: storedFinance };
-    } catch {
-      return { visitsData: [], financeData: [] };
-    }
-  }
-
-  function fallbackSummaryRows(records, period) {
-    const map = new Map();
-    records.forEach((rec) => {
-      const dateStr = String(rec?.date || rec?.tanggal || rec?.createdAt || '').slice(0, 10);
-      const periodKey =
-        period === 'yearly'
-          ? (dateStr.slice(0, 4) || 'Tanpa Tanggal')
-          : period === 'daily'
-            ? (dateStr || 'Tanpa Tanggal')
-            : (dateStr.slice(0, 7) || 'Tanpa Tanggal');
-
-      if (!map.has(periodKey)) {
-        map.set(periodKey, { periodKey, visits: 0, newPatients: 0, amount: 0, services: new Set() });
-      }
-      const row = map.get(periodKey);
-      row.visits += 1;
-      if (rec?.isNewPatient) row.newPatients += 1;
-      row.amount += Number(rec?.amount ?? rec?.fee ?? rec?.biaya ?? 0) || 0;
-      const service = rec?.service || rec?.layanan || rec?.method;
-      if (service) row.services.add(String(service));
-    });
-    return Array.from(map.values());
-  }
-
-  function downloadBlob(content, mime, filename) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }
-  window.downloadBlob = downloadBlob;
-
-  window.exportReport = function exportReport(format = 'excel') {
-    const isoMeta = getSafeIsoMeta();
-
-    const typeEl = document.getElementById('report-type');
-    const periodEl = document.getElementById('period-report');
-    const type = typeEl ? typeEl.value : 'combined';
-    const period = periodEl ? periodEl.value : 'monthly';
-
-    const { visitsData, financeData } = readRecordsFromAppStorage();
-
-    if (!visitsData.length && !financeData.length) {
-      const msg = 'Belum ada data untuk diekspor.';
-      if (window.AppPatch?.toast) window.AppPatch.toast(msg, 'info');
-      else alert(msg);
-      return;
-    }
-
-    const buildRows = typeof window.buildSummaryRows === 'function'
-      ? window.buildSummaryRows
-      : fallbackSummaryRows;
-
-    const stamp = new Date().toISOString().slice(0, 10);
-    const summaryVisits = buildRows(visitsData, period) || [];
-    const summaryFinance = buildRows(financeData, period) || [];
-
-    const docCode =
-      type === 'combined'
-        ? `${isoMeta.docCodeVisits}/${isoMeta.docCodeFinance}`
-        : type === 'visits'
-          ? isoMeta.docCodeVisits
-          : isoMeta.docCodeFinance;
-
-    const title =
-      type === 'combined'
-        ? 'LAPORAN TERPADU KUNJUNGAN & KEUANGAN'
-        : type === 'visits'
-          ? 'REKAPITULASI KUNJUNGAN PASIEN'
-          : 'REKAPITULASI KEUANGAN';
-
-    if (format === 'csv') {
-      const rows = [
-        escCsv(`# Dokumen: ${docCode} (${isoMeta.rev})`),
-        escCsv(`# Laporan: ${title} - ${period.toUpperCase()}`),
-        escCsv(`# Dicetak: ${new Date().toLocaleString('id-ID')}`)
-      ];
-
-      if (type === 'visits' || type === 'combined') {
-        rows.push(['Jenis', 'Periode', 'Total Kunjungan', 'Pasien Baru', 'Estimasi Biaya', 'Layanan'].map(escCsv).join(','));
-        summaryVisits.forEach((r) => {
-          rows.push([
-            'KUNJUNGAN',
-            r.periodKey,
-            r.visits,
-            r.newPatients,
-            r.amount,
-            Array.from(r.services || []).join('; ')
-          ].map(escCsv).join(','));
-        });
-      }
-
-      if (type === 'finance' || type === 'combined') {
-        rows.push(['Jenis', 'Periode', 'Jumlah Transaksi', 'Total Nominal', 'Layanan'].map(escCsv).join(','));
-        summaryFinance.forEach((r) => {
-          rows.push([
-            'KEUANGAN',
-            r.periodKey,
-            r.visits,
-            r.amount,
-            Array.from(r.services || []).join('; ')
-          ].map(escCsv).join(','));
-        });
-      }
-
-      downloadBlob('\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8;', `laporan-${type}-${period}-${stamp}.csv`);
-      return;
-    }
-
-    const totalVisits = summaryVisits.reduce((s, r) => s + (Number(r.visits) || 0), 0);
-    const totalNew = summaryVisits.reduce((s, r) => s + (Number(r.newPatients) || 0), 0);
-    const totalVisitAmount = summaryVisits.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-    const totalTx = summaryFinance.reduce((s, r) => s + (Number(r.visits) || 0), 0);
-    const totalFinAmount = summaryFinance.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-
-    const visitsSection = (type === 'visits' || type === 'combined') ? `
-      <tr style="background:#e2e8f0;">
-        <th colspan="5" align="left">A. REKAPITULASI KUNJUNGAN</th>
-      </tr>
-      <tr style="background:#f8fafc;">
-        <th>Periode</th><th>Kunjungan</th><th>Pasien Baru</th><th>Nominal (Rp)</th><th>Layanan</th>
-      </tr>
-      ${summaryVisits.map((r) => `
-        <tr>
-          <td>${escHtml(r.periodKey)}</td>
-          <td align="right">${Number(r.visits) || 0}</td>
-          <td align="right">${Number(r.newPatients) || 0}</td>
-          <td align="right">${Number(r.amount) || 0}</td>
-          <td>${escHtml(Array.from(r.services || []).join(', ') || '-')}</td>
-        </tr>
-      `).join('')}
-      <tr style="background:#f1f5f9;">
-        <td><b>TOTAL KUNJUNGAN</b></td>
-        <td align="right"><b>${totalVisits}</b></td>
-        <td align="right"><b>${totalNew}</b></td>
-        <td align="right"><b>${totalVisitAmount}</b></td>
-        <td>-</td>
-      </tr>
-    ` : '';
-
-    const financeSection = (type === 'finance' || type === 'combined') ? `
-      <tr><td colspan="5"></td></tr>
-      <tr style="background:#e2e8f0;">
-        <th colspan="5" align="left">B. REKAPITULASI KEUANGAN</th>
-      </tr>
-      <tr style="background:#f8fafc;">
-        <th>Periode</th><th>Transaksi</th><th>Total (Rp)</th><th>Rata-rata (Rp)</th><th>Keterangan / Layanan</th>
-      </tr>
-      ${summaryFinance.map((r) => {
-        const visitsCount = Number(r.visits) || 0;
-        const amountVal = Number(r.amount) || 0;
-        const avg = visitsCount ? Math.round(amountVal / visitsCount) : 0;
-        return `
-          <tr>
-            <td>${escHtml(r.periodKey)}</td>
-            <td align="right">${visitsCount}</td>
-            <td align="right">${amountVal}</td>
-            <td align="right">${avg}</td>
-            <td>${escHtml(Array.from(r.services || []).join(', ') || '-')}</td>
-          </tr>
-        `;
-      }).join('')}
-      <tr style="background:#f1f5f9;">
-        <td><b>TOTAL KEUANGAN</b></td>
-        <td align="right"><b>${totalTx}</b></td>
-        <td align="right"><b>${totalFinAmount}</b></td>
-        <td align="right"><b>${totalTx ? Math.round(totalFinAmount / totalTx) : 0}</b></td>
-        <td>-</td>
-      </tr>
-    ` : '';
-
-    const html = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-      <head><meta charset="UTF-8"></head>
-      <body>
-        <table border="1" cellspacing="0" cellpadding="6">
-          <tr><td colspan="5"><b>${escHtml(isoMeta.clinicName)}</b> — ${escHtml(title)} (${escHtml(period.toUpperCase())})</td></tr>
-          <tr>
-            <td colspan="2"><b>No. Dokumen:</b> ${escHtml(docCode)}</td>
-            <td colspan="3"><b>Revisi / Tgl Cetak:</b> ${escHtml(isoMeta.rev)} / ${escHtml(stamp)}</td>
-          </tr>
-          ${visitsSection}
-          ${financeSection}
-          <tr><td colspan="5"></td></tr>
-          <tr>
-            <td colspan="2" align="center">Dibuat oleh,<br><br><br><u>${escHtml(isoMeta.preparedBy)}</u></td>
-            <td colspan="3" align="center">Mengetahui,<br><br><br><u>${escHtml(isoMeta.approvedBy)}</u></td>
-          </tr>
-        </table>
-      </body></html>`;
-
-    downloadBlob('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-${type}-${period}-${stamp}.xls`);
-  };
-})();
-</script>
-<script>
-(() => {
-  const ALLOW_EMPTY_PROFILE_EXPORT = true; // ubah ke false jika ingin blokir total saat 0 kunjungan
-
-  const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const escHtml = (v) => String(v ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-  function notify(msg) {
-    if (window.AppPatch?.toast) window.AppPatch.toast(msg, 'info');
-    else alert(msg);
-  }
-
-  function getBundle() {
-    try {
-      return JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}');
-    } catch {
-      return {};
-    }
-  }
-
-  function getPatientsFlat(bundle) {
-    const out = [];
-    const pushMap = (obj, kategori) => {
-      if (!obj || typeof obj !== 'object') return;
-      const entries = Array.isArray(obj) ? obj.map((v, i) => [String(i), v]) : Object.entries(obj);
-      entries.forEach(([key, p], idx) => {
-        if (!p || typeof p !== 'object') return;
-        const nama = p.nama || p.name || p.namaPasien || p.namaIbu || '';
-        const visits = Array.isArray(p.visits) ? p.visits : Array.isArray(p.history) ? p.history : [];
-        if (!nama && !visits.length) return;
-        out.push({
-          kategori,
-          id: p.id || p.kode || key || `${kategori}-${idx + 1}`,
-          nama,
-          wa: p.wa || p.noWa || p.phone || '',
-          alamat: p.alamat || '',
-          layanan: p.layanan || p.metode || p.kbMethod || '',
-          jumlah_kunjungan: visits.length
-        });
-      });
-    };
-    pushMap(bundle.patients, 'KB');
-    pushMap(bundle.mchPatients, 'MCH');
-    return out;
-  }
-
-  const origExport = typeof window.exportReport === 'function' ? window.exportReport : null;
-  window.exportReport = function exportReport(format = 'excel') {
-    const bundle = getBundle();
-    const patients = getPatientsFlat(bundle);
-    const hasGlobalRecords =
-      (Array.isArray(window.VISIT_RECORDS) && window.VISIT_RECORDS.length > 0) ||
-      (Array.isArray(window.FINANCE_RECORDS) && window.FINANCE_RECORDS.length > 0);
-
-    if (origExport && (hasGlobalRecords || patients.length > 0)) {
-      try {
-        return origExport.call(this, format);
-      } catch (err) {
-        console.error('[origExport fallback]', err);
-      }
-    }
-
-    if (!ALLOW_EMPTY_PROFILE_EXPORT) {
-      notify('Belum ada data kunjungan/keuangan untuk diekspor.');
-      return;
-    }
-
-    const bidan = bundle.bidan || {};
-    const stamp = new Date().toISOString().slice(0, 10);
-    const type = document.getElementById('report-type')?.value || 'combined';
-    const period = document.getElementById('period-report')?.value || 'monthly';
-
-    if (format === 'csv') {
-      const csv = [
-        ['Klinik/Bidan', 'Alamat', 'WA', 'Status Data'].map(escCsv).join(','),
-        [bidan.nama || '-', bidan.alamat || '-', bidan.wa || '-', 'Belum ada data kunjungan'].map(escCsv).join(',')
-      ].join('\r\n');
-      window.downloadBlob('\uFEFF' + csv, 'text/csv;charset=utf-8;', `laporan-${type}-${period}-${stamp}.csv`);
-      return;
-    }
-
-    const html = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-      <head><meta charset="UTF-8"></head>
-      <body>
-        <table border="1" cellspacing="0" cellpadding="6">
-          <tr><th colspan="4" align="left">INFO PROFIL &amp; STATUS LAPORAN (${escHtml(stamp)})</th></tr>
-          <tr><td><b>Nama Bidan/Klinik</b></td><td colspan="3">${escHtml(bidan.nama || '-')}</td></tr>
-          <tr><td><b>Alamat</b></td><td colspan="3">${escHtml(bidan.alamat || '-')}</td></tr>
-          <tr><td><b>No. WA</b></td><td colspan="3">${escHtml(bidan.wa || '-')}</td></tr>
-          <tr><td><b>Catatan</b></td><td colspan="3">Belum ada data kunjungan/keuangan tersimpan.</td></tr>
-        </table>
-      </body></html>`;
-    window.downloadBlob('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-${type}-${period}-${stamp}.xls`);
-  };
-
-  const btn = document.getElementById('btnExportPatientsCsv');
-  if (btn && !btn.dataset.boundPatientsFinal) {
-    btn.dataset.boundPatientsFinal = '1';
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const rows = getPatientsFlat(getBundle());
-      if (!rows.length) {
-        notify('Belum ada data pasien KB/MCH untuk diekspor.');
-        return;
-      }
-      const headers = Object.keys(rows[0]);
-      const csv = [
-        headers.map(escCsv).join(','),
-        ...rows.map((r) => headers.map((h) => escCsv(r[h])).join(','))
-      ].join('\r\n');
-      const stamp = new Date().toISOString().slice(0, 10);
-      window.downloadBlob('\uFEFF' + csv, 'text/csv;charset=utf-8;', `data-pasien-${stamp}.csv`);
-    }, true);
-  }
-})();
-</script>
-<script>
-(() => {
-  const STORAGE_KEY = 'ekartu_kb_app_v14';
-
-  function readStore() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    } catch {
-      return {};
-    }
-  }
-
-  function writeStore(data) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }
-
-  function valByIds(ids) {
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (el && String(el.value || '').trim()) return String(el.value).trim();
-    }
-    return '';
-  }
-
-  function isMchMode() {
-    const mchPanel = document.getElementById('mchTglPeriksa') || document.getElementById('ancHpht');
-    if (!mchPanel) return false;
-    const rect = mchPanel.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
-  }
-
-  function captureCurrentFormRecord() {
-    const store = readStore();
-    const mch = isMchMode();
-    const nowIso = new Date().toISOString().slice(0, 10);
-
-    if (mch) {
-      const nama = valByIds(['mchNamaIbu', 'mchNama', 'inputNamaMch', 'namaIbu']);
-      const tgl = valByIds(['mchTglPeriksa']) || nowIso;
-      const hpht = valByIds(['ancHpht', 'delHpht']);
-      const hpl = valByIds(['ancHpl', 'delHpl']);
-      const kembali = valByIds(['mchTglKembali']);
-      const biaya = Number(valByIds(['mchBiaya', 'inputBiayaMch', 'biayaMch']).replace(/\D/g, '')) || 0;
-      const keluhan = valByIds(['mchKeluhan', 'keluhanUtama']);
-
-      if (!nama && !hpht && !keluhan && !biaya) return false;
-
-      store.mchPatients = (store.mchPatients && typeof store.mchPatients === 'object' && !Array.isArray(store.mchPatients))
-        ? store.mchPatients : {};
-
-      const key = store.activeMchKey || `mch_${Date.now()}`;
-      const existing = store.mchPatients[key] || { id: key, visits: [] };
-      const visits = Array.isArray(existing.visits) ? existing.visits : [];
-      visits.push({
-        tanggal: tgl,
-        hpht,
-        hpl,
-        tglKembali: kembali,
-        biaya,
-        keluhan,
-        layanan: 'Bumil & Persalinan'
-      });
-
-      store.mchPatients[key] = {
-        ...existing,
-        id: key,
-        nama: nama || existing.nama || `Ibu MCH (${tgl})`,
-        hpht: hpht || existing.hpht || '',
-        hpl: hpl || existing.hpl || '',
-        updatedAt: new Date().toISOString(),
-        visits
-      };
-      store.activeMchKey = key;
-      writeStore(store);
-      return true;
-    }
-
-    const nama = valByIds(['inputNama', 'namaPasien', 'kbNama']);
-    const tgl = valByIds(['inputTglPeriksa']) || nowIso;
-    const kembali = valByIds(['inputTglKembali']);
-    const biaya = Number(valByIds(['inputBiaya', 'biayaLayanan']).replace(/\D/g, '')) || 0;
-    const layanan = valByIds(['inputLayanan', 'layananKb']) || 'KB';
-
-    if (!nama && !biaya) return false;
-
-    store.patients = (store.patients && typeof store.patients === 'object' && !Array.isArray(store.patients))
-      ? store.patients : {};
-
-    const key = `kb_${Date.now()}`;
-    store.patients[key] = {
-      id: key,
-      nama: nama || `Pasien KB (${tgl})`,
-      layanan,
-      updatedAt: new Date().toISOString(),
-      visits: [{ tanggal: tgl, tglKembali: kembali, biaya, layanan }]
-    };
-    writeStore(store);
-    return true;
-  }
-
-  function wireSaveBridge() {
-    const buttons = [...document.querySelectorAll('button')].filter((b) =>
-      /^\s*simpan(\s+data)?\s*$/i.test(b.textContent || '')
-    );
-
-    buttons.forEach((btn) => {
-      if (btn.dataset.bridgeSaveWired) return;
-      btn.dataset.bridgeSaveWired = '1';
-
-      btn.addEventListener('click', () => {
-        setTimeout(() => {
-          const d = readStore();
-          const pLen = Object.keys(d.patients || {}).length;
-          const mLen = Object.keys(d.mchPatients || {}).length;
-          if (pLen === 0 && mLen === 0) {
-            const saved = captureCurrentFormRecord();
-            if (saved && window.AppPatch?.toast) {
-              window.AppPatch.toast('Data tersimpan ke penyimpanan lokal (bridge).', 'success');
-            }
-          }
-        }, 120);
-      });
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', wireSaveBridge);
-  } else {
-    wireSaveBridge();
-  }
-})();
-</script>
-<script>
-(() => {
-  const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const escHtml = (v) => String(v ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-  function extractRows() {
-    let raw = {};
-    try { raw = JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}'); } catch {}
-    const rows = [];
-
-    const addFromMap = (mapObj, kategori) => {
-      if (!mapObj || typeof mapObj !== 'object') return;
-      Object.entries(mapObj).forEach(([key, p]) => {
-        if (!p || typeof p !== 'object') return;
-        const nama = p.nama || p.namaIbu || p.name || key;
-        const hist = Array.isArray(p.history) ? p.history
-          : Array.isArray(p.visits) ? p.visits
-          : Array.isArray(p.riwayat) ? p.riwayat : [];
-
-        if (hist.length) {
-          hist.forEach((h) => {
-            rows.push({
-              kategori,
-              nama,
-              layanan: h?.layanan || h?.jenisKb || h?.jenis || p.layanan || p.jenisKb || kategori,
-              tanggal: h?.tanggal || h?.tglPeriksa || h?.date || p.tglPeriksa || '',
-              kembali: h?.kembali || h?.tglKembali || p.tglKembali || '',
-              nominal: Number(h?.nominal ?? h?.biaya ?? h?.tarif ?? p.nominal ?? p.biaya ?? 0) || 0
-            });
-          });
-        } else {
-          rows.push({
-            kategori,
-            nama,
-            layanan: p.layanan || p.jenisKb || p.jenis || kategori,
-            tanggal: p.tanggal || p.tglPeriksa || '',
-            kembali: p.kembali || p.tglKembali || '',
-            nominal: Number(p.nominal ?? p.biaya ?? p.tarif ?? 0) || 0
-          });
-        }
-      });
-    };
-
-    addFromMap(raw.patients, 'KB');
-    addFromMap(raw.mchPatients, 'Bumil & Persalinan');
-    return rows;
-  }
-
-  function downloadFile(content, mime, filename) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }
-
-  const origExport = window.exportReport;
-  window.exportReport = function(format = 'excel') {
-    const rows = extractRows();
-    if (!rows.length) {
-      if (typeof origExport === 'function') return origExport.call(this, format);
-      return;
-    }
-
-    const stamp = new Date().toISOString().slice(0, 10);
-    if (format === 'csv') {
-      const lines = [
-        ['Kategori', 'Nama Pasien', 'Layanan', 'Tgl Periksa', 'Tgl Kembali', 'Nominal (Rp)'].map(escCsv).join(','),
-        ...rows.map((r) => [r.kategori, r.nama, r.layanan, r.tanggal, r.kembali, r.nominal].map(escCsv).join(','))
-      ];
-      downloadFile('\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;', `laporan-ekartu-${stamp}.csv`);
-      return;
-    }
-
-    const total = rows.reduce((s, r) => s + r.nominal, 0);
-    const html = `
-      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
-      <head><meta charset="UTF-8"></head>
-      <body>
-        <table border="1" cellspacing="0" cellpadding="6">
-          <tr style="background:#f8fafc;">
-            <th>Kategori</th><th>Nama Pasien</th><th>Layanan</th><th>Tgl Periksa</th><th>Tgl Kembali</th><th>Nominal (Rp)</th>
-          </tr>
-          ${rows.map((r) => `
-            <tr>
-              <td>${escHtml(r.kategori)}</td>
-              <td>${escHtml(r.nama)}</td>
-              <td>${escHtml(r.layanan)}</td>
-              <td>${escHtml(r.tanggal)}</td>
-              <td>${escHtml(r.kembali)}</td>
-              <td align="right">${r.nominal}</td>
-            </tr>
-          `).join('')}
-          <tr><td colspan="5"><b>TOTAL</b></td><td align="right"><b>${total}</b></td></tr>
-        </table>
-      </body></html>`;
-    downloadFile('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-ekartu-${stamp}.xls`);
-  };
-})();
-</script>
-<script>
-(() => {
-  function restoreMchLatestHistory() {
-    let raw = {};
-    try { raw = JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}'); } catch { return; }
-    const key = raw.activeMchKey;
-    const rec = key ? raw.mchPatients?.[key] : null;
-    if (!rec || !Array.isArray(rec.history) || !rec.history.length) return;
-
-    const last = rec.history[rec.history.length - 1] || {};
-    const setIfEmpty = (selectors, val) => {
-      if (val === undefined || val === null || String(val).trim() === '') return;
-      for (const sel of selectors) {
-        const el = document.querySelector(sel);
-        if (el && !String(el.value || '').trim()) {
-          el.value = val;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-          break;
-        }
-      }
-    };
-
-    setIfEmpty(['#mchTglPeriksa', '#inputTglPeriksa', 'input[name="tglPeriksa"]'], last.tanggal);
-    setIfEmpty(['#mchTglKembali', '#inputTglKembali', 'input[name="tglKembali"]'], last.kembali);
-    setIfEmpty(['#mchTensi', '#inputTensi', 'input[name="tensi"]'], last.tensi);
-    setIfEmpty(['#mchBb', '#inputBb', 'input[name="bb"]'], last.bb);
-    setIfEmpty(['#mchNominal', '#inputNominalBayar', 'input[name="nominal"]'], last.nominal);
-
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('button, [role="button"], tr, li, [data-mch-key]')) return;
-    setTimeout(restoreMchLatestHistory, 120);
-  });
-  window.addEventListener('DOMContentLoaded', () => setTimeout(restoreMchLatestHistory, 200));
-})();
-</script>
-
-
-<script>
-
-(() => {
-  const STORAGE_KEY = 'ekartu_kb_app_v14';
-  const form = document.getElementById('mchExamForm');
-  if (!form) return;
-
-  const ids = [
-    'mchNamaIbu','mchNamaSuami','mchWa','mchTglPeriksa',
-    'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
-    'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
-    'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
-    'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat',
-    'delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
-    'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen',
-    'pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
-    'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk',
-    'babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya',
-    'mchTglKembali','mchNominal'
-  ];
-function pushVisitHistory(rec, newVisit) {
-  rec.history = Array.isArray(rec.history) ? rec.history : [];
-
-  // Cegah duplikat klik ganda persis di detik/payload yang sama
-  const last = rec.history[rec.history.length - 1];
-  const isExactDoubleClick =
-    last &&
-    last.tanggalPeriksa === newVisit.tanggalPeriksa &&
-    last.layanan === newVisit.layanan &&
-    last.td === newVisit.td &&
-    last.bb === newVisit.bb &&
-    last.biaya === newVisit.biaya &&
-    Math.abs((newVisit.savedAt || Date.now()) - (last.savedAt || 0)) < 3000;
-
-  if (isExactDoubleClick) {
-    rec.history[rec.history.length - 1] = { ...last, ...newVisit };
-    return rec.history;
-  }
-
-  // Kunjungan baru atau kunjungan ulang di hari/sesi berbeda -> TETAP PUSH
-  rec.history.push({
-    ...newVisit,
-    id: newVisit.id || ('visit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
-    savedAt: Date.now()
-  });
-
-  return rec.history;
-}
-  const slug = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
-
-  const snapshotNow = () => {
-    const snap = {};
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el && el.type !== 'file') snap[id] = el.value;
-    });
-    return snap;
-  };
-
-window.startNewPatientForm = function startNewPatientForm() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      raw.activeMchKey = null;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
-    } catch {}
-    if (form && typeof form.reset === 'function') form.reset();
-    if (typeof renderHistoryTable === 'function') renderHistoryTable([]);
-  };
-
-  const persistSnapshot = (snap) => {
-    try {
-      if (!snap || !String(snap.mchNamaIbu || '').trim()) return;
-
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      raw.mchPatients = raw.mchPatients || {};
-
-      const key = raw.activeMchKey || slug(snap.mchNamaIbu);
-      if (!key) return;
-
-      raw.activeMchKey = key;
-
-      if (!raw.mchPatients[key]) {
-        raw.mchPatients[key] = {
-          id: key,
-          namaIbu: snap.mchNamaIbu,
-          nama: snap.mchNamaIbu,
-          history: []
-        };
-      }
-
-      const rec = raw.mchPatients[key];
-      rec.mchFields = { ...(rec.mchFields || {}), ...snap };
-
-      if (Array.isArray(rec.history) && rec.history.length) {
-        const last = rec.history[rec.history.length - 1];
-        last.mchFields = { ...(last.mchFields || {}), ...snap };
-      }
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
-    } catch {}
-  };
-
-let isSaving = false;
-let snapshotTimers = [];
-
-form.addEventListener('click', (e) => {
-  const btn = e.target.closest('button[type="submit"], button');
-  if (!btn || !form.contains(btn)) return;
-
-  const txt = (btn.textContent || '').trim().toLowerCase();
-  if (btn.type === 'submit' || txt.includes('simpan')) {
-    if (isSaving) return;
-    isSaving = true;
-    btn.disabled = true;
-
-    snapshotTimers.forEach((id) => clearTimeout(id));
-    snapshotTimers = [];
-
-    const snap = snapshotNow();
-    persistSnapshot(snap);
-
-    snapshotTimers = [250, 700, 1400].map((ms) =>
-      setTimeout(() => persistSnapshot(snap), ms)
-    );
-
-    setTimeout(() => {
-      isSaving = false;
-      btn.disabled = false;
-    }, 1600);
-  }
-}, true);
-})();
-</script>
 
 <script>
 (function () {
   'use strict';
 
-  const KB_FIELD_IDS = [
-    'inputNama', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat',
-    'inputTglPeriksa', 'inputJenisKb', 'inputJenisKbManual', 'inputTensi',
-    'inputBb', 'inputTglKembali', 'inputNominalBayar', 'inputCatatan'
-  ];
+  /* -----------------------------------------------------------
+     MODUL TERPADU: MCH CARD, LOGO, EKSPOR LAPORAN & WIRING
+  ----------------------------------------------------------- */
+  const MCH_LOGO_KEY = 'ekartu_mch_card_logo_v1';
+  const MCH_SERVICE_LABELS = {
+    anc: 'KARTU PEMERIKSAAN KEHAMILAN (ANC)',
+    delivery: 'KARTU PERSALINAN NORMAL',
+    pnc: 'KARTU NIFAS & MENYUSUI (PNC)',
+    baby: 'KARTU BAYI & IMUNISASI DASAR'
+  };
 
-  const MCH_FIELD_IDS = [
-    'mchNamaIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
-    'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
-    'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
-    'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
-    'delUmurPasutri', 'delGpa', 'delHpht', 'delHpl', 'delScore', 'delTfu',
-    'delAlamat', 'delJamLahir', 'delJkBayi', 'delBbBayi', 'delPbBayi', 'delTerapi', 'delKondisiIbu',
-    'pncKunjungan', 'pncKeluhan', 'pncTtv', 'pncLaktasi', 'pncPayudara',
-    'pncAbdomen', 'pncGenetalia', 'pncEliminasi', 'pncAssessment', 'pncCatatan',
-    'babyNoReg', 'babyNama', 'babyKnKe', 'babyLahirInfo', 'babyBb', 'babyPb',
-    'babyLk', 'babyVital', 'babyTaliPusat', 'babyImunisasi', 'babyCatatan', 'babyTandaBahaya',
-    'mchTglKembali', 'mchNominal'
-  ];
-
-  const PATCH_STORE_KEY = 'ekartu_kb_full_fields_v1';
-  let newMchMode = false;
-
-  function readPatchStore() {
+  function getMchLogoConfig() {
     try {
-      const raw = localStorage.getItem(PATCH_STORE_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      return {
-        kb: (parsed && parsed.kb) || {},
-        mch: (parsed && parsed.mch) || {}
-      };
-    } catch (_) {
-      return { kb: {}, mch: {} };
-    }
+      const raw = localStorage.getItem(MCH_LOGO_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { mode: 'preset', preset: 'heart', customDataUrl: '' };
   }
 
-  function writePatchStore(store) {
+  function saveMchLogoConfig(cfg) {
     try {
-      localStorage.setItem(PATCH_STORE_KEY, JSON.stringify(store));
+      localStorage.setItem(MCH_LOGO_KEY, JSON.stringify(cfg));
     } catch (_) {}
   }
 
-  function collectFields(ids) {
-    const out = {};
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      out[id] = el.value ?? '';
+  function applyMchLogoUi() {
+    const cfg = getMchLogoConfig();
+    const thumb = document.getElementById('mchLogoPreviewThumb');
+    const badge = document.getElementById('mchLogoDefaultBadge');
+    const cardImg = document.getElementById('mchCardLogoImg');
+    const cardIcon = document.getElementById('mchCardLogoIcon');
+
+    const presetIconMap = {
+      heart: 'fa-solid fa-heart-pulse',
+      baby: 'fa-solid fa-baby',
+      clinic: 'fa-solid fa-hospital'
+    };
+    const iconCls = presetIconMap[cfg.preset] || 'fa-solid fa-heart-pulse';
+
+    if (cfg.mode === 'custom' && cfg.customDataUrl) {
+      if (thumb) { thumb.src = cfg.customDataUrl; thumb.classList.remove('hidden'); }
+      badge?.classList.add('hidden');
+      if (cardImg) { cardImg.src = cfg.customDataUrl; cardImg.classList.remove('hidden'); }
+      cardIcon?.classList.add('hidden');
+    } else {
+      thumb?.classList.add('hidden');
+      badge?.classList.remove('hidden');
+      if (badge) badge.innerHTML = `<i class="${iconCls}"></i>`;
+      cardImg?.classList.add('hidden');
+      if (cardIcon) cardIcon.className = `${iconCls} text-2xl text-kbMagenta`;
+    }
+
+    document.querySelectorAll('.mch-preset-btn').forEach((btn) => {
+      const p = btn.getAttribute('data-logo-preset');
+      const active = cfg.mode === 'preset' && p === (cfg.preset || 'heart');
+      btn.className = active
+        ? 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-kbMagenta text-white font-bold transition'
+        : 'mch-preset-btn px-2.5 py-1.5 rounded-xl bg-white hover:bg-pink-100 text-slate-700 border border-pink-200 font-bold transition';
     });
-    return out;
   }
 
-  function applyFields(ids, data) {
-    if (!data || typeof data !== 'object') return;
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (Object.prototype.hasOwnProperty.call(data, id)) {
-        if (id === 'inputJenisKb' && data[id]) {
-          const exists = Array.from(el.options).some((o) => o.value === data[id]);
-          if (!exists) {
-            const opt = document.createElement('option');
-            opt.value = data[id];
-            opt.textContent = `${data[id]} (Tersimpan)`;
-            el.insertBefore(opt, el.querySelector('option[value="__manual__"]') || null);
-          }
-        }
-        el.value = data[id] ?? '';
-      }
-    });
-    if (typeof window.syncDateBadges === 'function') {
-      try { window.syncDateBadges(); } catch (_) {}
-    }
-  }
-
-  function clearAllFields(ids, keepTodayId) {
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (id === keepTodayId) {
-        el.value = new Date().toISOString().slice(0, 10);
-      } else if (el.tagName === 'SELECT') {
-        el.selectedIndex = 0;
-      } else {
-        el.value = '';
-      }
-    });
-    const manualWrap = document.getElementById('manualJenisKbWrap');
-    if (manualWrap) manualWrap.classList.add('hidden');
-    if (typeof window.syncDateBadges === 'function') {
-      try { window.syncDateBadges(); } catch (_) {}
-    }
-  }
-
-  function getMainAppState() {
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      return raw ? JSON.parse(raw) : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function saveMainAppState(appState) {
-    try {
-      localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(appState));
-    } catch (_) {}
-  }
-
-  function slugKey(name) {
-    return (String(name || 'pasien')
-      .toLowerCase()
-      .replace(/^(ny\.?|tn\.?|sdr\.?|ibu|bapak)\s+/i, '')
-      .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '') || 'pasien') + '_' + Date.now().toString(36).slice(-4);
-  }
-
-  // 1. Patch Tambah Pasien KB (kosongkan semua field)
-  const origStartNewPatientMode = window.startNewPatientMode;
-  window.startNewPatientMode = function () {
-    clearAllFields(KB_FIELD_IDS, 'inputTglPeriksa');
-    const badge = document.getElementById('patientModeBadge');
-    if (badge) {
-      badge.textContent = 'Mode: Tambah Pasien Baru';
-      badge.className = 'text-[11px] font-extrabold text-kbPinkDark';
-    }
-    const namaEl = document.getElementById('inputNama');
-    if (namaEl) namaEl.focus();
-    if (typeof origStartNewPatientMode === 'function') {
-      // Keep fields cleared after any legacy defaults
-      setTimeout(() => clearAllFields(KB_FIELD_IDS, 'inputTglPeriksa'), 0);
-    }
-  };
-
-  // 2. Patch Tambah Pasien Bumil & Persalinan (kosongkan semua field)
-  const origTambahPasienBumil = window.tambahPasienBumil;
-  window.tambahPasienBumil = function () {
-    newMchMode = true;
-    clearAllFields(MCH_FIELD_IDS, 'mchTglPeriksa');
-    const appState = getMainAppState();
-    if (appState) {
-      appState.activeMchKey = '';
-      saveMainAppState(appState);
-    }
-    const ibuEl = document.getElementById('mchNamaIbu');
-    if (ibuEl) ibuEl.focus();
-    if (typeof window.renderMchDigitalCard === 'function') {
-      try { window.renderMchDigitalCard(); } catch (_) {}
-    }
-    if (typeof window.AppPatch?.toast === 'function') {
-      window.AppPatch.toast('Mode Tambah Pasien Bumil & Persalinan: semua field dikosongkan.', 'info');
-    }
-  };
-
-  // 3. Patch Simpan Form KB agar menyimpan seluruh field
-  const kbForm = document.getElementById('examForm');
-  if (kbForm) {
-    kbForm.addEventListener('submit', function () {
-      const snap = collectFields(KB_FIELD_IDS);
-      const nama = (snap.inputNama || '').trim();
-      if (!nama) return;
-
-      const store = readPatchStore();
-      const appState = getMainAppState() || { patients: {}, activePreset: '' };
-      appState.patients = appState.patients || {};
-
-      let key = appState.activePreset;
-      const isNew = !key || !appState.patients[key] ||
-        (appState.patients[key].nama || '').trim().toLowerCase() !== nama.toLowerCase();
-
-      if (isNew) {
-        key = Object.keys(appState.patients).find(
-          (k) => (appState.patients[k]?.nama || '').trim().toLowerCase() === nama.toLowerCase()
-        ) || slugKey(nama);
-      }
-
-      store.kb[key] = snap;
-      writePatchStore(store);
-
-      setTimeout(() => {
-        const latestState = getMainAppState() || appState;
-        latestState.patients = latestState.patients || {};
-        if (latestState.patients[key]) {
-          latestState.patients[key].fullFields = snap;
-          const hist = latestState.patients[key].history;
-          if (Array.isArray(hist) && hist.length > 0) {
-            hist[hist.length - 1].fullFields = snap;
-          }
-        }
-        latestState.activePreset = key;
-        saveMainAppState(latestState);
-      }, 60);
-    }, true);
-  }
-
-  // 4. Patch Simpan Form Bumil & Persalinan agar menyimpan seluruh field & pasien baru
-  const mchForm = document.getElementById('mchExamForm');
-  if (mchForm) {
-    mchForm.addEventListener('submit', function (e) {
-      const snap = collectFields(MCH_FIELD_IDS);
-      const namaIbu = (snap.mchNamaIbu || '').trim();
-      if (!namaIbu) return;
-
-      const store = readPatchStore();
-      const appState = getMainAppState() || { mchPatients: {}, activeMchKey: '' };
-      appState.mchPatients = appState.mchPatients || {};
-
-      let key = (!newMchMode && appState.activeMchKey && appState.mchPatients[appState.activeMchKey])
-        ? appState.activeMchKey
-        : (Object.keys(appState.mchPatients).find(
-            (k) => (appState.mchPatients[k]?.namaIbu || appState.mchPatients[k]?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
-          ) || slugKey(namaIbu));
-
-      const activeTab = mchForm.getAttribute('data-active-sub-tab') || 'anc';
-      const labels = {
-        anc: 'Pemeriksaan Kehamilan (ANC)',
-        delivery: 'Persalinan Normal',
-        pnc: 'Perawatan Nifas & Menyusui',
-        baby: 'Perawatan Kehamilan dan Bayi'
-      };
-
-      const existing = appState.mchPatients[key] || { id: key, history: [] };
-      const visit = {
-        tanggal: snap.mchTglPeriksa || new Date().toISOString().slice(0, 10),
-        layanan: labels[activeTab] || 'Pemeriksaan Kehamilan (ANC)',
-        tensi: snap.ancTensi || snap.pncTtv || '-',
-        bb: snap.ancBb || snap.delBbBayi || snap.babyBb || '-',
-        kembali: snap.mchTglKembali || '',
-        nominal: Number(snap.mchNominal) || 0,
-        fullFields: snap
-      };
-
-      existing.id = key;
-      existing.namaIbu = namaIbu;
-      existing.nama = namaIbu;
-      existing.namaSuami = snap.mchNamaSuami || '';
-      existing.suami = snap.mchNamaSuami || '';
-      existing.wa = snap.mchWa || '';
-      existing.alamat = snap.ancAlamatDesa || snap.delAlamat || '';
-      existing.layanan = labels[activeTab] || 'Pemeriksaan Kehamilan (ANC)';
-      existing.fullFields = snap;
-      existing.history = Array.isArray(existing.history) ? existing.history : [];
-      existing.history.push(visit);
-
-      appState.mchPatients[key] = existing;
-      appState.activeMchKey = key;
-      saveMainAppState(appState);
-
-      store.mch[key] = snap;
-      writePatchStore(store);
-      newMchMode = false;
-
-      if (typeof window.renderMchDigitalCard === 'function') {
-        try { window.renderMchDigitalCard(); } catch (_) {}
-      }
-    }, true);
-  }
-
-  // 5. Patch saat memilih pasien dari Modal Direktori (KB maupun Bumil)
-  const dirList = document.getElementById('patientDirectoryList');
-  if (dirList) {
-    dirList.addEventListener('click', function (e) {
-      const card = e.target.closest('[data-select-patient]');
-      if (!card) return;
-      const key = card.getAttribute('data-select-patient');
-      if (!key) return;
-
-      setTimeout(() => {
-        const store = readPatchStore();
-        const appState = getMainAppState();
-        const isMchVisible = !document.getElementById('pillar-persalinan-wrapper')?.classList.contains('hidden');
-
-        if (isMchVisible) {
-          newMchMode = false;
-          const p = appState?.mchPatients?.[key];
-          const lastHist = Array.isArray(p?.history) && p.history.length ? p.history[p.history.length - 1] : null;
-          const snap = (lastHist && lastHist.fullFields) || p?.fullFields || store.mch[key];
-          if (snap) applyFields(MCH_FIELD_IDS, snap);
-          if (typeof window.renderMchDigitalCard === 'function') {
-            try { window.renderMchDigitalCard(); } catch (_) {}
-          }
-        } else {
-          const p = appState?.patients?.[key];
-          const lastHist = Array.isArray(p?.history) && p.history.length ? p.history[p.history.length - 1] : null;
-          const snap = (lastHist && lastHist.fullFields) || p?.fullFields || store.kb[key];
-          if (snap) applyFields(KB_FIELD_IDS, snap);
-        }
-      }, 40);
-    }, true);
-  }
-})();
-</script>
-<script>
-(() => {
-  const MCH_LABELS = {
-    anc: 'Pemeriksaan Kehamilan (ANC)',
-    delivery: 'Persalinan Normal',
-    pnc: 'Perawatan Nifas & Menyusui',
-    baby: 'Perawatan Kehamilan dan Bayi'
-  };
-
-  function readAppState() {
-    try {
-      return JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}');
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function writeAppState(next) {
-    localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(next));
-  }
-
-  function fmtDmy(iso) {
-    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-    return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || '-');
-  }
-
-  function fmtRp(n) {
-    return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
-  }
-
-  // 1. Render Kartu Digital + SEMUA Riwayat Bumil (tidak hanya terbaru)
   function renderMchDigitalCard() {
-    const app = readAppState();
-    const store = app.mchPatients && typeof app.mchPatients === 'object' ? app.mchPatients : {};
-    const activeKey = app.activeMchKey && store[app.activeMchKey]
-      ? app.activeMchKey
-      : Object.keys(store)[0];
-    const patient = activeKey ? store[activeKey] : null;
+    const form = document.getElementById('mchExamForm');
+    const subKey = (form && form.getAttribute('data-active-sub-tab')) || 'anc';
+    const bidan = (window.__ekartuState && window.__ekartuState.bidan) || {};
 
-    const bidan = app.bidan || {};
-    const setText = (id, v) => {
+    const setTxt = (id, v) => {
       const el = document.getElementById(id);
-      if (el) el.textContent = v;
+      if (el) el.textContent = v || '...';
     };
 
-    setText('mchCardBidanNama', bidan.nama || 'Praktik Bidan');
-    setText('mchCardBidanAlamat', (bidan.alamat || '').replace(/\n+/g, ', ') || '...');
-    setText('mchCardBidanWa', bidan.wa ? `WA/Telp: ${bidan.wa}` : '...');
+    setTxt('mchCardBidanNama', bidan.nama || 'Praktik Bidan');
+    const addrEl = document.getElementById('mchCardBidanAlamat');
+    if (addrEl) addrEl.innerHTML = String(bidan.alamat || '...').replace(/\n/g, '<br />');
+    setTxt('mchCardBidanWa', bidan.wa ? `WA/Telp: ${bidan.wa}` : '...');
+    setTxt('mchCardBadgeTitle', MCH_SERVICE_LABELS[subKey] || MCH_SERVICE_LABELS.anc);
 
-    const tbody = document.getElementById('mchCardHistoryList');
-    const mobileList = document.getElementById('mchCardHistoryMobileList');
-    const countBadge = document.getElementById('mchCardHistoryCount');
-    const subtitle = document.getElementById('mchHistoryManageSubtitle');
+    const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim();
+    const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim();
+    const wa = (document.getElementById('mchWa')?.value || '').trim();
+    const tglPeriksa = (document.getElementById('mchTglPeriksa')?.value || '').trim();
+    const tglKembali = (document.getElementById('mchTglKembali')?.value || '').trim();
+    const nominal = Number(document.getElementById('mchNominal')?.value || 0);
 
-    if (!patient) {
-      if (countBadge) countBadge.textContent = '0 Kunjungan';
-      if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td></tr>';
-      if (mobileList) mobileList.innerHTML = '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
-      return;
-    }
+    const fmtDmy = (iso) => {
+      if (!iso) return '...';
+      const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : iso;
+    };
 
-    setText('mchCardNamaIbu', patient.namaIbu || patient.nama || '...');
-    setText('mchCardNamaSuami', patient.namaSuami || patient.suami || '...');
-    setText('mchCardWa', patient.wa || '...');
-
-    const history = Array.isArray(patient.history) ? patient.history : [];
-    const sorted = history
-      .map((item, idx) => ({ item, idx }))
-      .sort((a, b) => String(a.item?.tanggal || '').localeCompare(String(b.item?.tanggal || '')) || a.idx - b.idx);
-
-    const latest = sorted[sorted.length - 1]?.item || {};
-    setText('mchCardTglPeriksa', fmtDmy(latest.tanggal));
-    setText('mchCardTglKembali', fmtDmy(latest.kembali));
+    setTxt('mchCardNamaIbu', namaIbu || '...');
+    setTxt('mchCardNamaSuami', namaSuami || '...');
+    setTxt('mchCardWa', wa || '...');
+    setTxt('mchCardTglPeriksa', fmtDmy(tglPeriksa));
+    setTxt('mchCardTglKembali', fmtDmy(tglKembali));
 
     const nomWrap = document.getElementById('mchCardNominalWrap');
-    if (nomWrap) {
-      nomWrap.classList.toggle('hidden', !(Number(latest.nominal) > 0));
-      setText('mchCardNominal', fmtRp(latest.nominal));
-    }
-
-    if (countBadge) countBadge.textContent = `${sorted.length} Kunjungan`;
-    if (subtitle) subtitle.textContent = `Riwayat ${patient.namaIbu || patient.nama || 'Pasien'} (semua kunjungan tersimpan)`;
-
-    if (!sorted.length) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td></tr>';
-      if (mobileList) mobileList.innerHTML = '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
-      return;
-    }
-
-    if (tbody) {
-      tbody.innerHTML = sorted.map(({ item }, i) => `
-        <tr class="hover:bg-pink-50/40">
-          <td class="py-2 px-3 font-bold text-slate-800 whitespace-nowrap">#${i + 1} ${fmtDmy(item.tanggal)}</td>
-          <td class="py-2 px-3 text-slate-700 font-semibold">${item.layanan || item.jenisKb || '-'}</td>
-          <td class="py-2 px-3 text-slate-600">TD ${item.tensi || '-'} • BB ${item.bb || '-'} kg</td>
-          <td class="py-2 px-3 font-extrabold text-kbPinkDark whitespace-nowrap">${fmtDmy(item.kembali)}</td>
-          <td class="py-2 px-3 font-bold text-emerald-700 text-right whitespace-nowrap">${fmtRp(item.nominal)}</td>
-        </tr>
-      `).join('');
-    }
-
-    if (mobileList) {
-      mobileList.innerHTML = sorted.map(({ item }, i) => `
-        <div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs space-y-1">
-          <div class="flex items-center justify-between font-extrabold text-slate-800">
-            <span>#${i + 1} • ${fmtDmy(item.tanggal)}</span>
-            <span class="text-emerald-700">${fmtRp(item.nominal)}</span>
-          </div>
-          <div class="text-slate-700 font-semibold">${item.layanan || item.jenisKb || '-'}</div>
-          <div class="text-slate-500">TD ${item.tensi || '-'} • BB ${item.bb || '-'} kg • Kembali: <strong class="text-kbPinkDark">${fmtDmy(item.kembali)}</strong></div>
-        </div>
-      `).join('');
-    }
-
-    const waPreview = document.getElementById('mchWaPreviewText');
-    if (waPreview && typeof getMchSummaryText === 'function') {
-      waPreview.textContent = getMchSummaryText();
-    }
-  }
-
-  // 2. Saat data Bumil dipanggil dari Data Pasien, isi form + render ulang riwayatnya
-  const origApplyMch = window.applyPatientToMchForm;
-  window.applyPatientToMchForm = function (key, patientObj) {
-    if (typeof origApplyMch === 'function') origApplyMch(key, patientObj);
-    const app = readAppState();
-    app.activeMchKey = key;
-    writeAppState(app);
-    const p = patientObj || app.mchPatients?.[key];
-    const latest = Array.isArray(p?.history) ? p.history[p.history.length - 1] : null;
-    if (latest) {
-      const tglEl = document.getElementById('mchTglPeriksa');
-      const kemEl = document.getElementById('mchTglKembali');
-      const nomEl = document.getElementById('mchNominal');
-      if (tglEl && latest.tanggal) tglEl.value = latest.tanggal;
-      if (kemEl && latest.kembali) kemEl.value = latest.kembali;
-      if (nomEl && latest.nominal !== undefined) nomEl.value = latest.nominal;
-    }
-    renderMchDigitalCard();
-  };
-
-  // 3. Reset activeMchKey saat tambah pasien Bumil baru
-  const origTambahBumil = window.tambahPasienBumil;
-  window.tambahPasienBumil = function () {
-    const app = readAppState();
-    app.activeMchKey = '';
-    writeAppState(app);
-    if (typeof origTambahBumil === 'function') origTambahBumil();
-    renderMchDigitalCard();
-  };
-
-  // 4. Pastikan riwayat KB di tab-preview juga menampilkan semua baris (terlama -> terbaru)
-  const origRenderCardAndWa = window.renderCardAndWa;
-  if (typeof origRenderCardAndWa === 'function') {
-    window.renderCardAndWa = function () {
-      origRenderCardAndWa();
-      const app = readAppState();
-      const p = app.patients?.[app.activePreset] || Object.values(app.patients || {})[0];
-      const body = document.getElementById('cardHistoryBody');
-      if (p && body && Array.isArray(p.history)) {
-        const sorted = p.history
-          .map((item, idx) => ({ item, idx }))
-          .sort((a, b) => String(a.item?.tanggal || '').localeCompare(String(b.item?.tanggal || '')) || a.idx - b.idx);
-        body.innerHTML = sorted.map(({ item }) => `
-          <tr class="even:bg-pink-50/50">
-            <td class="py-2 px-1 border-r border-pink-200 w-[29%] whitespace-nowrap align-middle">${fmtDmy(item.tanggal)}</td>
-            <td class="py-2 px-1 border-r border-pink-200 w-[20%] whitespace-nowrap align-middle">${item.tensi || '-'}</td>
-            <td class="py-2 px-1 border-r border-pink-200 w-[19%] whitespace-nowrap align-middle">${item.bb || '-'} kg</td>
-            <td class="history-return-cell py-2 px-1 font-bold text-kbPinkDark w-[32%] whitespace-nowrap align-middle">${fmtDmy(item.kembali)}</td>
-          </tr>
-        `).join('');
+    const nomEl = document.getElementById('mchCardNominal');
+    if (nomWrap && nomEl) {
+      if (nominal > 0) {
+        nomEl.textContent = 'Rp ' + nominal.toLocaleString('id-ID');
+        nomWrap.classList.remove('hidden');
+      } else {
+        nomWrap.classList.add('hidden');
       }
-    };
-  }
-
-  window.renderMchDigitalCard = renderMchDigitalCard;
-  document.addEventListener('DOMContentLoaded', renderMchDigitalCard);
-  document.getElementById('mchExamForm')?.addEventListener('submit', () => setTimeout(renderMchDigitalCard, 50));
-})();
-</script>
-<script>
-(() => {
-  const form = document.getElementById('mchExamForm');
-  if (!form) return;
-
-  function notify(msg, isError = false) {
-    let el = document.getElementById('mchSaveToast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'mchSaveToast';
-      el.className = 'fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-xs font-bold text-white shadow-lg';
-      document.body.appendChild(el);
     }
-    el.style.background = isError ? '#be123c' : '#0f766e';
-    el.textContent = msg;
-    el.classList.remove('hidden');
-    clearTimeout(el._t);
-    el._t = setTimeout(() => el.classList.add('hidden'), 3000);
+
+    // Rincian field aktif di panel kiri
+    const panel = document.getElementById(`mchPanel-${subKey}`);
+    const listEl = document.getElementById('mchCardFilledFieldsList');
+    if (panel && listEl) {
+      const items = [];
+      panel.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (el.type === 'hidden' || el.type === 'file') return;
+        const lbl = el.closest('div')?.querySelector('label')?.textContent?.replace(/\*/g, '').trim() || el.id;
+        const val = el.tagName === 'SELECT'
+          ? (el.options[el.selectedIndex]?.text || el.value || '').trim()
+          : String(el.value || '').trim();
+        if (val) items.push({ lbl, val });
+      });
+      listEl.innerHTML = items.length
+        ? items.map((it) => `<div class="py-1.5 flex items-start justify-between gap-2"><span class="text-slate-500 font-semibold">${it.lbl}</span><span class="font-bold text-slate-800 text-right">${it.val}</span></div>`).join('')
+        : '<div class="py-4 text-center text-slate-400">Isi data pemeriksaan di atas untuk melihat rincian.</div>';
+    }
+
+    // Riwayat MCH khusus pasien aktif (terpisah dari KB)
+    const mchStore = (window.__ekartuState && window.__ekartuState.mchPatients) || {};
+    const activeKey = window.__ekartuState && window.__ekartuState.activeMchKey;
+    const rec = (activeKey && mchStore[activeKey]) || Object.values(mchStore).find((p) => (p.namaIbu || p.nama || '').toLowerCase() === namaIbu.toLowerCase());
+    const hist = Array.isArray(rec?.history) ? rec.history : [];
+
+    const countEl = document.getElementById('mchCardHistoryCount');
+    if (countEl) countEl.textContent = `${hist.length} Kunjungan`;
+
+    const tbody = document.getElementById('mchCardHistoryList');
+    const mobList = document.getElementById('mchCardHistoryMobileList');
+    if (tbody) {
+      tbody.innerHTML = hist.length
+        ? hist.slice().reverse().map((h) => `
+            <tr>
+              <td class="py-2 px-3 font-bold whitespace-nowrap">${fmtDmy(h.tanggal)}</td>
+              <td class="py-2 px-3 whitespace-nowrap">${h.layanan || '-'}</td>
+              <td class="py-2 px-3">TD ${h.tensi || '-'} • BB ${h.bb || '-'}</td>
+              <td class="py-2 px-3 font-bold text-kbPinkDark whitespace-nowrap">${fmtDmy(h.kembali)}</td>
+              <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">Rp ${(Number(h.nominal) || 0).toLocaleString('id-ID')}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="5" class="py-5 text-center text-xs text-slate-400">Belum ada riwayat kunjungan tersimpan.</td></tr>';
+    }
+    if (mobList) {
+      mobList.innerHTML = hist.length
+        ? hist.slice().reverse().map((h) => `
+            <div class="rounded-xl border border-pink-100 bg-pink-50/30 p-2.5 text-xs flex items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-800">${fmtDmy(h.tanggal)} • ${h.layanan || '-'}</div>
+                <div class="text-[11px] text-slate-500">TD ${h.tensi || '-'} • BB ${h.bb || '-'} • Kembali: ${fmtDmy(h.kembali)}</div>
+              </div>
+              <div class="font-extrabold text-emerald-700 shrink-0">Rp ${(Number(h.nominal) || 0).toLocaleString('id-ID')}</div>
+            </div>`).join('')
+        : '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
+    }
+
+    // Pratinjau WA MCH
+    const waPreview = document.getElementById('mchWaPreviewText');
+    if (waPreview && typeof window.getMchSummaryText === 'function') {
+      waPreview.textContent = window.getMchSummaryText();
+    }
+
+    applyMchLogoUi();
   }
 
-  // Fallback simpan langsung ke localStorage jika handler utama belum/gagal jalan
-  function fallbackSaveMch() {
-    const KEY = 'ekartu_kb_app_v14';
-    const state = JSON.parse(localStorage.getItem(KEY) || '{}');
-    state.mchPatients = state.mchPatients || {};
+  function tambahPasienBumil() {
+    if (window.__ekartuState) window.__ekartuState.activeMchKey = '';
+    ['mchNamaIbu', 'mchNamaSuami', 'mchWa', 'mchNominal', 'ancKeluhan', 'ancTensi', 'ancBb', 'ancTfu', 'ancDjj'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const tgl = document.getElementById('mchTglPeriksa');
+    if (tgl) tgl.value = new Date().toISOString().slice(0, 10);
+    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+    renderMchDigitalCard();
+    document.getElementById('mchNamaIbu')?.focus();
+  }
 
-    const val = (id) => (document.getElementById(id)?.value || '').trim();
-    const namaIbu = val('mchNamaIbu') || 'Pasien Bumil';
-    const namaSuami = val('mchNamaSuami');
-    const wa = val('mchWa');
-    const tanggal = val('mchTglPeriksa') || new Date().toISOString().slice(0, 10);
-    const kembali = val('mchTglKembali');
-    const nominal = Number(val('mchNominal') || 0);
+  async function downloadMchCardAsJpeg() {
+    const target = document.getElementById('mchDigitalCardCapture');
+    if (!target || typeof html2canvas !== 'function') return;
+    const canvas = await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#FFF5F8' });
+    const nama = (document.getElementById('mchNamaIbu')?.value || 'Bumil').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    const a = document.createElement('a');
+    a.download = `Kartu_Bumil_Persalinan_${nama}.jpg`;
+    a.href = canvas.toDataURL('image/jpeg', 0.95);
+    a.click();
+  }
 
-    const key = state.activeMchKey && state.mchPatients[state.activeMchKey]
-      ? state.activeMchKey
-      : namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('bumil_' + Date.now());
+  async function printMchCardAsPdf() {
+    const target = document.getElementById('mchDigitalCardCapture');
+    const jsPdfLib = window.jspdf && window.jspdf.jsPDF;
+    if (!target || !jsPdfLib || typeof html2canvas !== 'function') return;
+    const canvas = await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#FFF5F8' });
+    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+    const pdf = new jsPdfLib({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const pw = pdf.internal.pageSize.getWidth();
+    const ph = pdf.internal.pageSize.getHeight();
+    const ratio = Math.min((pw - 20) / canvas.width, (ph - 20) / canvas.height);
+    const w = canvas.width * ratio;
+    const h = canvas.height * ratio;
+    pdf.addImage(imgData, 'JPEG', (pw - w) / 2, (ph - h) / 2, w, h);
+    const nama = (document.getElementById('mchNamaIbu')?.value || 'Bumil').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    pdf.save(`Kartu_Bumil_Persalinan_${nama}.pdf`);
+  }
 
-    const existing = state.mchPatients[key] || { namaIbu, namaSuami, wa, history: [] };
-    existing.namaIbu = namaIbu;
-    existing.namaSuami = namaSuami || existing.namaSuami || '';
-    existing.wa = wa || existing.wa || '';
-    existing.history = Array.isArray(existing.history) ? existing.history : [];
+  function exportReport(format) {
+    const type = document.getElementById('report-type')?.value || 'combined';
+    const period = document.getElementById('period-report')?.value || 'monthly';
+    const stamp = new Date().toISOString().slice(0, 10);
+    const patients = (window.__ekartuState && window.__ekartuState.patients) || {};
 
-    existing.history.push({
-      tanggal,
-      kembali,
-      nominal,
-      tensi: val('mchTensi'),
-      bb: val('mchBb'),
-      tfu: val('mchTfu'),
-      djj: val('mchDjj'),
-      layanan: 'Pemeriksaan Kehamilan (ANC)'
+    const rows = [['Nama Pasien', 'No WA', 'Jenis Layanan KB', 'Tanggal Periksa', 'Tensi', 'BB (kg)', 'Tanggal Kembali', 'Nominal (Rp)']];
+    Object.values(patients).forEach((p) => {
+      const hist = Array.isArray(p.history) && p.history.length ? p.history : [{}];
+      hist.forEach((h) => {
+        rows.push([
+          p.nama || '',
+          p.wa || '',
+          h.jenisKb || p.jenisKb || '',
+          h.tanggal || '',
+          h.tensi || '',
+          h.bb || '',
+          h.kembali || '',
+          String(Number(h.nominal) || 0)
+        ]);
+      });
     });
 
-    state.mchPatients[key] = existing;
-    state.activeMchKey = key;
-    localStorage.setItem(KEY, JSON.stringify(state));
-
-    if (typeof window.renderMchDigitalCard === 'function') window.renderMchDigitalCard();
-    if (typeof window.renderPatientHistoryManager === 'function') window.renderPatientHistoryManager();
-    notify(`Tersimpan (${existing.history.length} kunjungan) untuk ${namaIbu}`);
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    if (format === 'excel') {
+      const html = `<table>${rows.map((r) => `<tr>${r.map((c) => `<td>${String(c).replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('')}</table>`;
+      const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_${type}_${period}_${stamp}.xls`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } else {
+      const csv = rows.map((r) => r.map(esc).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_${type}_${period}_${stamp}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
   }
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    try {
-      if (typeof window.handleMchFormSubmit === 'function') {
-        const before = JSON.stringify(JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}').mchPatients || {});
-        window.handleMchFormSubmit(e);
-        const after = JSON.stringify(JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}').mchPatients || {});
-        if (before === after) {
-          fallbackSaveMch();
-        } else {
-          if (typeof window.renderMchDigitalCard === 'function') window.renderMchDigitalCard();
-          notify('Data Bumil berhasil disimpan & riwayat diperbarui.');
-        }
-      } else {
-        fallbackSaveMch();
-      }
-    } catch (err) {
-      console.error('MCH save error:', err);
-      fallbackSaveMch();
-    }
-  }, true);
+  window.tambahPasienBumil = tambahPasienBumil;
+  window.renderMchDigitalCard = renderMchDigitalCard;
+  window.exportReport = exportReport;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.mch-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-logo-preset') || 'heart';
+        saveMchLogoConfig({ mode: 'preset', preset, customDataUrl: '' });
+        applyMchLogoUi();
+      });
+    });
+
+    document.getElementById('mchUploadLogoInput')?.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        saveMchLogoConfig({ mode: 'custom', preset: 'heart', customDataUrl: String(reader.result || '') });
+        applyMchLogoUi();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btnMchResetLogo')?.addEventListener('click', () => {
+      saveMchLogoConfig({ mode: 'preset', preset: 'heart', customDataUrl: '' });
+      applyMchLogoUi();
+    });
+
+    document.getElementById('btnMchDownloadJpeg')?.addEventListener('click', downloadMchCardAsJpeg);
+    document.getElementById('btnMchPrintPdf')?.addEventListener('click', printMchCardAsPdf);
+    document.getElementById('btnMchSendWaTop')?.addEventListener('click', () => {
+      if (typeof window.sendMchWaSummary === 'function') window.sendMchWaSummary();
+    });
+
+    document.getElementById('mchExamForm')?.addEventListener('input', () => {
+      clearTimeout(window.__mchCardTimer);
+      window.__mchCardTimer = setTimeout(renderMchDigitalCard, 80);
+    });
+    document.getElementById('mchExamForm')?.addEventListener('change', renderMchDigitalCard);
+
+    renderMchDigitalCard();
+  });
 })();
 </script>
+
 </body>
 </html>
