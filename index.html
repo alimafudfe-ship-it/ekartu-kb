@@ -8678,91 +8678,84 @@ window.addDaysToLocalIso = resolvedAddDays;
 </script>
 <script>
 (() => {
-  const KEY_L = 'ekartu_badge_logo_left_v1';
-  const KEY_R = 'ekartu_badge_logo_right_v1';
+  const KEY_L = 'ekartu_badge_logo_left_v2';
+  const KEY_R = 'ekartu_badge_logo_right_v2';
 
-  const getSlots = () => {
-    const card = document.querySelector('#mchPanel-baby, #mchPanel-delivery, #mchPanel-pnc, #mchPanel-anc')?.closest('div') || document;
-    const candidates = [...card.querySelectorAll('div, button, span')].filter((el) => {
+  const findBadgeTarget = (labelRegex) => {
+    const els = [...document.querySelectorAll('button, [role="button"], div')];
+    const badge = els.find((el) => {
+      if (el.closest('#mchPanel-anc, #mchPanel-delivery, #mchPanel-pnc, #mchPanel-baby')?.offsetParent === null) return false;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!labelRegex.test(t) || t.length > 35) return false;
       const r = el.getBoundingClientRect();
-      const txt = (el.textContent || '').trim();
-      const isCircle = r.width >= 44 && r.width <= 110 && r.height >= 44 && r.height <= 110 && Math.abs(r.width - r.height) <= 14;
-      return isCircle && /BUMIL\s*&\s*KIA|PERSALINAN/i.test(txt);
+      return r.width >= 48 && r.width <= 120 && r.height >= 48 && r.height <= 120;
     });
-    const left = candidates.find((el) => /BUMIL\s*&\s*KIA/i.test(el.textContent || ''));
-    const right = candidates.find((el) => /PERSALINAN/i.test(el.textContent || ''));
-    return { left, right };
+    if (!badge) return null;
+    const iconHolder = badge.querySelector('img, svg, i, [class*="icon"]') || badge;
+    return { badge, iconHolder };
   };
 
-  const applySlot = (el, storageKey, fallbackHtml) => {
-    if (!el) return;
-    if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
-    const saved = localStorage.getItem(storageKey);
-    const labelMatch = (el.textContent || '').match(/(BUMIL\s*&\s*KIA|PERSALINAN)/i);
-    const label = labelMatch ? labelMatch[1].toUpperCase() : '';
-
-    if (saved) {
-      el.innerHTML = `
-        <img src="${saved}" alt="${label}" style="width:34px;height:34px;object-fit:contain;border-radius:9999px;" />
-        ${label ? `<span style="font-size:9px;font-weight:700;line-height:1.1;margin-top:2px;">${label}</span>` : ''}
-      `;
-    } else if (fallbackHtml) {
-      el.innerHTML = el.dataset.origHtml;
+  const applySaved = (slot, key) => {
+    if (!slot) return;
+    const saved = localStorage.getItem(key);
+    if (!saved) return;
+    let img = slot.badge.querySelector('img[data-badge-custom="1"]');
+    if (!img) {
+      img = document.createElement('img');
+      img.dataset.badgeCustom = '1';
+      img.style.cssText = 'width:32px;height:32px;object-fit:contain;border-radius:9999px;display:block;margin:0 auto;';
+      slot.iconHolder.replaceWith(img);
     }
-
-    el.style.cursor = 'pointer';
-    el.title = 'Klik untuk ganti logo (unggah gambar / reset)';
+    img.src = saved;
   };
 
-  const openPicker = (storageKey, title) => {
+  const pickLogo = (key, title, e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    const choice = prompt(`${title}\nKetik:\n1 = Unggah gambar\n2 = Reset ke bawaan`, '1');
+    if (choice === null) return;
+    if (choice.trim() === '2') {
+      localStorage.removeItem(key);
+      location.reload();
+      return;
+    }
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
     input.onchange = () => {
-      const file = input.files?.[0];
-      if (!file) return;
-      if (file.size > 1.5 * 1024 * 1024) {
-        alert('Ukuran logo maksimal 1.5 MB agar penyimpanan tetap ringan.');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        localStorage.setItem(storageKey, String(reader.result || ''));
-        syncAll();
+      const f = input.files?.[0];
+      if (!f || f.size > 1.5 * 1024 * 1024) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        localStorage.setItem(key, String(rd.result || ''));
+        sync();
       };
-      reader.readAsDataURL(file);
+      rd.readAsDataURL(f);
     };
-
-    const useReset = confirm(`${title}\n\nOK = Unggah gambar logo baru\nCancel = Reset ke ikon bawaan`);
-    if (useReset) input.click();
-    else {
-      localStorage.removeItem(storageKey);
-      syncAll();
-    }
+    input.click();
   };
 
-  const syncAll = () => {
-    const { left, right } = getSlots();
-    if (left && !left.dataset.boundLogo) {
-      left.dataset.boundLogo = '1';
-      left.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openPicker(KEY_L, 'Logo Lingkaran Kiri (BUMIL & KIA)');
-      });
+  const sync = () => {
+    const left = findBadgeTarget(/BUMIL\s*&\s*KIA/i);
+    const right = findBadgeTarget(/PERSALINAN/i);
+    if (left && !left.badge.dataset.logoBound) {
+      left.badge.dataset.logoBound = '1';
+      left.badge.style.cursor = 'pointer';
+      left.badge.addEventListener('click', (e) => pickLogo(KEY_L, 'Logo BUMIL & KIA', e), true);
     }
-    if (right && !right.dataset.boundLogo) {
-      right.dataset.boundLogo = '1';
-      right.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openPicker(KEY_R, 'Logo Lingkaran Kanan (PERSALINAN)');
-      });
+    if (right && !right.badge.dataset.logoBound) {
+      right.badge.dataset.logoBound = '1';
+      right.badge.style.cursor = 'pointer';
+      right.badge.addEventListener('click', (e) => pickLogo(KEY_R, 'Logo PERSALINAN', e), true);
     }
-    applySlot(left, KEY_L, true);
-    applySlot(right, KEY_R, true);
+    applySaved(left, KEY_L);
+    applySaved(right, KEY_R);
   };
 
-  ['click', 'change'].forEach((ev) => document.addEventListener(ev, () => setTimeout(syncAll, 120), true));
-  window.addEventListener('load', () => setTimeout(syncAll, 200));
+  window.addEventListener('load', () => setTimeout(sync, 250));
+  document.addEventListener('change', () => setTimeout(sync, 200), true);
 })();
 </script>
 </body>
