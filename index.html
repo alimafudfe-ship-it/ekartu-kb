@@ -8474,7 +8474,7 @@ function addDaysToLocalIso(days = 30, baseDate = new Date()) {
     const state = readState();
     const patients = state.mchPatients || {};
     const list = Array.isArray(patients) ? patients : Object.values(patients);
-    const prefix = `IBU-${todayLocal()}-`;
+    const prefix = `No-${todayLocal()}-`;
     let max = 0;
     list.forEach(p => {
       const reg = String(p?.noRegIbu || p?.noReg || p?.fullFields?.mchNoRegIbu || '');
