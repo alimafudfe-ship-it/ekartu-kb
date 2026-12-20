@@ -6142,27 +6142,41 @@ window.sendReferralWa = sendReferralWa;
     });
   }
 
+function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function renderMchDigitalCard() {
     const form = document.getElementById('mchExamForm');
     const subKey = (form && form.getAttribute('data-active-sub-tab')) || 'anc';
-    const bidan = (window.__ekartuState && window.__ekartuState.bidan) || {};
+    const state = window.__ekartuState || {};
+    const bidan = state.bidan || {};
 
     const setTxt = (id, v) => {
       const el = document.getElementById(id);
-      if (el) el.textContent = v || '...';
+      if (el) el.textContent = (v !== undefined && v !== null && String(v).trim() !== '') ? String(v) : '...';
     };
+
+    const valById = (id) => String(document.getElementById(id)?.value ?? '').trim();
 
     setTxt('mchCardBidanNama', bidan.nama || 'Praktik Bidan');
     const addrEl = document.getElementById('mchCardBidanAlamat');
-    if (addrEl) addrEl.innerHTML = String(bidan.alamat || '...').replace(/\n/g, '<br />');
+    if (addrEl) {
+      const addr = String(bidan.alamat || '').trim();
+      addrEl.innerHTML = addr ? escapeHtml(addr).replace(/\n/g, '<br />') : '...';
+    }
     setTxt('mchCardBidanWa', bidan.wa ? `WA/Telp: ${bidan.wa}` : '...');
-    setTxt('mchCardBadgeTitle', MCH_SERVICE_LABELS[subKey] || MCH_SERVICE_LABELS.anc);
+    setTxt('mchCardBadgeTitle', (window.MCH_SERVICE_LABELS && (MCH_SERVICE_LABELS[subKey] || MCH_SERVICE_LABELS.anc)) || 'Kartu Bumil & Persalinan');
 
-    const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim();
-    const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim();
-    const wa = (document.getElementById('mchWa')?.value || '').trim();
-    const tglPeriksa = (document.getElementById('mchTglPeriksa')?.value || '').trim();
-    const tglKembali = (document.getElementById('mchTglKembali')?.value || '').trim();
+    const namaIbu = valById('mchNamaIbu');
+    const namaSuami = valById('mchNamaSuami');
+    const wa = valById('mchWa');
+    const tglPeriksa = valById('mchTglPeriksa');
+    const tglKembali = valById('mchTglKembali');
     const nominal = Number(document.getElementById('mchNominal')?.value || 0);
 
     const fmtDmy = (iso) => {
@@ -6191,24 +6205,24 @@ window.sendReferralWa = sendReferralWa;
     // Rincian field aktif di panel kiri
     const panel = document.getElementById(`mchPanel-${subKey}`);
     const listEl = document.getElementById('mchCardFilledFieldsList');
+    const activeItems = [];
     if (panel && listEl) {
-      const items = [];
       panel.querySelectorAll('input, select, textarea').forEach((el) => {
         if (el.type === 'hidden' || el.type === 'file') return;
         const lbl = el.closest('div')?.querySelector('label')?.textContent?.replace(/\*/g, '').trim() || el.id;
         const val = el.tagName === 'SELECT'
           ? (el.options[el.selectedIndex]?.text || el.value || '').trim()
           : String(el.value || '').trim();
-        if (val) items.push({ lbl, val });
+        if (val) activeItems.push({ lbl, val });
       });
-      listEl.innerHTML = items.length
-        ? items.map((it) => `<div class="py-1.5 flex items-start justify-between gap-2"><span class="text-slate-500 font-semibold">${it.lbl}</span><span class="font-bold text-slate-800 text-right">${it.val}</span></div>`).join('')
+      listEl.innerHTML = activeItems.length
+        ? activeItems.map((it) => `<div class="py-1.5 flex items-start justify-between gap-2"><span class="text-slate-500 font-semibold">${escapeHtml(it.lbl)}</span><span class="font-bold text-slate-800 text-right">${escapeHtml(it.val)}</span></div>`).join('')
         : '<div class="py-4 text-center text-slate-400">Isi data pemeriksaan di atas untuk melihat rincian.</div>';
     }
 
     // Riwayat MCH khusus pasien aktif (terpisah dari KB)
-    const mchStore = (window.__ekartuState && window.__ekartuState.mchPatients) || {};
-    const activeKey = window.__ekartuState && window.__ekartuState.activeMchKey;
+    const mchStore = state.mchPatients || {};
+    const activeKey = state.activeMchKey;
     const rec = (activeKey && mchStore[activeKey]) || Object.values(mchStore).find((p) => (p.namaIbu || p.nama || '').toLowerCase() === namaIbu.toLowerCase());
     const hist = Array.isArray(rec?.history) ? rec.history : [];
 
@@ -6222,8 +6236,8 @@ window.sendReferralWa = sendReferralWa;
         ? hist.slice().reverse().map((h) => `
             <tr>
               <td class="py-2 px-3 font-bold whitespace-nowrap">${fmtDmy(h.tanggal)}</td>
-              <td class="py-2 px-3 whitespace-nowrap">${h.layanan || '-'}</td>
-              <td class="py-2 px-3">TD ${h.tensi || '-'} • BB ${h.bb || '-'}</td>
+              <td class="py-2 px-3 whitespace-nowrap">${escapeHtml(h.layanan || '-')}</td>
+              <td class="py-2 px-3">TD ${escapeHtml(h.tensi || '-')} • BB ${escapeHtml(h.bb || '-')}</td>
               <td class="py-2 px-3 font-bold text-kbPinkDark whitespace-nowrap">${fmtDmy(h.kembali)}</td>
               <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">Rp ${(Number(h.nominal) || 0).toLocaleString('id-ID')}</td>
             </tr>`).join('')
@@ -6234,21 +6248,34 @@ window.sendReferralWa = sendReferralWa;
         ? hist.slice().reverse().map((h) => `
             <div class="rounded-xl border border-pink-100 bg-pink-50/30 p-2.5 text-xs flex items-center justify-between gap-2">
               <div>
-                <div class="font-extrabold text-slate-800">${fmtDmy(h.tanggal)} • ${h.layanan || '-'}</div>
-                <div class="text-[11px] text-slate-500">TD ${h.tensi || '-'} • BB ${h.bb || '-'} • Kembali: ${fmtDmy(h.kembali)}</div>
+                <div class="font-extrabold text-slate-800">${fmtDmy(h.tanggal)} • ${escapeHtml(h.layanan || '-')}</div>
+                <div class="text-[11px] text-slate-500">TD ${escapeHtml(h.tensi || '-')} • BB ${escapeHtml(h.bb || '-')} • Kembali: ${fmtDmy(h.kembali)}</div>
               </div>
               <div class="font-extrabold text-emerald-700 shrink-0">Rp ${(Number(h.nominal) || 0).toLocaleString('id-ID')}</div>
             </div>`).join('')
         : '<div class="rounded-xl border border-pink-100 bg-pink-50/30 p-3 text-xs text-slate-400 text-center">Belum ada riwayat kunjungan tersimpan.</div>';
     }
 
-    // Pratinjau WA MCH
+    // Pratinjau WA MCH (dengan fallback agar tidak pernah kosong)
     const waPreview = document.getElementById('mchWaPreviewText');
-    if (waPreview && typeof window.getMchSummaryText === 'function') {
-      waPreview.textContent = window.getMchSummaryText();
+    if (waPreview) {
+      const customMsg = (typeof window.getMchSummaryText === 'function')
+        ? String(window.getMchSummaryText() || '').trim()
+        : '';
+      const rincianLine = activeItems.slice(0, 5).map((it) => `- ${it.lbl}: ${it.val}`).join('\n');
+      waPreview.textContent = customMsg || [
+        `*${bidan.nama || 'Praktik Bidan'}*`,
+        `Ringkasan Bumil & Persalinan`,
+        `Nama Ibu: ${namaIbu || '-'}`,
+        `Nama Suami: ${namaSuami || '-'}`,
+        `No. WA: ${wa || '-'}`,
+        `Tanggal Periksa: ${fmtDmy(tglPeriksa)}`,
+        `Jadwal Kembali: ${fmtDmy(tglKembali)}`,
+        rincianLine ? `\nRincian:\n${rincianLine}` : ''
+      ].filter(Boolean).join('\n');
     }
 
-    applyMchLogoUi();
+    if (typeof applyMchLogoUi === 'function') applyMchLogoUi();
   }
 
   function tambahPasienBumil() {
