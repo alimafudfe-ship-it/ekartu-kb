@@ -8676,5 +8676,94 @@ window.addDaysToLocalIso = resolvedAddDays;
   }, true);
 })();
 </script>
+<script>
+(() => {
+  const KEY_L = 'ekartu_badge_logo_left_v1';
+  const KEY_R = 'ekartu_badge_logo_right_v1';
+
+  const getSlots = () => {
+    const card = document.querySelector('#mchPanel-baby, #mchPanel-delivery, #mchPanel-pnc, #mchPanel-anc')?.closest('div') || document;
+    const candidates = [...card.querySelectorAll('div, button, span')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      const txt = (el.textContent || '').trim();
+      const isCircle = r.width >= 44 && r.width <= 110 && r.height >= 44 && r.height <= 110 && Math.abs(r.width - r.height) <= 14;
+      return isCircle && /BUMIL\s*&\s*KIA|PERSALINAN/i.test(txt);
+    });
+    const left = candidates.find((el) => /BUMIL\s*&\s*KIA/i.test(el.textContent || ''));
+    const right = candidates.find((el) => /PERSALINAN/i.test(el.textContent || ''));
+    return { left, right };
+  };
+
+  const applySlot = (el, storageKey, fallbackHtml) => {
+    if (!el) return;
+    if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
+    const saved = localStorage.getItem(storageKey);
+    const labelMatch = (el.textContent || '').match(/(BUMIL\s*&\s*KIA|PERSALINAN)/i);
+    const label = labelMatch ? labelMatch[1].toUpperCase() : '';
+
+    if (saved) {
+      el.innerHTML = `
+        <img src="${saved}" alt="${label}" style="width:34px;height:34px;object-fit:contain;border-radius:9999px;" />
+        ${label ? `<span style="font-size:9px;font-weight:700;line-height:1.1;margin-top:2px;">${label}</span>` : ''}
+      `;
+    } else if (fallbackHtml) {
+      el.innerHTML = el.dataset.origHtml;
+    }
+
+    el.style.cursor = 'pointer';
+    el.title = 'Klik untuk ganti logo (unggah gambar / reset)';
+  };
+
+  const openPicker = (storageKey, title) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        alert('Ukuran logo maksimal 1.5 MB agar penyimpanan tetap ringan.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        localStorage.setItem(storageKey, String(reader.result || ''));
+        syncAll();
+      };
+      reader.readAsDataURL(file);
+    };
+
+    const useReset = confirm(`${title}\n\nOK = Unggah gambar logo baru\nCancel = Reset ke ikon bawaan`);
+    if (useReset) input.click();
+    else {
+      localStorage.removeItem(storageKey);
+      syncAll();
+    }
+  };
+
+  const syncAll = () => {
+    const { left, right } = getSlots();
+    if (left && !left.dataset.boundLogo) {
+      left.dataset.boundLogo = '1';
+      left.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPicker(KEY_L, 'Logo Lingkaran Kiri (BUMIL & KIA)');
+      });
+    }
+    if (right && !right.dataset.boundLogo) {
+      right.dataset.boundLogo = '1';
+      right.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPicker(KEY_R, 'Logo Lingkaran Kanan (PERSALINAN)');
+      });
+    }
+    applySlot(left, KEY_L, true);
+    applySlot(right, KEY_R, true);
+  };
+
+  ['click', 'change'].forEach((ev) => document.addEventListener(ev, () => setTimeout(syncAll, 120), true));
+  window.addEventListener('load', () => setTimeout(syncAll, 200));
+})();
+</script>
 </body>
 </html>
