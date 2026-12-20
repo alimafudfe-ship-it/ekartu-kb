@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ekartu-kb-pwa-v6';
+const CACHE_NAME = 'ekartu-kb-pwa-v7';
 const CACHE_PREFIX = 'ekartu-kb-pwa-';
 
 const APP_SHELL_ASSETS = [
@@ -16,10 +16,23 @@ const EXTERNAL_CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
 ];
 
+async function cacheAppShell(cache, assets) {
+  try {
+    await cache.addAll(assets);
+  } catch (_) {
+    await Promise.allSettled(assets.map(async (asset) => {
+      const response = await fetch(asset, { cache: 'reload' });
+      if (response && response.ok) {
+        await cache.put(asset, response);
+      }
+    }));
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL_ASSETS);
+    await cacheAppShell(cache, APP_SHELL_ASSETS);
 
     await Promise.allSettled(EXTERNAL_CDN_ASSETS.map(async (url) => {
       const response = await fetch(url, { mode: 'no-cors', cache: 'reload' });
@@ -73,11 +86,9 @@ self.addEventListener('fetch', (event) => {
     return response;
   }).catch(() => null));
 
-  // Register the refresh while the fetch event is still being dispatched.
   event.waitUntil(refreshPromise.then(() => undefined));
   event.respondWith(cachePromise.then(async (cache) => {
     const cached = await cache.match(request);
-    // Cache-first keeps the app usable offline while refreshing in the background.
     return cached || (await refreshPromise) || Response.error();
   }));
 });
