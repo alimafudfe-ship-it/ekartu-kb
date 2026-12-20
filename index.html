@@ -1421,11 +1421,6 @@ window.AppPatch = window.AppPatch || {
                 <span id="mchCardNamaIbu" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
               </div>
               <div class="flex items-start gap-1">
-  <span class="w-24 font-bold text-slate-700 shrink-0">No. Reg Ibu</span>
-  <span class="font-bold">:</span>
-  <span id="mchCardNoRegIbu" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
-</div>
-              <div class="flex items-start gap-1">
                 <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
                 <span class="font-bold">:</span>
                 <span id="mchCardNamaSuami" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
@@ -6837,7 +6832,6 @@ function renderMchCardHistory(patient, fallbackHist) {
     }
 
     const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim() || (patient?.nama || '').trim() || '...';
-    const noRegIbu = (document.getElementById('mchNoRegIbu')?.value || '').trim() || '...';
     const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim() || (patient?.suami || '').trim() || '...';
     const waPasien = (document.getElementById('mchWa')?.value || '').trim() || (patient?.wa || '').trim() || '...';
 
@@ -6857,8 +6851,6 @@ function renderMchCardHistory(patient, fallbackHist) {
     if (document.getElementById('mchCardNamaIbu')) {
       document.getElementById('mchCardNamaIbu').textContent = namaIbu;
     }
-    const cardNoReg = document.getElementById('mchCardNoRegIbu');
-if (cardNoReg) cardNoReg.textContent = noRegIbu;
     if (document.getElementById('mchCardNamaSuami')) {
       document.getElementById('mchCardNamaSuami').textContent = namaSuami;
     }
