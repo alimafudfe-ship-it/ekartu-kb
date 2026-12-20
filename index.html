@@ -8446,6 +8446,16 @@ async function captureMchCardCanvas() {
 </script>
 <script>
 // Final safeguards for Bumil/Persalinan: No. Reg Ibu and the exact return-date field.
+function addDaysToLocalIso(days = 30, baseDate = new Date()) {
+  const d = new Date(baseDate);
+  if (Number.isNaN(d.getTime())) return '';
+  d.setDate(d.getDate() + Number(days || 0));
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 (function initMchRegistrationAndReturnDate() {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
   function readState() {
