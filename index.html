@@ -936,8 +936,8 @@ window.AppPatch = window.AppPatch || {
         <input type="text" id="mchNamaIbu" required placeholder="Ny. ..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
       </div>
       <div class="min-w-0">
-        <label class="block text-xs font-bold text-slate-700 mb-1">No. Reg ANC</label>
-        <input type="text" id="mchNoRegAnc" readonly aria-readonly="true" placeholder="Otomatis" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold" />
+        <label class="block text-xs font-bold text-slate-700 mb-1">No. Reg Ibu</label>
+        <input type="text" id="mchNoRegIbu" readonly aria-readonly="true" placeholder="Otomatis" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold" />
       </div>
       <div class="min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Suami *</label>
@@ -4366,14 +4366,14 @@ function getSortedHistoryEntries(history) {
           if (field && value !== undefined && value !== null) field.value = value;
         });
       }
-      const noRegEl = document.getElementById('mchNoRegAnc');
-      const savedNoReg = p.noRegAnc || p.noReg || mchSnapshot?.mchNoRegAnc || '';
+      const noRegEl = document.getElementById('mchNoRegIbu');
+      const savedNoReg = p.noRegIbu || p.noReg || mchSnapshot?.mchNoRegIbu || '';
       if (noRegEl) {
         const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
         noRegEl.value = noReg;
         if (noReg && !savedNoReg) {
-          p.noRegAnc = noReg;
-          p.fullFields = { ...(p.fullFields || {}), mchNoRegAnc: noReg };
+          p.noRegIbu = noReg;
+          p.fullFields = { ...(p.fullFields || {}), mchNoRegIbu: noReg };
           saveState();
         }
       }
@@ -5964,11 +5964,11 @@ function handleMchFormSubmit(e) {
   };
 
   const namaIbu = document.getElementById('mchNamaIbu').value.trim();
-  const noRegEl = document.getElementById('mchNoRegAnc');
+  const noRegEl = document.getElementById('mchNoRegIbu');
   if (noRegEl && !noRegEl.value && typeof window.generateMchNoReg === 'function') {
     noRegEl.value = window.generateMchNoReg();
   }
-  let noRegAnc = noRegEl?.value || '';
+  let noRegIbu = noRegEl?.value || '';
   const namaSuami = document.getElementById('mchNamaSuami').value.trim();
   const wa = document.getElementById('mchWa').value.trim();
   const alamat = (
@@ -5987,7 +5987,7 @@ function handleMchFormSubmit(e) {
   const nominal = Number(document.getElementById('mchNominal').value) || 0;
   const mchFullFields = {};
   [
-    'mchNamaIbu','mchNoRegAnc','mchNamaSuami','mchWa','mchTglPeriksa',
+    'mchNamaIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
     'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
     'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
     'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
@@ -6032,14 +6032,14 @@ function handleMchFormSubmit(e) {
   }
 
   // Jika nama ibu ternyata pasien lama, pertahankan nomor registrasi yang sudah ada.
-  if (existingItem?.noRegAnc) {
-    noRegAnc = existingItem.noRegAnc;
-    if (noRegEl) noRegEl.value = noRegAncu;
-    mchFullFields.mchNoRegAnc = noRegAnc;
+  if (existingItem?.noRegIbu) {
+    noRegIbu = existingItem.noRegIbu;
+    if (noRegEl) noRegEl.value = noRegIbu;
+    mchFullFields.mchNoRegIbu = noRegIbu;
   }
 
   const visitRecord = {
-    noRegAnc,
+    noRegIbu,
     tanggal: tgl,
     layanan: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
     jenisKb: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
@@ -6053,7 +6053,7 @@ function handleMchFormSubmit(e) {
   if (!existingItem) {
     const newRecord = {
       id: targetKey || `bumil_${Date.now()}`,
-      noRegAnc,
+      noRegIbu,
       namaIbu,
       nama: namaIbu,
       suami: namaSuami || '-',
@@ -6071,7 +6071,7 @@ function handleMchFormSubmit(e) {
       bumilCollection[targetKey] = newRecord;
     }
   } else {
-    if (!existingItem.noRegAnc) existingItem.noRegAnc = noRegAnc;
+    if (!existingItem.noRegIbu) existingItem.noRegIbu = noRegIbu;
     if (namaSuami) {
       existingItem.suami = namaSuami;
       existingItem.namaSuami = namaSuami;
@@ -6298,7 +6298,7 @@ window.tambahPasienBumil = tambahPasienBumil;
 <script>
 (() => {
   const MCH_FIELD_LABELS = {
-    mchNoRegAnc: 'No. Reg ANC',
+    mchNoRegIbu: 'No. Reg Ibu',
     ancNoReg: 'No. Reg ANC',
     ancUmur: 'Umur Ibu',
     ancTb: 'Tinggi Badan',
@@ -7219,36 +7219,7 @@ async function captureMchCardCanvas() {
     renderMchDigitalCard();
   }
 })();
-populateProfileForm();
-      renderCardAndWa();
-      if (typeof renderMchDigitalCard === 'function') {
-        renderMchDigitalCard();
-      }
-
-      // TEMPEL DI SINI
-      const regAncVal = (
-        document.getElementById('noRegAnc')?.value ||
-        document.getElementById('mchNoReg')?.value ||
-        document.getElementById('noRegIbu')?.value ||
-        ''
-      ).trim();
-
-      if (regAncVal) {
-        const cardEl = document.getElementById('mchDigitalCard') || document.querySelector('[id*="mch"][id*="Card"]');
-        if (cardEl) {
-          cardEl.innerHTML = cardEl.innerHTML.replace(
-            /(No\.\s*Reg\s*ANC\s*<\/[^>]+>\s*:\s*<[^>]+>)(?:\.{2,}|-|—|\s*)(?=<)/gi,
-            `$1${regAncVal}`
-          );
-        }
-        const waEl = document.getElementById('mchWaPreview') || document.querySelector('[id*="waPreview"], [data-wa-preview]');
-        if (waEl) {
-          waEl.textContent = waEl.textContent.replace(
-            /(No\.\s*Reg\s*ANC:\s*)(?:\.{2,}|-|—|\s*)+/gi,
-            `$1${regAncVal}`
-          );
-        }
-      }
+// clearKbFormOnRefresh dihapus agar data form KB tetap tersimpan saat refresh.
 
 </script>
 <script>
@@ -7924,7 +7895,7 @@ populateProfileForm();
   ];
 
   const MCH_FIELD_IDS = [
-    'mchNamaIbu', 'mchNoRegAnc', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
+    'mchNamaIbu', 'mchNoRegIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
     'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
     'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
     'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
@@ -8066,7 +8037,7 @@ populateProfileForm();
         returnDate.value = window.addDaysToLocalIso(visitDate.value, 14);
       }
     }
-    const regField = document.getElementById('mchNoRegAnc');
+    const regField = document.getElementById('mchNoRegIbu');
     if (regField && typeof window.generateMchNoReg === 'function') regField.value = window.generateMchNoReg();
     const appState = getMainAppState();
     if (appState) {
@@ -8302,9 +8273,9 @@ populateProfileForm();
       notify('Nama ibu wajib diisi sebelum menyimpan.', true);
       return false;
     }
-    const noRegAnc = val('mchNoRegAnc') || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
-    const regEl = document.getElementById('mchNoRegAnc');
-    if (regEl) regEl.value = noRegAnc;
+    const noRegIbu = val('mchNoRegIbu') || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
+    const regEl = document.getElementById('mchNoRegIbu');
+    if (regEl) regEl.value = noRegIbu;
     const namaSuami = val('mchNamaSuami');
     const wa = val('mchWa');
     const tanggal = val('mchTglPeriksa') || new Date().toISOString().slice(0, 10);
@@ -8312,7 +8283,7 @@ populateProfileForm();
     const nominal = Number(val('mchNominal') || 0);
     const fullFields = {};
     [
-      'mchNamaIbu','mchNoRegAnc','mchNamaSuami','mchWa','mchTglPeriksa',
+      'mchNamaIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
       'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
       'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
       'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
@@ -8333,10 +8304,10 @@ populateProfileForm();
       : namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('bumil_' + Date.now());
 
     const existing = state.mchPatients[key] || { namaIbu, namaSuami, wa, history: [] };
-    if (!existing.noRegAnc) existing.noRegAnc = noRegAnc;
-    const stableNoReg = existing.noRegAnc || noRegAnc;
+    if (!existing.noRegIbu) existing.noRegIbu = noRegIbu;
+    const stableNoReg = existing.noRegIbu || noRegIbu;
     if (regEl) regEl.value = stableNoReg;
-    fullFields.mchNoRegAnc = stableNoReg;
+    fullFields.mchNoRegIbu = stableNoReg;
     existing.namaIbu = namaIbu;
     existing.nama = namaIbu;
     existing.namaSuami = namaSuami || existing.namaSuami || '';
@@ -8347,7 +8318,7 @@ populateProfileForm();
     existing.history = Array.isArray(existing.history) ? existing.history : [];
 
     existing.history.push({
-      noRegAnc: existing.noRegAnc || noRegAnc,
+      noRegIbu: existing.noRegIbu || noRegIbu,
       tanggal,
       kembali,
       nominal,
@@ -8474,7 +8445,7 @@ populateProfileForm();
 })();
 </script>
 <script>
-// Final safeguards for Bumil/Persalinan: No. Reg ANC and the exact return-date field.
+// Final safeguards for Bumil/Persalinan: No. Reg Ibu and the exact return-date field.
 (function initMchRegistrationAndReturnDate() {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
   function readState() {
@@ -8496,7 +8467,7 @@ populateProfileForm();
     const prefix = `IBU-${todayLocal()}-`;
     let max = 0;
     list.forEach(p => {
-      const reg = String(p?.noRegAnc || p?.noReg || p?.fullFields?.mchNoRegAnc || '');
+      const reg = String(p?.noRegIbu || p?.noReg || p?.fullFields?.mchNoRegIbu || '');
       if (reg.startsWith(prefix)) {
         const n = Number(reg.slice(prefix.length));
         if (Number.isFinite(n)) max = Math.max(max, n);
@@ -8522,7 +8493,7 @@ populateProfileForm();
   }
   function bind() {
     const name = document.getElementById('mchNamaIbu');
-    const reg = document.getElementById('mchNoRegAnc');
+    const reg = document.getElementById('mchNoRegIbu');
     const visit = document.getElementById('mchTglPeriksa');
     const back = document.getElementById('mchTglKembali');
     if (name && reg && !name.dataset.regAutoBound) {
@@ -8553,7 +8524,7 @@ populateProfileForm();
       const state = readState();
       state.activeMchKey = '';
       writeState(state);
-      const reg = document.getElementById('mchNoRegAnc');
+      const reg = document.getElementById('mchNoRegIbu');
       if (reg) reg.value = generateNoReg();
       const visit = document.getElementById('mchTglPeriksa');
       const back = document.getElementById('mchTglKembali');
