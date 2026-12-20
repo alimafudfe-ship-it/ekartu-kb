@@ -8450,25 +8450,34 @@ async function captureMchCardCanvas() {
 
 (function initMchRegistrationAndReturnDate() {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
+
   function readState() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
     catch (_) { return {}; }
   }
-  function writeState(state) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    catch (err) { console.warn('[MCH registration save]', err); }
-  }
+
   function todayLocal() {
     const d = new Date();
-    return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
   }
+
+  function fallbackAddDaysToLocalIso(days = 30, baseDate = new Date()) {
+    const d = (baseDate instanceof Date) ? new Date(baseDate.getTime()) : new Date(baseDate);
+    if (Number.isNaN(d.getTime())) return '';
+    d.setDate(d.getDate() + Number(days || 0));
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
   function generateNoReg() {
     const state = readState();
     const patients = state.mchPatients || {};
     const list = Array.isArray(patients) ? patients : Object.values(patients);
     const prefix = `IBU-${todayLocal()}-`;
     let max = 0;
-    list.forEach(p => {
+    list.forEach((p) => {
       const reg = String(p?.noRegIbu || p?.noReg || p?.fullFields?.mchNoRegIbu || '');
       if (reg.startsWith(prefix)) {
         const n = Number(reg.slice(prefix.length));
@@ -8477,8 +8486,16 @@ async function captureMchCardCanvas() {
     });
     return prefix + String(max + 1).padStart(3, '0');
   }
+
+  const resolvedAddDays = (typeof window.addDaysToLocalIso === 'function')
+    ? window.addDaysToLocalIso
+    : (typeof addDaysToLocalIso === 'function')
+      ? addDaysToLocalIso
+      : fallbackAddDaysToLocalIso;
+
+  window.addDaysToLocalIso = resolvedAddDays;
   window.generateMchNoReg = generateNoReg;
-  window.addDaysToLocalIso = window.addDaysToLocalIso || addDaysToLocalIso;
+})();
 
   function updateReturnDate(force = false) {
     const visit = document.getElementById('mchTglPeriksa');
