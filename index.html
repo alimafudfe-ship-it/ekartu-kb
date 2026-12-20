@@ -4143,6 +4143,29 @@ function getSortedHistoryEntries(history) {
       const latest = (Array.isArray(p.history) && p.history[p.history.length - 1]) || {};
       const todayIso = new Date().toISOString().slice(0, 10);
 
+      // Pulihkan seluruh isian pasien, bukan hanya field dasar.
+      // Prioritas: snapshot kunjungan terakhir -> snapshot pasien -> penyimpanan tambahan.
+      let savedFullFields = latest.fullFields || p.fullFields || null;
+      if (!savedFullFields) {
+        try {
+          const patch = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}');
+          savedFullFields = patch.kb && patch.kb[key] ? patch.kb[key] : null;
+        } catch (_) {}
+      }
+      if (savedFullFields && typeof savedFullFields === 'object') {
+        Object.entries(savedFullFields).forEach(([id, value]) => {
+          const field = document.getElementById(id);
+          if (!field || value === undefined || value === null) return;
+          if (field.tagName === 'SELECT' && value !== '' && !Array.from(field.options).some(o => o.value === String(value))) {
+            const option = document.createElement('option');
+            option.value = String(value);
+            option.textContent = String(value) + ' (Tersimpan)';
+            field.insertBefore(option, field.querySelector('option[value="__manual__"]') || null);
+          }
+          field.value = value;
+        });
+      }
+
       document.getElementById('inputNama').value = p.nama || '';
       document.getElementById('inputTglLahir').value = p.tglLahir || '1995-01-01';
       document.getElementById('inputSuami').value = p.suami || '';
@@ -4168,6 +4191,11 @@ function getSortedHistoryEntries(history) {
       document.getElementById('inputNominalBayar').value = latest.nominal || '';
       document.getElementById('inputCatatan').value = p.catatan || 'Kondisi sehat, tensi normal.';
       autoCalculateReturnDate();
+      // Auto-calculate hanya menjadi fallback; tanggal kembali tersimpan harus tetap dipertahankan.
+      if (savedFullFields && Object.prototype.hasOwnProperty.call(savedFullFields, 'inputTglKembali')) {
+        const returnField = document.getElementById('inputTglKembali');
+        if (returnField) returnField.value = savedFullFields.inputTglKembali || '';
+      }
       updatePatientModeBadge();
       renderPatientHistoryManager();
     }
@@ -4310,6 +4338,23 @@ function getSortedHistoryEntries(history) {
       setVal('mchWa', p.wa || p.noWa || '');
       setVal('ancAlamatDesa', p.alamat || '');
       setVal('delAlamat', p.alamat || '');
+
+      // Pulihkan seluruh field ANC/persalinan/nifas/bayi dari kunjungan terakhir.
+      const mchHistory = Array.isArray(p.history) ? p.history : [];
+      const mchLatest = mchHistory[mchHistory.length - 1] || {};
+      let mchSnapshot = mchLatest.fullFields || p.fullFields || null;
+      if (!mchSnapshot) {
+        try {
+          const patch = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}');
+          mchSnapshot = patch.mch && patch.mch[key] ? patch.mch[key] : null;
+        } catch (_) {}
+      }
+      if (mchSnapshot && typeof mchSnapshot === 'object') {
+        Object.entries(mchSnapshot).forEach(([id, value]) => {
+          const field = document.getElementById(id);
+          if (field && value !== undefined && value !== null) field.value = value;
+        });
+      }
 
       const tglEl = document.getElementById('mchTglPeriksa');
       if (tglEl && !tglEl.value) {
