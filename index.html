@@ -6203,21 +6203,42 @@ if (addrEl) {
       }
     }
 
-    // Rincian field aktif di panel kiri
+// Rincian field aktif di panel kiri
     const panel = document.getElementById(`mchPanel-${subKey}`);
     const listEl = document.getElementById('mchCardFilledFieldsList');
     const activeItems = [];
     if (panel && listEl) {
-      panel.querySelectorAll('input, select, textarea').forEach((el) => {
-        if (el.type === 'hidden' || el.type === 'file') return;
-        const lbl = el.closest('div')?.querySelector('label')?.textContent?.replace(/\*/g, '').trim() || el.id;
-        const val = el.tagName === 'SELECT'
-          ? (el.options[el.selectedIndex]?.text || el.value || '').trim()
-          : String(el.value || '').trim();
-        if (val) activeItems.push({ lbl, val });
+      const seenIds = new Set();
+      const collectFields = (root) => {
+        if (!root) return;
+        root.querySelectorAll('input, select, textarea').forEach((el) => {
+          if (el.type === 'hidden' || el.type === 'file' || el.disabled) return;
+          if (el.id && seenIds.has(el.id)) return;
+          if (el.id) seenIds.add(el.id);
+
+          const lbl = el.closest('div')?.querySelector('label')?.textContent?.replace(/\*/g, '').trim() || el.id;
+          const val = el.tagName === 'SELECT'
+            ? (el.options[el.selectedIndex]?.text || el.value || '').trim()
+            : String(el.value || '').trim();
+          if (val !== '') activeItems.push({ lbl, val });
+        });
+      };
+
+      collectFields(panel);
+      // Fallback jika Tensi/BB/TFU/DJJ/Lab berada di luar panel sub-tab tapi masih di mchExamForm
+      ['ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLab', 'mchTensi', 'mchBb', 'mchTfu', 'mchDjj', 'mchLab'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || seenIds.has(id)) return;
+        const val = String(el.value || '').trim();
+        if (val !== '') {
+          seenIds.add(id);
+          const lbl = el.closest('div')?.querySelector('label')?.textContent?.replace(/\*/g, '').trim() || id;
+          activeItems.push({ lbl, val });
+        }
       });
+
       listEl.innerHTML = activeItems.length
-        ? activeItems.map((it) => `<div class="py-1.5 flex items-start justify-between gap-2"><span class="text-slate-500 font-semibold">${escapeHtml(it.lbl)}</span><span class="font-bold text-slate-800 text-right">${escapeHtml(it.val)}</span></div>`).join('')
+        ? activeItems.map((it) => `<div class="py-1.5 flex items-start justify-between gap-2"><span class="text-slate-500 font-semibold">${it.lbl}</span><span class="font-bold text-slate-800 text-right">${it.val}</span></div>`).join('')
         : '<div class="py-4 text-center text-slate-400">Isi data pemeriksaan di atas untuk melihat rincian.</div>';
     }
 
