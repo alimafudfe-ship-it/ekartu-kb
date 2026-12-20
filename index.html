@@ -7888,26 +7888,40 @@ window.startNewPatientForm = function startNewPatientForm() {
     if (form && typeof form.reset === 'function') form.reset();
     if (typeof renderHistoryTable === 'function') renderHistoryTable([]);
   };
+
   const persistSnapshot = (snap) => {
     try {
+      if (!snap || !String(snap.mchNamaIbu || '').trim()) return;
+
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
       raw.mchPatients = raw.mchPatients || {};
+
       const key = raw.activeMchKey || slug(snap.mchNamaIbu);
       if (!key) return;
 
+      raw.activeMchKey = key;
+
       if (!raw.mchPatients[key]) {
-        raw.mchPatients[key] = { id: key, namaIbu: snap.mchNamaIbu, nama: snap.mchNamaIbu, history: [] };
+        raw.mchPatients[key] = {
+          id: key,
+          namaIbu: snap.mchNamaIbu,
+          nama: snap.mchNamaIbu,
+          history: []
+        };
       }
+
       const rec = raw.mchPatients[key];
       rec.mchFields = { ...(rec.mchFields || {}), ...snap };
+
       if (Array.isArray(rec.history) && rec.history.length) {
         const last = rec.history[rec.history.length - 1];
         last.mchFields = { ...(last.mchFields || {}), ...snap };
       }
+
       localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
     } catch {}
   };
-
+  
 let isSaving = false;
 let snapshotTimers = [];
 
