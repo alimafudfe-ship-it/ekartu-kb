@@ -365,11 +365,7 @@
       }
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {
-          window.__ekbMemoryState = JSON.parse(JSON.stringify(state));
-        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
 
       function slugKey(name, prefix = 'pasien') {
@@ -493,62 +489,32 @@
 
       document.getElementById('mchExamForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
-        try {
-          const namaIbu = val('mchNamaIbu');
-          if (!namaIbu) return toast('Nama ibu hamil wajib diisi.', true);
-
-          if (!state.mchPatients || typeof state.mchPatients !== 'object') {
-            state.mchPatients = {};
-          }
-
-          const existingKey = Object.keys(state.mchPatients).find((k) => {
-            if (state.activeMchKey && k === state.activeMchKey) return true;
-            const rec = state.mchPatients[k];
-            const recName = String(rec?.namaIbu || rec?.nama || '').trim().toLowerCase();
-            const recWa = String(rec?.wa || '').trim();
-            const curWa = val('mchWa');
-            return recName && recName === namaIbu.toLowerCase() && (!curWa || !recWa || curWa === recWa);
-          });
-
-          const key = existingKey || slugKey(namaIbu, 'bumil');
-          const prev = state.mchPatients[key] || {};
-          const patient = {
-            ...prev,
-            namaIbu,
-            namaSuami: val('mchNamaSuami') || prev.namaSuami || '',
-            wa: val('mchWa') || prev.wa || '',
-            alamat: val('mchAlamat') || prev.alamat || '',
-            history: Array.isArray(prev.history) ? [...prev.history] : []
-          };
-
-          const entry = {
-            id: 'mch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            tanggal: val('mchTglPeriksa') || new Date().toISOString().slice(0, 10),
-            layanan: val('mchLayanan') || 'Pemeriksaan Kehamilan (ANC)',
-            gravida: val('mchGravida'),
-            uk: val('mchUk'),
-            tensi: val('mchTensi'),
-            bb: val('mchBb'),
-            tfuDjj: val('mchTfuDjj'),
-            kembali: val('mchTglKembali'),
-            catatan: val('mchCatatan'),
-            nominal: Number(val('mchNominal') || 0),
-            savedAt: new Date().toISOString()
-          };
-
-          patient.history.push(entry);
-          state.mchPatients[key] = patient;
-          state.activeMchKey = key;
-          state.mode = 'mch';
-
-          saveState();
-          switchMode('mch');
-          renderAll();
-          toast(`Tersimpan (${patient.history.length} kunjungan) untuk ${namaIbu}`);
-        } catch (err) {
-          console.error('Gagal menyimpan data Bumil:', err);
-          toast('Gagal menyimpan data Bumil. Cek Console.', true);
-        }
+        const namaIbu = val('mchNamaIbu');
+        if (!namaIbu) return toast('Nama ibu hamil wajib diisi.', true);
+        const key = state.activeMchKey && state.mchPatients[state.activeMchKey] ? state.activeMchKey : slugKey(namaIbu, 'bumil');
+        const patient = state.mchPatients[key] || { namaIbu, namaSuami: '', wa: '', alamat: '', history: [] };
+        patient.namaIbu = namaIbu;
+        patient.namaSuami = val('mchNamaSuami') || patient.namaSuami;
+        patient.wa = val('mchWa') || patient.wa;
+        patient.alamat = val('mchAlamat') || patient.alamat;
+        patient.history = Array.isArray(patient.history) ? patient.history : [];
+        patient.history.push({
+          tanggal: val('mchTglPeriksa') || new Date().toISOString().slice(0, 10),
+          layanan: val('mchLayanan') || 'Pemeriksaan Kehamilan (ANC)',
+          gravida: val('mchGravida'),
+          uk: val('mchUk'),
+          tensi: val('mchTensi'),
+          bb: val('mchBb'),
+          tfuDjj: val('mchTfuDjj'),
+          kembali: val('mchTglKembali'),
+          catatan: val('mchCatatan'),
+          nominal: Number(val('mchNominal') || 0)
+        });
+        state.mchPatients[key] = patient;
+        state.activeMchKey = key;
+        saveState();
+        renderAll();
+        toast(`Tersimpan (${patient.history.length} kunjungan) untuk ${namaIbu}`);
       });
 
       window.selectKbPatient = function (key) {
@@ -567,12 +533,11 @@
         const p = state.mchPatients[key];
         if (!p) return;
         state.activeMchKey = key;
-        setVal('mchNamaIbu', p.namaIbu || p.nama || '');
-        setVal('mchNamaSuami', p.namaSuami || p.suami || '');
-        setVal('mchWa', p.wa || '');
-        setVal('mchAlamat', p.alamat || '');
-        const hist = Array.isArray(p.history) ? p.history : [];
-        const latest = hist[hist.length - 1] || null;
+        setVal('mchNamaIbu', p.namaIbu);
+        setVal('mchNamaSuami', p.namaSuami);
+        setVal('mchWa', p.wa);
+        setVal('mchAlamat', p.alamat);
+        const latest = Array.isArray(p.history) ? p.history[p.history.length - 1] : null;
         if (latest) {
           setVal('mchLayanan', latest.layanan || 'Pemeriksaan Kehamilan (ANC)');
           setVal('mchGravida', latest.gravida || '');
@@ -580,16 +545,16 @@
           setVal('mchTensi', latest.tensi || '');
           setVal('mchBb', latest.bb || '');
           setVal('mchTfuDjj', latest.tfuDjj || '');
-          setVal('mchTglPeriksa', latest.tanggal || new Date().toISOString().slice(0, 10));
           setVal('mchTglKembali', latest.kembali || '');
           setVal('mchCatatan', latest.catatan || '');
           setVal('mchNominal', latest.nominal ?? 0);
         }
         saveState();
         renderAll();
-        toast(`Data ${p.namaIbu || p.nama || 'Pasien'} dipanggil (${hist.length} kunjungan)`);
+        toast(`Data ${p.namaIbu} dipanggil (${(p.history || []).length} kunjungan)`);
       };
-function renderKbCard() {
+
+      function renderKbCard() {
         const key = state.activeKbKey && state.patients[state.activeKbKey] ? state.activeKbKey : Object.keys(state.patients)[0];
         const p = key ? state.patients[key] : null;
         setText('kbCardBidan', state.bidan.nama || 'Praktik Bidan');
