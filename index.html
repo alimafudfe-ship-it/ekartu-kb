@@ -937,7 +937,7 @@ window.AppPatch = window.AppPatch || {
       </div>
       <div class="min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1">No. Reg ANC</label>
-        <input type="text" id="mchNoRegIbu" readonly aria-readonly="true" placeholder="Otomatis" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold" />
+        <input type="text" id="mchNoRegAnc" readonly aria-readonly="true" placeholder="Otomatis" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold" />
       </div>
       <div class="min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Suami *</label>
@@ -4366,14 +4366,14 @@ function getSortedHistoryEntries(history) {
           if (field && value !== undefined && value !== null) field.value = value;
         });
       }
-      const noRegEl = document.getElementById('mchNoRegIbu');
-      const savedNoReg = p.noRegIbu || p.noReg || mchSnapshot?.mchNoRegIbu || '';
+      const noRegEl = document.getElementById('mchNoRegAnc');
+      const savedNoReg = p.noRegAnc || p.noReg || mchSnapshot?.mchNoRegAnc || '';
       if (noRegEl) {
         const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
         noRegEl.value = noReg;
         if (noReg && !savedNoReg) {
-          p.noRegIbu = noReg;
-          p.fullFields = { ...(p.fullFields || {}), mchNoRegIbu: noReg };
+          p.noRegAnc = noReg;
+          p.fullFields = { ...(p.fullFields || {}), mchNoRegAnc: noReg };
           saveState();
         }
       }
@@ -5964,11 +5964,11 @@ function handleMchFormSubmit(e) {
   };
 
   const namaIbu = document.getElementById('mchNamaIbu').value.trim();
-  const noRegEl = document.getElementById('mchNoRegIbu');
+  const noRegEl = document.getElementById('mchNoRegAnc');
   if (noRegEl && !noRegEl.value && typeof window.generateMchNoReg === 'function') {
     noRegEl.value = window.generateMchNoReg();
   }
-  let noRegIbu = noRegEl?.value || '';
+  let noRegAnc = noRegEl?.value || '';
   const namaSuami = document.getElementById('mchNamaSuami').value.trim();
   const wa = document.getElementById('mchWa').value.trim();
   const alamat = (
@@ -5987,7 +5987,7 @@ function handleMchFormSubmit(e) {
   const nominal = Number(document.getElementById('mchNominal').value) || 0;
   const mchFullFields = {};
   [
-    'mchNamaIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+    'mchNamaIbu','mchNoRegAnc','mchNamaSuami','mchWa','mchTglPeriksa',
     'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
     'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
     'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
@@ -6032,14 +6032,14 @@ function handleMchFormSubmit(e) {
   }
 
   // Jika nama ibu ternyata pasien lama, pertahankan nomor registrasi yang sudah ada.
-  if (existingItem?.noRegIbu) {
-    noRegIbu = existingItem.noRegIbu;
-    if (noRegEl) noRegEl.value = noRegIbu;
-    mchFullFields.mchNoRegIbu = noRegIbu;
+  if (existingItem?.noRegAnc) {
+    noRegAnc = existingItem.noRegAnc;
+    if (noRegEl) noRegEl.value = noRegAncu;
+    mchFullFields.mchNoRegAnc = noRegAnc;
   }
 
   const visitRecord = {
-    noRegIbu,
+    noRegAnc,
     tanggal: tgl,
     layanan: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
     jenisKb: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
@@ -6053,7 +6053,7 @@ function handleMchFormSubmit(e) {
   if (!existingItem) {
     const newRecord = {
       id: targetKey || `bumil_${Date.now()}`,
-      noRegIbu,
+      noRegAnc,
       namaIbu,
       nama: namaIbu,
       suami: namaSuami || '-',
@@ -6071,7 +6071,7 @@ function handleMchFormSubmit(e) {
       bumilCollection[targetKey] = newRecord;
     }
   } else {
-    if (!existingItem.noRegIbu) existingItem.noRegIbu = noRegIbu;
+    if (!existingItem.noRegAnc) existingItem.noRegAnc = noRegAnc;
     if (namaSuami) {
       existingItem.suami = namaSuami;
       existingItem.namaSuami = namaSuami;
@@ -6298,7 +6298,7 @@ window.tambahPasienBumil = tambahPasienBumil;
 <script>
 (() => {
   const MCH_FIELD_LABELS = {
-    mchNoRegIbu: 'No. Reg ANC',
+    mchNoRegAnc: 'No. Reg ANC',
     ancNoReg: 'No. Reg ANC',
     ancUmur: 'Umur Ibu',
     ancTb: 'Tinggi Badan',
@@ -7895,7 +7895,7 @@ async function captureMchCardCanvas() {
   ];
 
   const MCH_FIELD_IDS = [
-    'mchNamaIbu', 'mchNoRegIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
+    'mchNamaIbu', 'mchNoRegAnc', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
     'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
     'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
     'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
@@ -8037,7 +8037,7 @@ async function captureMchCardCanvas() {
         returnDate.value = window.addDaysToLocalIso(visitDate.value, 14);
       }
     }
-    const regField = document.getElementById('mchNoRegIbu');
+    const regField = document.getElementById('mchNoRegAnc');
     if (regField && typeof window.generateMchNoReg === 'function') regField.value = window.generateMchNoReg();
     const appState = getMainAppState();
     if (appState) {
@@ -8273,9 +8273,9 @@ async function captureMchCardCanvas() {
       notify('Nama ibu wajib diisi sebelum menyimpan.', true);
       return false;
     }
-    const noRegIbu = val('mchNoRegIbu') || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
-    const regEl = document.getElementById('mchNoRegIbu');
-    if (regEl) regEl.value = noRegIbu;
+    const noRegAnc = val('mchNoRegAnc') || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
+    const regEl = document.getElementById('mchNoRegAnc');
+    if (regEl) regEl.value = noRegAnc;
     const namaSuami = val('mchNamaSuami');
     const wa = val('mchWa');
     const tanggal = val('mchTglPeriksa') || new Date().toISOString().slice(0, 10);
@@ -8283,7 +8283,7 @@ async function captureMchCardCanvas() {
     const nominal = Number(val('mchNominal') || 0);
     const fullFields = {};
     [
-      'mchNamaIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+      'mchNamaIbu','mchNoRegAnc','mchNamaSuami','mchWa','mchTglPeriksa',
       'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
       'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
       'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
@@ -8304,10 +8304,10 @@ async function captureMchCardCanvas() {
       : namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('bumil_' + Date.now());
 
     const existing = state.mchPatients[key] || { namaIbu, namaSuami, wa, history: [] };
-    if (!existing.noRegIbu) existing.noRegIbu = noRegIbu;
-    const stableNoReg = existing.noRegIbu || noRegIbu;
+    if (!existing.noRegAnc) existing.noRegAnc = noRegAnc;
+    const stableNoReg = existing.noRegAnc || noRegAnc;
     if (regEl) regEl.value = stableNoReg;
-    fullFields.mchNoRegIbu = stableNoReg;
+    fullFields.mchNoRegAnc = stableNoReg;
     existing.namaIbu = namaIbu;
     existing.nama = namaIbu;
     existing.namaSuami = namaSuami || existing.namaSuami || '';
@@ -8318,7 +8318,7 @@ async function captureMchCardCanvas() {
     existing.history = Array.isArray(existing.history) ? existing.history : [];
 
     existing.history.push({
-      noRegIbu: existing.noRegIbu || noRegIbu,
+      noRegAnc: existing.noRegAnc || noRegAnc,
       tanggal,
       kembali,
       nominal,
@@ -8467,7 +8467,7 @@ async function captureMchCardCanvas() {
     const prefix = `IBU-${todayLocal()}-`;
     let max = 0;
     list.forEach(p => {
-      const reg = String(p?.noRegIbu || p?.noReg || p?.fullFields?.mchNoRegIbu || '');
+      const reg = String(p?.noRegAnc || p?.noReg || p?.fullFields?.mchNoRegAnc || '');
       if (reg.startsWith(prefix)) {
         const n = Number(reg.slice(prefix.length));
         if (Number.isFinite(n)) max = Math.max(max, n);
@@ -8493,7 +8493,7 @@ async function captureMchCardCanvas() {
   }
   function bind() {
     const name = document.getElementById('mchNamaIbu');
-    const reg = document.getElementById('mchNoRegIbu');
+    const reg = document.getElementById('mchNoRegAnc');
     const visit = document.getElementById('mchTglPeriksa');
     const back = document.getElementById('mchTglKembali');
     if (name && reg && !name.dataset.regAutoBound) {
@@ -8524,7 +8524,7 @@ async function captureMchCardCanvas() {
       const state = readState();
       state.activeMchKey = '';
       writeState(state);
-      const reg = document.getElementById('mchNoRegIbu');
+      const reg = document.getElementById('mchNoRegAnc');
       if (reg) reg.value = generateNoReg();
       const visit = document.getElementById('mchTglPeriksa');
       const back = document.getElementById('mchTglKembali');
