@@ -8037,13 +8037,15 @@ async function captureMchCardCanvas() {
         returnDate.value = window.addDaysToLocalIso(visitDate.value, 14);
       }
     }
-    const regField = document.getElementById('mchNoRegIbu');
-    if (regField && typeof window.generateMchNoReg === 'function') regField.value = window.generateMchNoReg();
-    const appState = getMainAppState();
-    if (appState) {
-      appState.activeMchKey = '';
-      saveMainAppState(appState);
-    }
+const regField = document.getElementById('mchNoRegIbu');
+  if (regField && typeof window.generateMchNoReg === 'function') {
+    regField.value = String(window.generateMchNoReg() || '').replace(/^IBU-/i, '').trim();
+  }
+  const appState = getMainAppState();
+  if (appState) {
+    appState.activeMchKey = '';
+    saveMainAppState(appState);
+  }
     const ibuEl = document.getElementById('mchNamaIbu');
     if (ibuEl) ibuEl.focus();
     if (typeof window.renderMchDigitalCard === 'function') {
