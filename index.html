@@ -930,10 +930,14 @@ window.AppPatch = window.AppPatch || {
 
   <!-- Form Aktif Persalinan & KIA -->
 <form id="mchExamForm" onsubmit="handleMchFormSubmit(event)" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-pink-100 space-y-5">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-pink-50/50 p-4 rounded-2xl border border-pink-100">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-pink-50/50 p-4 rounded-2xl border border-pink-100">
       <div class="min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ibu / Pasien *</label>
         <input type="text" id="mchNamaIbu" required placeholder="Ny. ..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
+      </div>
+      <div class="min-w-0">
+        <label class="block text-xs font-bold text-slate-700 mb-1">No. Reg Ibu</label>
+        <input type="text" id="mchNoRegIbu" readonly aria-readonly="true" placeholder="Otomatis" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold" />
       </div>
       <div class="min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1">Nama Suami *</label>
@@ -4362,6 +4366,17 @@ function getSortedHistoryEntries(history) {
           if (field && value !== undefined && value !== null) field.value = value;
         });
       }
+      const noRegEl = document.getElementById('mchNoRegIbu');
+      const savedNoReg = p.noRegIbu || p.noReg || mchSnapshot?.mchNoRegIbu || '';
+      if (noRegEl) {
+        const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
+        noRegEl.value = noReg;
+        if (noReg && !savedNoReg) {
+          p.noRegIbu = noReg;
+          p.fullFields = { ...(p.fullFields || {}), mchNoRegIbu: noReg };
+          saveState();
+        }
+      }
 
       const tglEl = document.getElementById('mchTglPeriksa');
       if (tglEl && !tglEl.value) {
@@ -5949,6 +5964,11 @@ function handleMchFormSubmit(e) {
   };
 
   const namaIbu = document.getElementById('mchNamaIbu').value.trim();
+  const noRegEl = document.getElementById('mchNoRegIbu');
+  if (noRegEl && !noRegEl.value && typeof window.generateMchNoReg === 'function') {
+    noRegEl.value = window.generateMchNoReg();
+  }
+  let noRegIbu = noRegEl?.value || '';
   const namaSuami = document.getElementById('mchNamaSuami').value.trim();
   const wa = document.getElementById('mchWa').value.trim();
   const alamat = (
@@ -5967,7 +5987,7 @@ function handleMchFormSubmit(e) {
   const nominal = Number(document.getElementById('mchNominal').value) || 0;
   const mchFullFields = {};
   [
-    'mchNamaIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+    'mchNamaIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
     'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
     'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
     'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
@@ -6011,7 +6031,15 @@ function handleMchFormSubmit(e) {
     existingItem = bumilCollection[targetKey];
   }
 
+  // Jika nama ibu ternyata pasien lama, pertahankan nomor registrasi yang sudah ada.
+  if (existingItem?.noRegIbu) {
+    noRegIbu = existingItem.noRegIbu;
+    if (noRegEl) noRegEl.value = noRegIbu;
+    mchFullFields.mchNoRegIbu = noRegIbu;
+  }
+
   const visitRecord = {
+    noRegIbu,
     tanggal: tgl,
     layanan: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
     jenisKb: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
@@ -6025,6 +6053,7 @@ function handleMchFormSubmit(e) {
   if (!existingItem) {
     const newRecord = {
       id: targetKey || `bumil_${Date.now()}`,
+      noRegIbu,
       namaIbu,
       nama: namaIbu,
       suami: namaSuami || '-',
@@ -6042,6 +6071,7 @@ function handleMchFormSubmit(e) {
       bumilCollection[targetKey] = newRecord;
     }
   } else {
+    if (!existingItem.noRegIbu) existingItem.noRegIbu = noRegIbu;
     if (namaSuami) {
       existingItem.suami = namaSuami;
       existingItem.namaSuami = namaSuami;
@@ -6268,6 +6298,7 @@ window.tambahPasienBumil = tambahPasienBumil;
 <script>
 (() => {
   const MCH_FIELD_LABELS = {
+    mchNoRegIbu: 'No. Reg Ibu',
     ancNoReg: 'No. Reg ANC',
     ancUmur: 'Umur Ibu',
     ancTb: 'Tinggi Badan',
@@ -7065,7 +7096,9 @@ async function captureMchCardCanvas() {
         <body style="margin:0;padding:24px;background:#FFF5F8;display:flex;justify-content:center;align-items:center;">
           <img src="${imgData}" style="max-width:100%;height:auto;border-radius:16px;" />
           <script>window.onload = () => window.print();<\/script>
-        </body>
+        
+
+</body>
         </html>
       `);
       win.document.close();
@@ -7862,7 +7895,7 @@ async function captureMchCardCanvas() {
   ];
 
   const MCH_FIELD_IDS = [
-    'mchNamaIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
+    'mchNamaIbu', 'mchNoRegIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
     'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
     'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
     'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
@@ -7994,6 +8027,18 @@ async function captureMchCardCanvas() {
   window.tambahPasienBumil = function () {
     newMchMode = true;
     clearAllFields(MCH_FIELD_IDS, 'mchTglPeriksa');
+    const visitDate = document.getElementById('mchTglPeriksa');
+    const returnDate = document.getElementById('mchTglKembali');
+    if (visitDate && !visitDate.value) visitDate.value = new Date().toISOString().slice(0, 10);
+    if (returnDate) {
+      returnDate.value = '';
+      returnDate.dataset.autoGenerated = 'true';
+      if (visitDate?.value && typeof window.addDaysToLocalIso === 'function') {
+        returnDate.value = window.addDaysToLocalIso(visitDate.value, 14);
+      }
+    }
+    const regField = document.getElementById('mchNoRegIbu');
+    if (regField && typeof window.generateMchNoReg === 'function') regField.value = window.generateMchNoReg();
     const appState = getMainAppState();
     if (appState) {
       appState.activeMchKey = '';
@@ -8228,6 +8273,9 @@ async function captureMchCardCanvas() {
       notify('Nama ibu wajib diisi sebelum menyimpan.', true);
       return false;
     }
+    const noRegIbu = val('mchNoRegIbu') || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
+    const regEl = document.getElementById('mchNoRegIbu');
+    if (regEl) regEl.value = noRegIbu;
     const namaSuami = val('mchNamaSuami');
     const wa = val('mchWa');
     const tanggal = val('mchTglPeriksa') || new Date().toISOString().slice(0, 10);
@@ -8235,7 +8283,7 @@ async function captureMchCardCanvas() {
     const nominal = Number(val('mchNominal') || 0);
     const fullFields = {};
     [
-      'mchNamaIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+      'mchNamaIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
       'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
       'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
       'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
@@ -8256,6 +8304,10 @@ async function captureMchCardCanvas() {
       : namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('bumil_' + Date.now());
 
     const existing = state.mchPatients[key] || { namaIbu, namaSuami, wa, history: [] };
+    if (!existing.noRegIbu) existing.noRegIbu = noRegIbu;
+    const stableNoReg = existing.noRegIbu || noRegIbu;
+    if (regEl) regEl.value = stableNoReg;
+    fullFields.mchNoRegIbu = stableNoReg;
     existing.namaIbu = namaIbu;
     existing.nama = namaIbu;
     existing.namaSuami = namaSuami || existing.namaSuami || '';
@@ -8266,6 +8318,7 @@ async function captureMchCardCanvas() {
     existing.history = Array.isArray(existing.history) ? existing.history : [];
 
     existing.history.push({
+      noRegIbu: existing.noRegIbu || noRegIbu,
       tanggal,
       kembali,
       nominal,
@@ -8389,6 +8442,108 @@ async function captureMchCardCanvas() {
     wrapped.__dateAutomationWrapped = true;
     window.applyPatientToMchForm = wrapped;
   }
+})();
+</script>
+<script>
+// Final safeguards for Bumil/Persalinan: No. Reg Ibu and the exact return-date field.
+(function initMchRegistrationAndReturnDate() {
+  const STORAGE_KEY = 'ekartu_kb_app_v14';
+  function readState() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+    catch (_) { return {}; }
+  }
+  function writeState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (err) { console.warn('[MCH registration save]', err); }
+  }
+  function todayLocal() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function generateNoReg() {
+    const state = readState();
+    const patients = state.mchPatients || {};
+    const list = Array.isArray(patients) ? patients : Object.values(patients);
+    const prefix = `IBU-${todayLocal()}-`;
+    let max = 0;
+    list.forEach(p => {
+      const reg = String(p?.noRegIbu || p?.noReg || p?.fullFields?.mchNoRegIbu || '');
+      if (reg.startsWith(prefix)) {
+        const n = Number(reg.slice(prefix.length));
+        if (Number.isFinite(n)) max = Math.max(max, n);
+      }
+    });
+    return prefix + String(max + 1).padStart(3, '0');
+  }
+  window.generateMchNoReg = generateNoReg;
+  window.addDaysToLocalIso = window.addDaysToLocalIso || addDaysToLocalIso;
+
+  function updateReturnDate(force = false) {
+    const visit = document.getElementById('mchTglPeriksa');
+    const back = document.getElementById('mchTglKembali');
+    if (!visit || !back || !visit.value) return;
+    const isAuto = back.dataset.autoGenerated === 'true';
+    if (back.value && !isAuto && !force) return;
+    const next = addDaysToLocalIso(visit.value, 14);
+    if (next) {
+      back.value = next;
+      back.dataset.autoGenerated = 'true';
+      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+    }
+  }
+  function bind() {
+    const name = document.getElementById('mchNamaIbu');
+    const reg = document.getElementById('mchNoRegIbu');
+    const visit = document.getElementById('mchTglPeriksa');
+    const back = document.getElementById('mchTglKembali');
+    if (name && reg && !name.dataset.regAutoBound) {
+      name.dataset.regAutoBound = 'true';
+      name.addEventListener('input', () => {
+        const state = readState();
+        const activeKey = state.activeMchKey || '';
+        if (!activeKey && name.value.trim() && !reg.value) reg.value = generateNoReg();
+      });
+    }
+    if (visit && !visit.dataset.returnAutoBound) {
+      visit.dataset.returnAutoBound = 'true';
+      visit.addEventListener('input', () => updateReturnDate());
+      visit.addEventListener('change', () => updateReturnDate());
+    }
+    if (back && !back.dataset.returnManualBound) {
+      back.dataset.returnManualBound = 'true';
+      back.addEventListener('input', () => { back.dataset.autoGenerated = 'false'; });
+      back.addEventListener('change', () => { back.dataset.autoGenerated = 'false'; });
+    }
+    // Recalculate only when empty or previously auto-generated; never overwrite a manual date.
+    updateReturnDate();
+  }
+  const previousAdd = window.tambahPasienBumil;
+  if (typeof previousAdd === 'function' && !previousAdd.__mchFinalWrapped) {
+    const wrappedAdd = function (...args) {
+      const result = previousAdd.apply(this, args);
+      const state = readState();
+      state.activeMchKey = '';
+      writeState(state);
+      const reg = document.getElementById('mchNoRegIbu');
+      if (reg) reg.value = generateNoReg();
+      const visit = document.getElementById('mchTglPeriksa');
+      const back = document.getElementById('mchTglKembali');
+      if (visit && !visit.value) {
+        const d = new Date();
+        visit.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      }
+      if (back) {
+        back.value = '';
+        back.dataset.autoGenerated = 'true';
+      }
+      updateReturnDate(true);
+      return result;
+    };
+    wrappedAdd.__mchFinalWrapped = true;
+    window.tambahPasienBumil = wrappedAdd;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
 })();
 </script>
 </body>
