@@ -8795,12 +8795,11 @@ async function captureMchCardCanvas() {
       }
     }
   };
-  document.getElementById('mchNoRegIbu')?.addEventListener('change', syncDeliveryReg);
+document.getElementById('mchNoRegIbu')?.addEventListener('change', syncDeliveryReg);
   window.addEventListener('load', () => setTimeout(syncDeliveryReg, 200));
 })();
-</script>
-<script>
-  (function patchEkartuPatientSync() {
+
+(function patchEkartuPatientSync() {
   const STORAGE_KEY = 'ekartu_kb_app_v14';
 
   function readStore() {
@@ -8837,7 +8836,6 @@ async function captureMchCardCanvas() {
     );
   }
 
-  // Bungkus ulang applyPatientToMchForm agar key & render kartu/WA selalu sinkron
   if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientToMchForm.__syncPatched) {
     const prevApply = window.applyPatientToMchForm;
     const wrappedApply = function (key, patientObj, ...rest) {
