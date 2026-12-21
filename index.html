@@ -4330,12 +4330,49 @@ function getSortedHistoryEntries(history) {
     /* -----------------------------------------------------------
        8. DIREKTORI PASIEN (MODAL)
     ----------------------------------------------------------- */
-    let patientPickerTarget = 'kb';
+  let patientPickerTarget = 'kb';
+
+    function syncMchCardAndWaNow() {
+      const run = () => {
+        if (typeof window.syncDateBadges === 'function') {
+          try { window.syncDateBadges(); } catch (_) {}
+        }
+        if (typeof window.renderMchDigitalCard === 'function') {
+          try { window.renderMchDigitalCard(); } catch (_) {}
+        }
+        if (typeof window.renderMchCardAndWa === 'function') {
+          try { window.renderMchCardAndWa(); } catch (_) {}
+        }
+        [
+          'renderMchWaPreview',
+          'updateMchWaPreview',
+          'renderWaPreview',
+          'syncWaPreview',
+          'buildMchWaMessage'
+        ].forEach((fnName) => {
+          if (typeof window[fnName] === 'function') {
+            try { window[fnName](); } catch (_) {}
+          }
+        });
+        const waEl = document.getElementById('mchWaPreviewText');
+        if (waEl && typeof window.getMchSummaryText === 'function') {
+          try { waEl.textContent = window.getMchSummaryText(); } catch (_) {}
+        }
+      };
+
+      run();
+      requestAnimationFrame(() => {
+        run();
+        setTimeout(run, 50);
+      });
+    }
 
     function applyPatientToMchForm(key, patientObj) {
       const mchStore = getMchPatientsStore();
       const p = patientObj || mchStore[key];
       if (!p) return;
+
+      window.newMchMode = false;
       state.activeMchKey = key;
       saveState();
 
@@ -4366,6 +4403,7 @@ function getSortedHistoryEntries(history) {
           if (field && value !== undefined && value !== null) field.value = value;
         });
       }
+
       const noRegEl = document.getElementById('mchNoRegIbu');
       const savedNoReg = p.noRegIbu || p.noReg || mchSnapshot?.mchNoRegIbu || '';
       if (noRegEl) {
@@ -4380,21 +4418,21 @@ function getSortedHistoryEntries(history) {
 
       const tglEl = document.getElementById('mchTglPeriksa');
       if (tglEl && !tglEl.value) {
-        tglEl.value = new Date().toISOString().slice(0, 10);
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        tglEl.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
       }
-    }
 
-    function openPatientModal(target) {
-      patientPickerTarget = target === 'mch' ? 'mch' : 'kb';
-      const searchInput = document.getElementById('patientSearchInput');
-      if (searchInput) searchInput.value = '';
-      renderPatientDirectoryList();
-      const modal = document.getElementById('patientDirectoryModal');
-      if (modal) {
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+      const ancHpht = document.getElementById('ancHpht');
+      const delHpht = document.getElementById('delHpht');
+      if (ancHpht?.value && !document.getElementById('ancHpl')?.value && typeof calcHplFromHpht === 'function') {
+        try { calcHplFromHpht(); } catch (_) {}
       }
-      searchInput?.focus();
+      if (delHpht?.value && !document.getElementById('delHpl')?.value && typeof calcDelHplFromHpht === 'function') {
+        try { calcDelHplFromHpht(); } catch (_) {}
+      }
+
+      syncMchCardAndWaNow();
     }
 
     function closePatientModal() {
