@@ -4622,9 +4622,16 @@ function getMchPatientsStore() {
       renderCardAndWa();
     }
 
-    function renderCardAndWa() {
-      const { patient: p, latest } = getCurrentPatientAndLatest();
-      const b = state.bidan;
+function renderCardAndWa(overridePatient = null, overrideLatest = null) {
+      const current = getCurrentPatientAndLatest() || {};
+      const p = overridePatient || current.patient || {};
+      const historyRows = Array.isArray(p.history) ? p.history : [];
+      const latest =
+        overrideLatest ||
+        current.latest ||
+        (historyRows.length ? historyRows[historyRows.length - 1] : {}) ||
+        {};
+      const b = state.bidan || {};
 
       renderLogoDisplay();
 
@@ -4649,10 +4656,9 @@ function getMchPatientsStore() {
       const badgeTextEl = document.querySelector('#cardJenisKbBadge [data-capture-pill-text="true"]');
       if (badgeTextEl) badgeTextEl.textContent = latest.jenisKb || p.jenisKb || 'KB';
 
-      const rows = Array.isArray(p.history) ? p.history : [];
       const historyBodyEl = document.getElementById('cardHistoryBody');
       if (historyBodyEl) {
-        historyBodyEl.innerHTML = rows
+        historyBodyEl.innerHTML = historyRows
           .map(
             (item) => `
             <tr class="even:bg-pink-50/50">
@@ -4698,7 +4704,6 @@ function getMchPatientsStore() {
       const waBubbleEl = document.getElementById('waMessageBubble');
       if (waBubbleEl) waBubbleEl.innerHTML = formatWaPreviewHtml(buildWaMessageText(activeTab, p, b));
     }
-
     function initReturnDateEditor() {
       const toggleBtn = document.getElementById('btnToggleReturnDateEdit');
       const formWrap = document.getElementById('returnDateEditForm');
