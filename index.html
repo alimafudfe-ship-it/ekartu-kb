@@ -8113,17 +8113,23 @@ async function captureMchCardCanvas() {
   }
 
   // 1. Render Kartu Digital + SEMUA Riwayat Bumil (tanpa fallback ke pasien pertama saat activeMchKey kosong)
-  function renderMchDigitalCard() {
+  function renderMchDigitalCard(patientOverride) {
     const app = readAppState();
     const store = app.mchPatients && typeof app.mchPatients === 'object' ? app.mchPatients : {};
     const bidan = app.bidan || {};
 
-    if (!app.activeMchKey || !store[app.activeMchKey]) {
+    // Jika dipanggil setelah memilih pasien, gunakan objek pasien yang diklik.
+    // Jika dipanggil tanpa argumen, tetap gunakan pasien aktif dari penyimpanan.
+    const patient = (
+      patientOverride && typeof patientOverride === 'object'
+        ? patientOverride
+        : (app.activeMchKey ? store[app.activeMchKey] : null)
+    );
+
+    if (!patient) {
       clearMchCardView(bidan);
       return;
     }
-
-    const patient = store[app.activeMchKey];
     const setText = (id, v) => {
       const el = document.getElementById(id);
       if (el) el.textContent = v;
@@ -8887,7 +8893,9 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     const syncRender = () => {
       if (typeof window.renderMchDigitalCard === 'function') {
         try {
-          window.renderMchDigitalCard();
+          // Kirim pasien yang benar-benar dipilih, jangan mencari ulang
+          // berdasarkan activeMchKey yang mungkin tidak sinkron.
+          window.renderMchDigitalCard(resolved || undefined);
         } catch (error) {
           console.error('Gagal memperbarui Kartu Digital Bumil:', error);
         }
