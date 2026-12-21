@@ -4480,9 +4480,19 @@ function getMchPatientsStore() {
 
           if (isMchMode) {
             state.activeMchKey = key;
+
             if (typeof applyPatientToMchForm === 'function') {
               applyPatientToMchForm(key, pasien);
             }
+
+            // Simpan objek pasien yang benar-benar dipilih.
+            window.__ekartuSelectedPatient = pasien || null;
+
+            // Langsung perbarui Kartu Digital menggunakan pasien terpilih.
+            if (typeof window.renderMchDigitalCard === 'function') {
+              window.renderMchDigitalCard(pasien);
+            }
+
             saveState();
             closePatientModal();
             showToast(`Data pasien ${pasien?.nama || pasien?.namaIbu || ''} dimasukkan ke form KIA/Persalinan.`);
