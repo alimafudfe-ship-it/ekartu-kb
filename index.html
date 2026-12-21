@@ -8817,19 +8817,43 @@ document.getElementById('mchNoRegIbu')?.addEventListener('change', syncDeliveryR
   }
 
   function findPatientByKeyOrObj(key, patientObj) {
-    if (patientObj && (patientObj.nama || patientObj.noReg || patientObj.id)) {
+    // Data Bumil menggunakan namaIbu/noRegIbu,
+    // sedangkan data KB menggunakan nama/noReg.
+    if (patientObj && (
+      patientObj.nama ||
+      patientObj.namaIbu ||
+      patientObj.noReg ||
+      patientObj.noRegIbu ||
+      patientObj.id
+    )) {
       return patientObj;
     }
+
     const store = readStore();
-    const pool = [
-      ...(Array.isArray(store.mchPatients) ? store.mchPatients : []),
-      ...(Array.isArray(store.patients) ? store.patients : [])
-    ];
+    const mchPatients = store.mchPatients && typeof store.mchPatients === 'object'
+      ? Object.values(store.mchPatients)
+      : [];
+
+    const kbPatients = store.patients && typeof store.patients === 'object'
+      ? Object.values(store.patients)
+      : [];
+
+    const pool = [...mchPatients, ...kbPatients];
+
     if (!key) return null;
+
     const target = String(key).toLowerCase();
+
     return (
       pool.find((p) =>
-        [p?.id, p?.key, p?.noReg, p?.nama]
+        [
+          p?.id,
+          p?.key,
+          p?.noReg,
+          p?.noRegIbu,
+          p?.nama,
+          p?.namaIbu
+        ]
           .filter(Boolean)
           .some((v) => String(v).toLowerCase() === target)
       ) || null
