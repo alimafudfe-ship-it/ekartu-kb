@@ -8860,40 +8860,49 @@ document.getElementById('mchNoRegIbu')?.addEventListener('change', syncDeliveryR
     );
   }
 
-  if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientToMchForm.__syncPatched) {
-    const prevApply = window.applyPatientToMchForm;
-    const wrappedApply = function (key, patientObj, ...rest) {
-      const store = readStore();
-      if (key) {
-        store.activeMchKey = key;
-        store.activeKbKey = key;
-        writeStore(store);
-      }
+if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientToMchForm.__syncPatched) {
+  const prevApply = window.applyPatientToMchForm;
 
-      const resolved = findPatientByKeyOrObj(key, patientObj);
-      if (resolved) {
-        window.__ekartuSelectedPatient = resolved;
-      }
+  const wrappedApply = function (key, patientObj, ...rest) {
+    const store = readStore();
 
-      const result = prevApply.apply(this, [key, patientObj, ...rest]);
+    if (key) {
+      // Hanya ubah pasien aktif Bumil.
+      // Jangan mengubah activeKbKey.
+      store.activeMchKey = key;
+      writeStore(store);
+    }
 
-      const syncRender = () => {
-        if (typeof renderCardAndWa === 'function') {
-          try {
-            renderCardAndWa(window.__ekartuSelectedPatient || resolved || null);
-          } catch (_) {
-            renderCardAndWa();
-          }
+    // Ambil data pasien yang benar-benar dipilih.
+    const resolved = findPatientByKeyOrObj(key, patientObj);
+
+    // Selalu perbarui pilihan pasien agar data lama
+    // tidak tertinggal di Kartu Digital.
+    window.__ekartuSelectedPatient = resolved || null;
+
+    // Jalankan fungsi pengisian formulir Bumil.
+    const result = prevApply.apply(this, [key, patientObj, ...rest]);
+
+    // Perbarui Kartu Digital dan WhatsApp Bumil.
+    const syncRender = () => {
+      if (typeof window.renderMchDigitalCard === 'function') {
+        try {
+          window.renderMchDigitalCard();
+        } catch (error) {
+          console.error('Gagal memperbarui Kartu Digital Bumil:', error);
         }
-      };
-
-      syncRender();
-      requestAnimationFrame(syncRender);
-      return result;
+      }
     };
-    wrappedApply.__syncPatched = true;
-    window.applyPatientToMchForm = wrappedApply;
-  }
+
+    syncRender();
+    requestAnimationFrame(syncRender);
+
+    return result;
+  };
+
+  wrappedApply.__syncPatched = true;
+  window.applyPatientToMchForm = wrappedApply;
+}
 })();
 </script>
 
