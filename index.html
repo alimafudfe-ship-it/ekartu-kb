@@ -6304,6 +6304,19 @@ window.sendReferralWa = sendReferralWa;
       tabInputEl.style.removeProperty('display');
     }
   })();
+  if (typeof window.openPatientModal !== 'function') {
+  window.__pendingPatientModalTarget = null;
+  window.openPatientModal = function (target = 'kb') {
+    window.__pendingPatientModalTarget = target;
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.__openPatientModalImpl && window.__pendingPatientModalTarget) {
+        const t = window.__pendingPatientModalTarget;
+        window.__pendingPatientModalTarget = null;
+        window.__openPatientModalImpl(t);
+      }
+    }, { once: true });
+  };
+}
   </script>
   <script>
 function tambahPasienBumil() {
