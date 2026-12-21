@@ -8691,6 +8691,11 @@ const regField = document.getElementById('mchNoRegIbu');
   }, true);
 })();
 </script>
-
+<script>
+document.addEventListener('submit', (e) => {
+  console.warn('FORM SUBMIT TERDETEKSI:', e.target);
+  e.preventDefault();
+}, true);
+</script>
 </body>
 </html>
