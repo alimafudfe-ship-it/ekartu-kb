@@ -8799,5 +8799,80 @@ async function captureMchCardCanvas() {
   window.addEventListener('load', () => setTimeout(syncDeliveryReg, 200));
 })();
 </script>
+<script>
+  (function patchEkartuPatientSync() {
+  const STORAGE_KEY = 'ekartu_kb_app_v14';
+
+  function readStore() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeStore(nextObj) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextObj));
+    } catch (_) {}
+  }
+
+  function findPatientByKeyOrObj(key, patientObj) {
+    if (patientObj && (patientObj.nama || patientObj.noReg || patientObj.id)) {
+      return patientObj;
+    }
+    const store = readStore();
+    const pool = [
+      ...(Array.isArray(store.mchPatients) ? store.mchPatients : []),
+      ...(Array.isArray(store.patients) ? store.patients : [])
+    ];
+    if (!key) return null;
+    const target = String(key).toLowerCase();
+    return (
+      pool.find((p) =>
+        [p?.id, p?.key, p?.noReg, p?.nama]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase() === target)
+      ) || null
+    );
+  }
+
+  // Bungkus ulang applyPatientToMchForm agar key & render kartu/WA selalu sinkron
+  if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientToMchForm.__syncPatched) {
+    const prevApply = window.applyPatientToMchForm;
+    const wrappedApply = function (key, patientObj, ...rest) {
+      const store = readStore();
+      if (key) {
+        store.activeMchKey = key;
+        store.activeKbKey = key;
+        writeStore(store);
+      }
+
+      const resolved = findPatientByKeyOrObj(key, patientObj);
+      if (resolved) {
+        window.__ekartuSelectedPatient = resolved;
+      }
+
+      const result = prevApply.apply(this, [key, patientObj, ...rest]);
+
+      const syncRender = () => {
+        if (typeof renderCardAndWa === 'function') {
+          try {
+            renderCardAndWa(window.__ekartuSelectedPatient || resolved || null);
+          } catch (_) {
+            renderCardAndWa();
+          }
+        }
+      };
+
+      syncRender();
+      requestAnimationFrame(syncRender);
+      return result;
+    };
+    wrappedApply.__syncPatched = true;
+    window.applyPatientToMchForm = wrappedApply;
+  }
+})();
+</script>
 </body>
 </html>
