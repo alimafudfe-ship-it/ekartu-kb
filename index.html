@@ -4330,26 +4330,15 @@ function getSortedHistoryEntries(history) {
     /* -----------------------------------------------------------
        8. DIREKTORI PASIEN (MODAL)
     ----------------------------------------------------------- */
-  let patientPickerTarget = 'kb';
+let patientPickerTarget = 'kb';
+    let isSyncingMchView = false;
 
     function syncMchCardAndWaNow() {
+      if (isSyncingMchView) return;
+      isSyncingMchView = true;
+
       const run = () => {
-        if (typeof window.syncDateBadges === 'function') {
-          try { window.syncDateBadges(); } catch (_) {}
-        }
-        if (typeof window.renderMchDigitalCard === 'function') {
-          try { window.renderMchDigitalCard(); } catch (_) {}
-        }
-        if (typeof window.renderMchCardAndWa === 'function') {
-          try { window.renderMchCardAndWa(); } catch (_) {}
-        }
-        [
-          'renderMchWaPreview',
-          'updateMchWaPreview',
-          'renderWaPreview',
-          'syncWaPreview',
-          'buildMchWaMessage'
-        ].forEach((fnName) => {
+        ['syncDateBadges', 'renderMchDigitalCard', 'renderMchCardAndWa', 'renderCardAndWa'].forEach((fnName) => {
           if (typeof window[fnName] === 'function') {
             try { window[fnName](); } catch (_) {}
           }
@@ -4360,21 +4349,30 @@ function getSortedHistoryEntries(history) {
         }
       };
 
-      run();
-      requestAnimationFrame(() => {
+      try {
         run();
-        setTimeout(run, 50);
-      });
+        requestAnimationFrame(() => {
+          run();
+          setTimeout(() => {
+            run();
+            isSyncingMchView = false;
+          }, 50);
+        });
+      } catch (_) {
+        isSyncingMchView = false;
+      }
     }
 
     function applyPatientToMchForm(key, patientObj) {
-      const mchStore = getMchPatientsStore();
+      const mchStore = typeof getMchPatientsStore === 'function' ? getMchPatientsStore() : {};
       const p = patientObj || mchStore[key];
       if (!p) return;
 
       window.newMchMode = false;
-      state.activeMchKey = key;
-      saveState();
+      if (typeof state === 'object' && state) {
+        state.activeMchKey = key;
+        if (typeof saveState === 'function') saveState();
+      }
 
       const setVal = (id, val) => {
         const el = document.getElementById(id);
@@ -4387,7 +4385,6 @@ function getSortedHistoryEntries(history) {
       setVal('ancAlamatDesa', p.alamat || '');
       setVal('delAlamat', p.alamat || '');
 
-      // Pulihkan seluruh field ANC/persalinan/nifas/bayi dari kunjungan terakhir.
       const mchHistory = Array.isArray(p.history) ? p.history : [];
       const mchLatest = mchHistory[mchHistory.length - 1] || {};
       let mchSnapshot = mchLatest.fullFields || p.fullFields || null;
@@ -4409,7 +4406,7 @@ function getSortedHistoryEntries(history) {
       if (noRegEl) {
         const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
         noRegEl.value = noReg;
-        if (noReg && !savedNoReg) {
+        if (noReg && !savedNoReg && typeof saveState === 'function') {
           p.noRegIbu = noReg;
           p.fullFields = { ...(p.fullFields || {}), mchNoRegIbu: noReg };
           saveState();
