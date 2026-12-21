@@ -7911,7 +7911,15 @@ async function captureMchCardCanvas() {
   ];
 
   const PATCH_STORE_KEY = 'ekartu_kb_full_fields_v1';
-  let newMchMode = false;
+  if (typeof window.newMchMode !== 'boolean') {
+    window.newMchMode = false;
+  }
+
+  function todayLocalIso() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
 
   function readPatchStore() {
     try {
@@ -7970,7 +7978,7 @@ async function captureMchCardCanvas() {
       const el = document.getElementById(id);
       if (!el) return;
       if (id === keepTodayId) {
-        el.value = new Date().toISOString().slice(0, 10);
+        el.value = todayLocalIso();
       } else if (el.tagName === 'SELECT') {
         el.selectedIndex = 0;
       } else {
@@ -8007,6 +8015,19 @@ async function captureMchCardCanvas() {
       .replace(/^_+|_+$/g, '') || 'pasien') + '_' + Date.now().toString(36).slice(-4);
   }
 
+  window.EkartuFieldStore = {
+    KB_FIELD_IDS,
+    MCH_FIELD_IDS,
+    read: readPatchStore,
+    write: writePatchStore,
+    collect: collectFields,
+    apply: applyFields,
+    clear: clearAllFields,
+    getMainState: getMainAppState,
+    saveMainState: saveMainAppState,
+    slugKey
+  };
+
   // 1. Patch Tambah Pasien KB (kosongkan semua field)
   const origStartNewPatientMode = window.startNewPatientMode;
   window.startNewPatientMode = function () {
@@ -8019,12 +8040,12 @@ async function captureMchCardCanvas() {
     const namaEl = document.getElementById('inputNama');
     if (namaEl) namaEl.focus();
     if (typeof origStartNewPatientMode === 'function') {
-      // Keep fields cleared after any legacy defaults
+      origStartNewPatientMode.apply(this, arguments);
       setTimeout(() => clearAllFields(KB_FIELD_IDS, 'inputTglPeriksa'), 0);
     }
   };
-
-<script>
+})();
+</script>
 (() => {
   const MCH_LABELS = {
     anc: 'Pemeriksaan Kehamilan (ANC)',
