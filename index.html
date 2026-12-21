@@ -936,6 +936,11 @@ window.AppPatch = window.AppPatch || {
         <input type="text" id="mchNamaIbu" required placeholder="Ny. ..." class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
       </div>
       <div class="min-w-0">
+        <label class="block text-xs font-bold text-slate-700 mb-1">NIK (16 Digit) *</label>
+        <input type="text" id="mchNikIbu" required inputmode="numeric" autocomplete="off" maxlength="16" minlength="16" pattern="[0-9]{16}" title="NIK harus tepat 16 digit angka" placeholder="Masukkan 16 digit NIK" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
+        <p class="text-[10px] text-slate-500 mt-1">NIK digunakan untuk membedakan pasien dengan nama yang sama.</p>
+      </div>
+      <div class="min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1">No. Reg.</label>
         <input type="text" id="mchNoRegIbu" readonly aria-readonly="true" placeholder="Otomatis" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold" />
       </div>
@@ -1419,6 +1424,11 @@ window.AppPatch = window.AppPatch || {
                 <span class="w-24 font-bold text-slate-700 shrink-0">Nama Ibu</span>
                 <span class="font-bold">:</span>
                 <span id="mchCardNamaIbu" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
+              </div>
+              <div class="flex items-start gap-1">
+                <span class="w-24 font-bold text-slate-700 shrink-0">NIK Ibu</span>
+                <span class="font-bold">:</span>
+                <span id="mchCardNikIbu" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">...</span>
               </div>
               <div class="flex items-start gap-1">
                 <span class="w-24 font-bold text-slate-700 shrink-0">Nama Suami</span>
@@ -4345,6 +4355,7 @@ function getSortedHistoryEntries(history) {
       };
 
       setVal('mchNamaIbu', p.namaIbu || p.nama || '');
+      setVal('mchNikIbu', p.nikIbu || p.nik || p.fullFields?.mchNikIbu || '');
       setVal('mchNamaSuami', p.namaSuami || p.suami || '');
       setVal('mchWa', p.wa || p.noWa || '');
       setVal('ancAlamatDesa', p.alamat || '');
@@ -5979,6 +5990,13 @@ function handleMchFormSubmit(e) {
   };
 
   const namaIbu = document.getElementById('mchNamaIbu').value.trim();
+  const nikIbu = (document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
+  const nikEl = document.getElementById('mchNikIbu');
+  if (!/^\d{16}$/.test(nikIbu)) {
+    if (nikEl) { nikEl.setCustomValidity('NIK harus tepat 16 digit angka.'); nikEl.reportValidity(); nikEl.focus(); }
+    return;
+  }
+  if (nikEl) { nikEl.setCustomValidity(''); nikEl.value = nikIbu; }
   const noRegEl = document.getElementById('mchNoRegIbu');
   if (noRegEl && !noRegEl.value && typeof window.generateMchNoReg === 'function') {
     noRegEl.value = window.generateMchNoReg();
@@ -6002,7 +6020,7 @@ function handleMchFormSubmit(e) {
   const nominal = Number(document.getElementById('mchNominal').value) || 0;
   const mchFullFields = {};
   [
-    'mchNamaIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+    'mchNamaIbu','mchNikIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
     'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan',
     'ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb',
     'ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
@@ -6031,18 +6049,18 @@ function handleMchFormSubmit(e) {
   let existingItem = null;
 
   if (isArray) {
-    existingItem = bumilCollection.find(
-      (item) => (item?.namaIbu || item?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
-    );
-  } else {
-    targetKey = Object.keys(bumilCollection).find(
-      (k) => (bumilCollection[k]?.namaIbu || bumilCollection[k]?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase()
-    );
-    if (!targetKey) {
-      targetKey = typeof slugifyPatientKey === 'function'
-        ? slugifyPatientKey(namaIbu)
-        : namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    existingItem = bumilCollection.find((item) => String(item?.nikIbu || item?.nik || item?.fullFields?.mchNikIbu || '').replace(/\D/g, '') === nikIbu);
+    if (!existingItem) {
+      const legacyMatches = bumilCollection.filter((item) => !String(item?.nikIbu || item?.nik || item?.fullFields?.mchNikIbu || '').replace(/\D/g, '') && (item?.namaIbu || item?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase());
+      if (legacyMatches.length === 1) existingItem = legacyMatches[0];
     }
+  } else {
+    targetKey = Object.keys(bumilCollection).find((k) => String(bumilCollection[k]?.nikIbu || bumilCollection[k]?.nik || bumilCollection[k]?.fullFields?.mchNikIbu || '').replace(/\D/g, '') === nikIbu);
+    if (!targetKey) {
+      const legacyKeys = Object.keys(bumilCollection).filter((k) => !String(bumilCollection[k]?.nikIbu || bumilCollection[k]?.nik || bumilCollection[k]?.fullFields?.mchNikIbu || '').replace(/\D/g, '') && (bumilCollection[k]?.namaIbu || bumilCollection[k]?.nama || '').trim().toLowerCase() === namaIbu.toLowerCase());
+      if (legacyKeys.length === 1) targetKey = legacyKeys[0];
+    }
+    if (!targetKey) targetKey = `nik_${nikIbu}`;
     existingItem = bumilCollection[targetKey];
   }
 
@@ -6069,6 +6087,8 @@ function handleMchFormSubmit(e) {
     const newRecord = {
       id: targetKey || `bumil_${Date.now()}`,
       noRegIbu,
+      nikIbu,
+      nik: nikIbu,
       namaIbu,
       nama: namaIbu,
       suami: namaSuami || '-',
@@ -6087,6 +6107,8 @@ function handleMchFormSubmit(e) {
     }
   } else {
     if (!existingItem.noRegIbu) existingItem.noRegIbu = noRegIbu;
+    existingItem.nikIbu = nikIbu;
+    existingItem.nik = nikIbu;
     if (namaSuami) {
       existingItem.suami = namaSuami;
       existingItem.namaSuami = namaSuami;
@@ -7912,7 +7934,7 @@ async function captureMchCardCanvas() {
   ];
 
   const MCH_FIELD_IDS = [
-    'mchNamaIbu', 'mchNoRegIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
+    'mchNamaIbu', 'mchNikIbu', 'mchNoRegIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
     'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
     'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
     'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
@@ -8514,7 +8536,7 @@ async function captureMchCardCanvas() {
     }
 
     [
-      'mchNamaIbu', 'mchNamaSuami', 'mchWa', 'mchNoRegIbu', 'mchNoRegAnc',
+      'mchNamaIbu', 'mchNikIbu', 'mchNamaSuami', 'mchWa', 'mchNoRegIbu', 'mchNoRegAnc',
       'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
       'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
       'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
@@ -8562,7 +8584,7 @@ async function captureMchCardCanvas() {
     function collectMchFields() {
       const fullFields = {};
       [
-        'mchNamaIbu', 'mchNoRegIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
+        'mchNamaIbu', 'mchNikIbu', 'mchNoRegIbu', 'mchNamaSuami', 'mchWa', 'mchTglPeriksa',
         'ancUmur', 'ancTb', 'ancLila', 'ancAlamatDesa', 'ancPosyandu', 'ancKeluhan',
         'ancGpa', 'ancHpht', 'ancHpl', 'ancUk', 'ancRiwayatObstetri', 'ancRiwayatKb',
         'ancTensi', 'ancBb', 'ancTfu', 'ancDjj', 'ancLabKhusus', 'ancEdukasi', 'ancResikoTinggi',
@@ -8584,8 +8606,14 @@ async function captureMchCardCanvas() {
       state.mchPatients = state.mchPatients && typeof state.mchPatients === 'object' ? state.mchPatients : {};
       const val = (id) => (document.getElementById(id)?.value || '').trim();
       const namaIbu = val('mchNamaIbu');
+      const nikIbu = val('mchNikIbu').replace(/\D/g, '');
       if (!namaIbu) {
         notifyOnce('Nama ibu wajib diisi sebelum menyimpan.', true);
+        return false;
+      }
+      if (!/^\d{16}$/.test(nikIbu)) {
+        notifyOnce('NIK wajib tepat 16 digit angka.', true);
+        document.getElementById('mchNikIbu')?.focus();
         return false;
       }
 
@@ -8597,22 +8625,20 @@ async function captureMchCardCanvas() {
       const nominal = Number(val('mchNominal') || 0);
       const fullFields = collectMchFields();
 
-      let key = (!isNewPatient && state.activeMchKey && state.mchPatients[state.activeMchKey])
-        ? state.activeMchKey
-        : '';
+      let key = Object.keys(state.mchPatients).find((k) => String(state.mchPatients[k]?.nikIbu || state.mchPatients[k]?.nik || state.mchPatients[k]?.fullFields?.mchNikIbu || '').replace(/\D/g, '') === nikIbu) || '';
+      if (!key && !isNewPatient && state.activeMchKey && state.mchPatients[state.activeMchKey] && !String(state.mchPatients[state.activeMchKey]?.nikIbu || state.mchPatients[state.activeMchKey]?.nik || '').replace(/\D/g, '')) key = state.activeMchKey;
+      if (!key) key = `nik_${nikIbu}`;
 
-      if (!key) {
-        const slug = namaIbu.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'bumil';
-        key = `${slug}_${Date.now()}`;
-      }
-
-      const existing = state.mchPatients[key] || { namaIbu, namaSuami, wa, noRegIbu, history: [] };
+      const existing = state.mchPatients[key] || { namaIbu, nikIbu, nik: nikIbu, namaSuami, wa, noRegIbu, history: [] };
       const stableNoReg = isNewPatient ? noRegIbu : (existing.noRegIbu || noRegIbu);
       const regEl = document.getElementById('mchNoRegIbu');
       if (regEl) regEl.value = stableNoReg;
       fullFields.mchNoRegIbu = stableNoReg;
+      fullFields.mchNikIbu = nikIbu;
 
       existing.noRegIbu = stableNoReg;
+      existing.nikIbu = nikIbu;
+      existing.nik = nikIbu;
       existing.namaIbu = namaIbu;
       existing.nama = namaIbu;
       existing.namaSuami = namaSuami || existing.namaSuami || '';
@@ -8956,6 +8982,106 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
         n.remove();
       }
     });
+  }
+})();
+</script>
+
+
+<script>
+/* Sinkronisasi terpadu pasien Bumil: formulir, kartu digital, dan pratinjau WA. */
+(() => {
+  const MCH_FIELD_IDS = [
+    'mchNamaIbu','mchNikIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+    'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan','ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb','ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
+    'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat','delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
+    'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen','pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
+    'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk','babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya',
+    'mchTglKembali','mchNominal'
+  ];
+  const getSnapshot = (patient) => {
+    const history = Array.isArray(patient?.history) ? patient.history : [];
+    const latest = history.length ? history[history.length - 1] : null;
+    return { latest, snapshot: (latest?.fullFields && typeof latest.fullFields === 'object') ? latest.fullFields : ((patient?.fullFields && typeof patient.fullFields === 'object') ? patient.fullFields : {}) };
+  };
+  const renderCardAndWa = (patient) => {
+    const nik = String(patient?.nikIbu || patient?.nik || patient?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
+    const cardNik = document.getElementById('mchCardNikIbu');
+    if (cardNik) cardNik.textContent = nik || '...';
+    if (typeof window.renderMchDigitalCard === 'function') {
+      try { window.renderMchDigitalCard(patient || undefined); } catch (err) { console.error('Render kartu Bumil:', err); }
+    }
+    // Tambahkan NIK pada pratinjau WA tanpa mengganti isi ringkasan pemeriksaan.
+    const wa = document.getElementById('mchWaPreviewText');
+    if (wa) {
+      const current = String(wa.textContent || '');
+      const lines = current.split('\n').filter(line => !/^•\s*NIK(?:\s+Ibu)?:/i.test(line));
+      if (nik) {
+        const insertAt = Math.min(1, lines.length);
+        lines.splice(insertAt, 0, `• NIK Ibu: ${nik}`);
+      }
+      wa.textContent = lines.join('\n');
+    }
+  };
+
+  const previousApply = window.applyPatientToMchForm;
+  if (typeof previousApply === 'function' && !previousApply.__completeMchRestore) {
+    const wrapped = function(key, patientObj, ...rest) {
+      const result = previousApply.apply(this, [key, patientObj, ...rest]);
+      let patient = patientObj;
+      if (!patient && key) {
+        try {
+          const app = JSON.parse(localStorage.getItem('ekartu_kb_app_v14') || '{}');
+          patient = app.mchPatients?.[key] || null;
+        } catch (_) {}
+      }
+      if (patient && typeof patient === 'object') {
+        const { latest, snapshot } = getSnapshot(patient);
+        // Kosongkan field lama lebih dahulu agar data pasien sebelumnya tidak tertinggal.
+        MCH_FIELD_IDS.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        MCH_FIELD_IDS.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && snapshot[id] !== undefined && snapshot[id] !== null) el.value = String(snapshot[id]);
+        });
+        const setIf = (id, value) => { const el = document.getElementById(id); if (el && value !== undefined && value !== null && value !== '') el.value = String(value); };
+        setIf('mchNamaIbu', patient.namaIbu || patient.nama);
+        setIf('mchNikIbu', patient.nikIbu || patient.nik || snapshot.mchNikIbu);
+        setIf('mchNamaSuami', patient.namaSuami || patient.suami);
+        setIf('mchWa', patient.wa || patient.noWa);
+        setIf('mchNoRegIbu', patient.noRegIbu || patient.noReg || snapshot.mchNoRegIbu);
+        if (latest) {
+          setIf('mchTglPeriksa', latest.tanggal);
+          setIf('mchTglKembali', latest.kembali);
+          if (latest.nominal !== undefined && latest.nominal !== null) setIf('mchNominal', latest.nominal);
+        }
+        window.__ekartuSelectedPatient = patient;
+        requestAnimationFrame(() => renderCardAndWa(patient));
+        setTimeout(() => renderCardAndWa(patient), 0);
+      }
+      return result;
+    };
+    wrapped.__completeMchRestore = true;
+    window.applyPatientToMchForm = wrapped;
+  }
+
+  // Pastikan render mandiri juga selalu menampilkan NIK pada kartu dan WA.
+  const previousRender = window.renderMchDigitalCard;
+  if (typeof previousRender === 'function' && !previousRender.__nikMchRender) {
+    const wrappedRender = function(patient) {
+      const result = previousRender.apply(this, arguments);
+      const selected = patient || window.__ekartuSelectedPatient;
+      const nik = String(selected?.nikIbu || selected?.nik || selected?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
+      const cardNik = document.getElementById('mchCardNikIbu');
+      if (cardNik) cardNik.textContent = nik || '...';
+      const wa = document.getElementById('mchWaPreviewText');
+      if (wa && nik) {
+        const lines = String(wa.textContent || '').split('\n').filter(line => !/^•\s*NIK(?:\s+Ibu)?:/i.test(line));
+        lines.splice(Math.min(1, lines.length), 0, `• NIK Ibu: ${nik}`);
+        wa.textContent = lines.join('\n');
+      }
+      return result;
+    };
+    wrappedRender.__nikMchRender = true;
+    window.renderMchDigitalCard = wrappedRender;
   }
 })();
 </script>
