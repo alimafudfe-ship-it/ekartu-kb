@@ -8716,5 +8716,60 @@ document.addEventListener('submit', (e) => {
   e.preventDefault();
 }, true);
 </script>
+<script>
+(() => {
+  function refreshMchCardAndWa() {
+    const syncAll = () => {
+      if (typeof window.syncDateBadges === 'function') {
+        try { window.syncDateBadges(); } catch (_) {}
+      }
+      if (typeof window.renderMchDigitalCard === 'function') {
+        try { window.renderMchDigitalCard(); } catch (_) {}
+      }
+      // Panggil fungsi pratinjau WA yang tersedia di aplikasi (sesuaikan nama jika ada)
+      [
+        'renderMchWaPreview',
+        'updateMchWaPreview',
+        'renderWaPreview',
+        'syncWaPreview',
+        'buildMchWaMessage'
+      ].forEach((fnName) => {
+        if (typeof window[fnName] === 'function') {
+          try { window[fnName](); } catch (_) {}
+        }
+      });
+    };
+
+    syncAll();
+    requestAnimationFrame(() => {
+      syncAll();
+      setTimeout(syncAll, 60);
+    });
+  }
+
+  // Bungkus pemuat pasien MCH jika namanya ada di window
+  ['loadMchPatient', 'selectMchPatient', 'openMchPatient'].forEach((fnName) => {
+    const orig = window[fnName];
+    if (typeof orig === 'function' && !orig.__syncCardWaWrapped) {
+      const wrapped = function (...args) {
+        const res = orig.apply(this, args);
+        refreshMchCardAndWa();
+        return res;
+      };
+      wrapped.__syncCardWaWrapped = true;
+      window[fnName] = wrapped;
+    }
+  });
+
+  // Fallback jika pemilihan pasien memakai event delegation di daftar riwayat
+  document.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-patient-key], [data-mch-key], .mch-patient-item, .patient-row');
+    if (!item) return;
+    setTimeout(refreshMchCardAndWa, 40);
+  }, false);
+
+  window.refreshMchCardAndWa = refreshMchCardAndWa;
+})();
+</script>
 </body>
 </html>
