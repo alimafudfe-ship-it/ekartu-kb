@@ -8120,10 +8120,16 @@ async function captureMchCardCanvas() {
 
     // Jika dipanggil setelah memilih pasien, gunakan objek pasien yang diklik.
     // Jika dipanggil tanpa argumen, tetap gunakan pasien aktif dari penyimpanan.
+    // Prioritas sumber data: objek pasien yang baru diklik, lalu objek
+    // pilihan aktif yang disimpan oleh pemilih pasien, baru terakhir storage.
+    // Ini mencegah activeMchKey lama (misalnya Ila) menimpa pilihan Leni.
+    const selectedPatient = window.__ekartuSelectedPatient;
     const patient = (
       patientOverride && typeof patientOverride === 'object'
         ? patientOverride
-        : (app.activeMchKey ? store[app.activeMchKey] : null)
+        : (selectedPatient && typeof selectedPatient === 'object'
+            ? selectedPatient
+            : (app.activeMchKey ? store[app.activeMchKey] : null))
     );
 
     if (!patient) {
@@ -8235,6 +8241,8 @@ async function captureMchCardCanvas() {
     const app = readAppState();
     app.activeMchKey = '';
     writeAppState(app);
+    // Mode pasien baru tidak boleh mewarisi objek pasien sebelumnya.
+    window.__ekartuSelectedPatient = null;
 
     if (typeof clearAllFields === 'function' && Array.isArray(window.MCH_FIELD_IDS)) {
       clearAllFields(window.MCH_FIELD_IDS, 'mchTglPeriksa');
