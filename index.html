@@ -8054,20 +8054,24 @@ async function captureMchCardCanvas() {
       }
     }
 
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-    if (typeof origTambahPasienBumil === 'function') {
-      return origTambahPasienBumil.apply(this, args);
+    const regField = document.getElementById('mchNoRegIbu');
+    if (regField && typeof window.generateMchNoReg === 'function') {
+      regField.value = String(window.generateMchNoReg() || '').replace(/^IBU-/i, '').trim();
     }
-  };
-const regField = document.getElementById('mchNoRegIbu');
-  if (regField && typeof window.generateMchNoReg === 'function') {
-    regField.value = String(window.generateMchNoReg() || '').replace(/^IBU-/i, '').trim();
-  }
-  const appState = getMainAppState();
-  if (appState) {
-    appState.activeMchKey = '';
-    saveMainAppState(appState);
-  }
+
+    const appState = typeof getMainAppState === 'function' ? getMainAppState() : null;
+    if (appState && typeof saveMainAppState === 'function') {
+      appState.activeMchKey = '';
+      saveMainAppState(appState);
+    }
+
+    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+
+    let result;
+    if (typeof origTambahPasienBumil === 'function') {
+      result = origTambahPasienBumil.apply(this, args);
+    }
+
     const ibuEl = document.getElementById('mchNamaIbu');
     if (ibuEl) ibuEl.focus();
     if (typeof window.renderMchDigitalCard === 'function') {
@@ -8076,13 +8080,10 @@ const regField = document.getElementById('mchNoRegIbu');
     if (typeof window.AppPatch?.toast === 'function') {
       window.AppPatch.toast('Mode Tambah Pasien Bumil & Persalinan: semua field dikosongkan.', 'info');
     }
+
+    return result;
   };
 
-  // Snapshot KB sekarang disimpan langsung di handleExamFormSubmit agar memakai key pasien yang benar.
-
-  // Snapshot MCH sekarang disimpan langsung oleh handleMchFormSubmit dan wrapper setelah save.
-
-  // Pemanggilan pasien ditangani oleh renderPatientDirectoryList dan fungsi inti pemuat pasien.
 })();
 </script>
 <script>
