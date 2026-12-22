@@ -5826,22 +5826,26 @@ function toSoftAccent(color) {
 window.switchMainPillar = switchMainPillar;
 let activeMchSubTab = 'anc';
 
+/* === MULAI GANTI: switchMchSubTab === */
 function switchMchSubTab(subKey) {
-  activeMchSubTab = subKey;
+  const validTab = ['anc', 'delivery', 'pnc', 'baby'].includes(subKey) ? subKey : 'anc';
+  activeMchSubTab = validTab;
   const mchFormEl = document.getElementById('mchExamForm');
-  if (mchFormEl) mchFormEl.setAttribute('data-active-sub-tab', subKey);
+  if (mchFormEl) mchFormEl.setAttribute('data-active-sub-tab', validTab);
 
   document.querySelectorAll('.mch-form-panel').forEach((p) => p.classList.add('hidden'));
-  document.getElementById(`mchPanel-${subKey}`)?.classList.remove('hidden');
+  document.getElementById(`mchPanel-${validTab}`)?.classList.remove('hidden');
 
   document.querySelectorAll('.mch-sub-btn').forEach((btn) => {
-    const active = btn.getAttribute('data-mch-tab') === subKey;
+    const active = btn.getAttribute('data-mch-tab') === validTab;
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
     btn.className = active
       ? 'mch-sub-btn p-4 rounded-2xl border-2 border-kbMagenta bg-pink-50/70 text-left transition'
       : 'mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition';
   });
 }
+window.switchMchSubTab = switchMchSubTab;
+/* === AKHIR GANTI: switchMchSubTab === */
 
 // Hitung HPL dari HPHT dengan rumus standar 280 hari (40 minggu).
 // Gunakan tanggal lokal agar tidak bergeser karena zona waktu perangkat.
@@ -6199,10 +6203,11 @@ function handleMchFormSubmit(e) {
     mchFullFields.mchNoRegIbu = noRegIbu;
   }
 
-/* === MULAI GANTI: visitRecord === */
+/* === MULAI GANTI: visitRecord & simpan pasien === */
 const visitRecord = {
   noRegIbu,
   tanggal: tgl,
+  subTab: activeMchSubTab || 'anc',
   layanan: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
   jenisKb: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
   tensi: document.getElementById('ancTensi')?.value || document.getElementById('pncTtv')?.value || '110/70',
@@ -6215,46 +6220,47 @@ const visitRecord = {
   nominal,
   fullFields: mchFullFields
 };
-/* === AKHIR GANTI: visitRecord === */
 
-  if (!existingItem) {
-    const newRecord = {
-      id: targetKey || `bumil_${Date.now()}`,
-      noRegIbu,
-      nikIbu,
-      nik: nikIbu,
-      namaIbu,
-      nama: namaIbu,
-      suami: namaSuami || '-',
-      namaSuami: namaSuami || '-',
-      wa: wa || '-',
-      alamat: alamat || '-',
-      layananTerakhir: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
-      fullFields: mchFullFields,
-      history: [visitRecord]
-    };
+if (!existingItem) {
+  const newRecord = {
+    id: targetKey || `bumil_${Date.now()}`,
+    noRegIbu,
+    nikIbu,
+    nik: nikIbu,
+    namaIbu,
+    nama: namaIbu,
+    suami: namaSuami || '-',
+    namaSuami: namaSuami || '-',
+    wa: wa || '-',
+    alamat: alamat || '-',
+    subTabTerakhir: activeMchSubTab || 'anc',
+    layananTerakhir: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
+    fullFields: mchFullFields,
+    history: [visitRecord]
+  };
 
-    if (isArray) {
-      bumilCollection.push(newRecord);
-    } else {
-      bumilCollection[targetKey] = newRecord;
-    }
+  if (isArray) {
+    bumilCollection.push(newRecord);
   } else {
-    if (!existingItem.noRegIbu) existingItem.noRegIbu = noRegIbu;
-    existingItem.nikIbu = nikIbu;
-    existingItem.nik = nikIbu;
-    if (namaSuami) {
-      existingItem.suami = namaSuami;
-      existingItem.namaSuami = namaSuami;
-    }
-    if (wa) existingItem.wa = wa;
-    if (alamat) existingItem.alamat = alamat;
-    existingItem.layananTerakhir = labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)';
-    existingItem.fullFields = mchFullFields;
-    if (!Array.isArray(existingItem.history)) existingItem.history = [];
-    existingItem.history.push(visitRecord);
+    bumilCollection[targetKey] = newRecord;
   }
-
+} else {
+  if (!existingItem.noRegIbu) existingItem.noRegIbu = noRegIbu;
+  existingItem.nikIbu = nikIbu;
+  existingItem.nik = nikIbu;
+  if (namaSuami) {
+    existingItem.suami = namaSuami;
+    existingItem.namaSuami = namaSuami;
+  }
+  if (wa) existingItem.wa = wa;
+  if (alamat) existingItem.alamat = alamat;
+  existingItem.subTabTerakhir = activeMchSubTab || 'anc';
+  existingItem.layananTerakhir = labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)';
+  existingItem.fullFields = { ...(existingItem.fullFields || {}), ...(mchFullFields || {}) };
+  if (!Array.isArray(existingItem.history)) existingItem.history = [];
+  existingItem.history.push(visitRecord);
+}
+/* === AKHIR GANTI: visitRecord & simpan pasien === */
   if (typeof setBumilCollection === 'function') {
     setBumilCollection(state, bumilCollection);
   } else {
