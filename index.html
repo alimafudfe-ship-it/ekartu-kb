@@ -8572,7 +8572,7 @@ async function captureMchCardCanvas() {
     const state = readAppState();
     const patients = state.mchPatients || {};
     const list = Array.isArray(patients) ? patients : Object.values(patients);
-    const prefix = `IBU-${todayLocalCompact()}-`;
+    const prefix = `BP-${todayLocalCompact()}-`;
     let max = 0;
     list.forEach((p) => {
       const reg = String(p?.noRegIbu || p?.noReg || p?.fullFields?.mchNoRegIbu || '');
@@ -9074,7 +9074,7 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
         String(now.getDate()).padStart(2, '0')
       ].join('');
       const rand = String(Math.floor(100 + Math.random() * 900));
-      return `IBU-${ymd}-${rand}`;
+      return `BP-${ymd}-${rand}`;
     };
   }
   if (typeof renderMchDigitalCard === 'function' && typeof window.renderMchDigitalCard !== 'function') {
