@@ -2277,7 +2277,7 @@ window.AppPatch = window.AppPatch || {
             </div>
             <div>
               <h2 class="text-base sm:text-xl font-extrabold text-slate-800">Panduan Lengkap Cara Kerja e-Kartu KB Bidan</h2>
-              <p class="text-xs sm:text-sm text-slate-500">Panduan penggunaan dari aktivasi dan instalasi, pengelolaan pasien/kunjungan, kartu digital dan WhatsApp, backup/restore, sampai laporan. Baca aturan Tambah Pasien sebelum mulai input.</p>
+              <p class="text-xs sm:text-sm text-slate-500">Panduan langsung tersedia saat tab Panduan dibuka: pembuatan password &amp; instalasi, mode offline, input pasien &amp; kirim WA, backup/restore JSON &amp; CSV, serta laporan real-time.</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -2296,7 +2296,6 @@ window.AppPatch = window.AppPatch || {
           <a href="#panduan-4" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">4. Backup/Restore JSON &amp; CSV</a>
           <a href="#panduan-5" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">5. Laporan Real-Time</a>
           <a href="#panduan-6" class="px-3 py-1.5 rounded-full bg-pink-50 hover:bg-pink-100 text-kbPinkDark font-bold border border-pink-200 transition">6. FAQ</a>
-          <a href="#panduan-7" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold border border-rose-200 transition">7. Aturan Pasien &amp; Keamanan Data</a>
         </div>
 
 <!-- Bagian 1 -->
@@ -2332,20 +2331,10 @@ window.AppPatch = window.AppPatch || {
             <span class="w-6 h-6 rounded-full bg-kbMagenta text-white text-xs flex items-center justify-center font-extrabold">3</span>
             <span>Alur Kartu KB serta Bumil &amp; Persalinan (Kirim WA)</span>
           </h3>
-          <div class="rounded-xl border-2 border-rose-300 bg-rose-50 p-3 text-xs sm:text-sm text-rose-900 leading-relaxed">
-            <strong class="block text-sm mb-1">PENTING — SETIAP INPUT PASIEN BARU WAJIB KLIK “TAMBAH PASIEN”</strong>
-            Jangan langsung mengetik data pasien berikutnya pada formulir yang masih menampilkan pasien sebelumnya. Klik tombol <strong>Tambah Pasien</strong> terlebih dahulu setiap kali akan mulai memasukkan pasien baru.
-          </div>
           <ol class="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-            <li><strong>Mulai input pasien baru (wajib):</strong> Buka layanan yang akan digunakan, lalu klik tombol <strong>Tambah Pasien</strong>. Lakukan langkah ini <strong>setiap kali berganti ke pasien yang berbeda</strong>, termasuk setelah selesai menyimpan pasien sebelumnya. Jangan menggunakan formulir lama untuk pasien berikutnya.</li>
-            <li><strong>Pastikan formulir dan kartu bersih:</strong> Setelah tombol Tambah Pasien diklik, periksa bahwa nama ibu/pasien, NIK, nama suami, nomor WA, alamat, keluhan, hasil pemeriksaan, jadwal kembali, biaya, dan rincian lain tidak berisi data pasien sebelumnya. Program/jenis layanan, tanggal kunjungan otomatis, dan No. Registrasi boleh terisi sesuai layanan dan aturan aplikasi.</li>
-            <li><strong>Isi identitas dan pemeriksaan:</strong> Masukkan identitas pasien yang benar, termasuk NIK dan nomor WhatsApp bila tersedia. Isi tanggal serta rincian pemeriksaan sesuai layanan yang sedang dibuka. Periksa kembali ejaan nama, NIK, tanggal, dan nomor WA sebelum menyimpan.</li>
-            <li><strong>Simpan dan periksa hasil:</strong> Klik tombol <strong>Simpan Data</strong> atau tombol simpan yang tersedia pada layanan. Pastikan notifikasi penyimpanan berhasil. Buka/tinjau <strong>Kartu Digital &amp; WA</strong> dan pastikan biodata serta hasil pemeriksaan yang tampil adalah milik pasien yang sedang dikerjakan.</li>
-            <li><strong>Kirim melalui WhatsApp:</strong> Periksa dahulu pratinjau pesan. Pastikan nama, NIK (jika ditampilkan), tanggal kunjungan, dan isi resume sudah benar. Setelah itu klik tombol kirim/WhatsApp. Pengiriman membutuhkan koneksi internet dan aplikasi WhatsApp atau WhatsApp Web.</li>
-            <li><strong>Membuka pasien lama:</strong> Untuk melanjutkan atau melihat pasien yang sudah tersimpan, pilih pasien tersebut melalui daftar <strong>Data Pasien</strong>/arsip. Jangan klik Tambah Pasien jika tujuannya melanjutkan pasien lama. Setelah pasien dipilih, pastikan identitas dan riwayat yang tampil memang milik pasien tersebut.</li>
-            <li><strong>Berpindah layanan:</strong> Saat pindah antara KB, ANC/Bumil, Persalinan, Nifas, atau layanan bayi, pastikan layanan yang aktif benar. Kartu digital dan pratinjau WA tidak boleh menampilkan biodata layanan/pasien sebelumnya. Jika akan memasukkan orang baru, klik lagi <strong>Tambah Pasien</strong>.</li>
-            <li><strong>Modul Kartu KB:</strong> Pilih layanan KB, klik <strong>Tambah Pasien</strong> untuk peserta baru atau pilih peserta lama dari daftar. Lengkapi data peserta dan pemeriksaan KB, simpan, lalu tinjau kartu digital dan pesan WA.</li>
-            <li><strong>Modul Bumil &amp; Persalinan:</strong> Buka menu <strong>Bumil &amp; Persalinan</strong>. Untuk ibu baru klik <strong>Tambah Pasien</strong>; untuk ibu yang sudah tercatat, pilih dari <strong>Data Pasien</strong>. Isi pemeriksaan ANC, persalinan, nifas/menyusui, atau perawatan bayi sesuai kebutuhan, kemudian simpan dan periksa resume WA.</li>
+            <li><strong>Modul Kartu KB:</strong> Pada tab <strong>1. Input Periksa</strong>, tambah atau pilih peserta KB, lengkapi data &amp; nomor <strong>WhatsApp</strong>, catat pemeriksaan (tanggal periksa, jenis KB, jadwal kembali, tensi, berat badan, biaya, catatan), lalu klik <strong>Simpan Data</strong> dan <strong>Kirim ke WA</strong> (atau tinjau di tab <strong>2. Kartu Digital &amp; WA</strong>).</li>
+            <li><strong>Modul Bumil &amp; Persalinan:</strong> Masuk ke menu <strong>Bumil &amp; Persalinan</strong>, lalu tambah pasien baru atau klik <strong>Data Pasien</strong> untuk memuat data pasien khusus Bumil/Persalinan (penyimpanannya terpisah dari data peserta KB).</li>
+            <li><strong>Catat Pemeriksaan &amp; Kirim Resume WA:</strong> Isi data pemeriksaan kehamilan/persalinan serta jadwal kontrol/kembali, simpan data, lalu kirim resume pemeriksaan ke WhatsApp saat koneksi internet aktif.</li>
           </ol>
         </div>
 
@@ -2375,21 +2364,6 @@ window.AppPatch = window.AppPatch || {
         </div>
 
         <!-- Bagian 6 -->
-        <div id="panduan-7" class="rounded-2xl border-2 border-rose-200 bg-rose-50/50 p-4 sm:p-5 space-y-2.5">
-          <h3 class="text-sm sm:text-base font-extrabold text-rose-900 flex items-center gap-2">
-            <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center font-extrabold">7</span>
-            <span>Aturan Penting: Pasien Baru, Pasien Lama &amp; Keamanan Data</span>
-          </h3>
-          <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
-            <li><strong>Pasien baru selalu dimulai dengan klik “Tambah Pasien”.</strong> Ini wajib dilakukan setiap kali akan menginput orang yang berbeda, meskipun formulir tampak kosong.</li>
-            <li><strong>Pasien baru harus bersih.</strong> Kartu digital dan pratinjau WA hanya boleh menampilkan Program/Jenis Layanan, Tanggal Kunjungan otomatis, dan No. Registrasi sesuai konteks. Biodata serta rincian lain harus kosong sampai diisi.</li>
-            <li><strong>Pasien lama hanya dibuka dengan memilih arsipnya.</strong> Data lama boleh tampil kembali hanya setelah pasien/arsip yang benar dipilih.</li>
-            <li><strong>Pindah fitur bukan berarti menghapus arsip.</strong> Mengosongkan tampilan untuk memulai layanan baru tidak boleh menghapus data pasien atau riwayat kunjungan yang sudah tersimpan.</li>
-            <li><strong>Jangan hapus data browser sembarangan.</strong> Data aplikasi disimpan lokal pada browser/perangkat. Buat dan simpan file backup JSON di tempat aman sebelum memperbarui aplikasi, membersihkan data browser, atau mengganti perangkat.</li>
-            <li><strong>Jangan bagikan file backup sembarangan.</strong> File backup dapat berisi identitas dan informasi pasien. Simpan dengan aman dan batasi akses hanya kepada pihak yang berwenang.</li>
-          </ul>
-        </div>
-
         <div id="panduan-6" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
             <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center font-extrabold">6</span>
@@ -6562,27 +6536,9 @@ window.tambahPasienBumil = tambahPasienBumil;
 
     const extraFields = getActiveMchValues();
     const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim();
-    const nikIbu = (document.getElementById('mchNikIbu')?.value || '').trim();
-    const noRegIbu = (document.getElementById('mchNoRegIbu')?.value || '').trim();
-    const tglKunjungan = (document.getElementById('mchTglPeriksa')?.value || '').trim();
     const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim();
     const waIbu = (document.getElementById('mchWa')?.value || '').trim();
     const alamatMch = (document.getElementById('ancAlamatDesa')?.value || document.getElementById('delAlamat')?.value || '').trim();
-    // Jangan biarkan teks contoh atau biodata kartu KB lama menetap saat nilai MCH kosong.
-    const setCardText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || ''; };
-    setCardText('cardPasienNama', namaIbu);
-    setCardText('cardPasienNik', nikIbu);
-    setCardText('cardPasienNoReg', noRegIbu);
-    setCardText('cardPasienSuami', namaSuami);
-    setCardText('cardPasienAlamat', alamatMch);
-    setCardText('cardPasienTglLahir', '');
-    setCardText('mchCardNamaIbu', namaIbu);
-    setCardText('mchCardNikIbu', nikIbu);
-    setCardText('mchCardNamaSuami', namaSuami);
-    setCardText('mchCardWa', waIbu);
-    setCardText('mchCardTglPeriksa', tglKunjungan ? tglKunjungan : '');
-    const regOnlyCard = document.getElementById('cardPasienNoReg');
-    if (regOnlyCard) regOnlyCard.textContent = noRegIbu;
 
     const pillTexts = [...document.querySelectorAll('#digitalCardCapture [data-capture-pill-text="true"]')];
     const titlePill = pillTexts.find(el => /KARTU AKSEPTOR KB|KARTU BUMIL|KARTU PERSALINAN|KARTU NIFAS|KARTU BAYI/i.test(el.textContent));
@@ -6590,8 +6546,17 @@ window.tambahPasienBumil = tambahPasienBumil;
     const waFileEl = document.getElementById('waAttachmentFileName');
 
     if (mchActive) {
-      if (document.getElementById('waRecipientLabel')) {
-        document.getElementById('waRecipientLabel').textContent = waIbu ? `Tujuan: ${waIbu}` : 'Tujuan: -';
+      if (namaIbu && document.getElementById('cardPasienNama')) {
+        document.getElementById('cardPasienNama').textContent = namaIbu;
+      }
+      if (namaSuami && document.getElementById('cardPasienSuami')) {
+        document.getElementById('cardPasienSuami').textContent = namaSuami;
+      }
+      if (alamatMch && document.getElementById('cardPasienAlamat')) {
+        document.getElementById('cardPasienAlamat').textContent = alamatMch;
+      }
+      if (waIbu && document.getElementById('waRecipientLabel')) {
+        document.getElementById('waRecipientLabel').textContent = `Tujuan: ${waIbu}`;
       }
 
       const hasDelivery = extraFields.some(f => f.id.startsWith('del'));
@@ -8263,19 +8228,13 @@ async function captureMchCardCanvas() {
     setText('mchCardBidanAlamat', (bidan.alamat || '').replace(/\n+/g, ', ') || '...');
     setText('mchCardBidanWa', bidan.wa ? `WA/Telp: ${bidan.wa}` : '...');
 
-    // Semua biodata pasien harus benar-benar kosong pada mode pasien/layanan baru.
-    ['mchCardNamaIbu', 'mchCardNikIbu', 'mchCardNamaSuami', 'mchCardWa', 'mchCardTglPeriksa', 'mchCardTglKembali'].forEach((id) => {
-      setText(id, '');
+    ['mchCardNamaIbu', 'mchCardNamaSuami', 'mchCardWa', 'mchCardTglPeriksa', 'mchCardTglKembali'].forEach((id) => {
+      setText(id, '...');
     });
-    ['cardPasienNama', 'cardPasienNik', 'cardPasienSuami', 'cardPasienAlamat', 'cardPasienTglLahir'].forEach((id) => setText(id, ''));
-    const noRegCard = document.getElementById('cardPasienNoReg');
-    if (noRegCard) noRegCard.textContent = document.getElementById('mchNoRegIbu')?.value || '';
 
     const nomWrap = document.getElementById('mchCardNominalWrap');
     if (nomWrap) nomWrap.classList.add('hidden');
-    setText('mchCardNominal', '');
-    setText('mchCardTglPeriksa', document.getElementById('mchTglPeriksa')?.value || '');
-    setText('cardPasienNoReg', document.getElementById('mchNoRegIbu')?.value || '');
+    setText('mchCardNominal', 'Rp 0');
 
     const countBadge = document.getElementById('mchCardHistoryCount');
     const subtitle = document.getElementById('mchHistoryManageSubtitle');
@@ -9174,8 +9133,7 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     return { latest, snapshot };
   };
   const renderCardAndWa = (patient) => {
-    const isNewEntry = Boolean(window.newMchMode);
-    const nik = isNewEntry ? '' : String(patient?.nikIbu || patient?.nik || patient?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
+    const nik = String(patient?.nikIbu || patient?.nik || patient?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
     const cardNik = document.getElementById('mchCardNikIbu');
     if (cardNik) cardNik.textContent = nik || '...';
     if (typeof window.renderMchDigitalCard === 'function') {
@@ -9240,7 +9198,7 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     const wrappedRender = function(patient) {
       const result = previousRender.apply(this, arguments);
       const selected = patient || window.__ekartuSelectedPatient;
-      const nik = window.newMchMode ? '' : String(selected?.nikIbu || selected?.nik || selected?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
+      const nik = String(selected?.nikIbu || selected?.nik || selected?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
       const cardNik = document.getElementById('mchCardNikIbu');
       if (cardNik) cardNik.textContent = nik || '...';
       const wa = document.getElementById('mchWaPreviewText');
@@ -9504,12 +9462,6 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
       el.dispatchEvent(new Event('change', { bubbles: true }));
     });
     if (reg) reg.value = savedReg;
-    const visitDate = document.getElementById('mchTglPeriksa');
-    if (visitDate) {
-      const now = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      visitDate.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    }
 
     // Tab layanan baru dimulai sebagai entri baru; arsip pasien lama tidak disentuh.
     window.newMchMode = true;
@@ -9545,100 +9497,94 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
 })();
 </script>
 
-<script id="ekartu-clean-new-entry-guard-v7">
+
+<!-- EKARTU RESTORE FIX v7: pulihkan seluruh field dari arsip pasien dan kunjungan terpilih -->
+<script id="ekartu-restore-fields-v7">
 (() => {
   'use strict';
-  const MAIN_KEY = 'ekartu_kb_app_v14';
-  const $ = id => document.getElementById(id);
-  const todayLocal = () => {
-    const d = new Date();
-    const p = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  const STORE_KEY = 'ekartu_kb_app_v14';
+  const PATCH_KEY = 'ekartu_kb_full_fields_v1';
+  const IDS = [
+    'mchNamaIbu','mchNikIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
+    'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan','ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb','ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
+    'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat','delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
+    'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen','pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
+    'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk','babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya','mchTglKembali','mchNominal'
+  ];
+  const read = key => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { return {}; } };
+  const object = v => v && typeof v === 'object' && !Array.isArray(v);
+  const getPatient = (key, supplied) => {
+    const app = read(STORE_KEY);
+    const stored = key ? (app.mchPatients?.[key] || app.bumil?.[key]) : null;
+    // Prefer the current persisted archive; merge only when supplied has fields missing from it.
+    if (object(stored) && object(supplied)) return { ...supplied, ...stored, history: Array.isArray(stored.history) && stored.history.length ? stored.history : supplied.history };
+    return object(stored) ? stored : (object(supplied) ? supplied : null);
   };
-  function clearPatientPreview({ keepRegistration = true, keepVisitDate = true } = {}) {
-    const reg = keepRegistration ? ($('mchNoRegIbu')?.value || '') : '';
-    const date = keepVisitDate ? ($('mchTglPeriksa')?.value || todayLocal()) : '';
-    const patientInputs = [
-      'mchNamaIbu','mchNikIbu','mchNamaSuami','mchWa',
-      'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan','ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb','ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
-      'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat','delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
-      'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen','pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
-      'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk','babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya','mchTglKembali','mchNominal'
-    ];
-    patientInputs.forEach(id => {
-      const el = $(id); if (!el) return;
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
-      else el.value = '';
-    });
-    if ($('mchNoRegIbu')) $('mchNoRegIbu').value = reg;
-    if ($('mchTglPeriksa')) $('mchTglPeriksa').value = date;
-    window.__ekartuSelectedPatient = null;
-    window.newMchMode = true;
-    try {
-      const app = JSON.parse(localStorage.getItem(MAIN_KEY) || '{}');
-      app.activeMchKey = '';
-      localStorage.setItem(MAIN_KEY, JSON.stringify(app));
-    } catch (_) {}
-    [
-      'mchCardNamaIbu','mchCardNikIbu','mchCardNamaSuami','mchCardWa','mchCardTglKembali','mchCardNominal',
-      'cardPasienNama','cardPasienNik','cardPasienSuami','cardPasienAlamat','cardPasienTglLahir'
-    ].forEach(id => { if ($(id)) $(id).textContent = ''; });
-    if ($('mchCardTglPeriksa')) $('mchCardTglPeriksa').textContent = date;
-    if ($('cardPasienNoReg')) $('cardPasienNoReg').textContent = reg;
-    if ($('mchCardNominalWrap')) $('mchCardNominalWrap').classList.add('hidden');
-    if ($('mchCardFilledFieldsList')) $('mchCardFilledFieldsList').innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Belum ada data pemeriksaan.</p>';
-    if ($('mchWaPreviewText')) $('mchWaPreviewText').textContent = '';
-    if ($('waRecipientLabel')) $('waRecipientLabel').textContent = 'Tujuan: -';
-    const dyn = $('cardMchDynamicFields'); if (dyn) { dyn.innerHTML = ''; dyn.classList.add('hidden'); }
-  }
-  window.__ekartuClearNewEntryPreview = clearPatientPreview;
-
-  // Mode pasien baru tidak boleh mengambil NIK dari input atau objek pasien lama saat render.
-  const oldRenderCard = window.renderMchDigitalCard;
-  if (typeof oldRenderCard === 'function' && !oldRenderCard.__v7CleanGuard) {
-    const wrappedRenderCard = function(patient) {
-      if (window.newMchMode && !patient && !window.__ekartuSelectedPatient) {
-        // Render mode kosong tanpa menyentuh input yang sedang diketik pengguna.
-        return oldRenderCard.apply(this, arguments);
+  const snapshotFor = (patient, key) => {
+    const out = {};
+    const merge = src => {
+      if (!object(src)) return;
+      Object.entries(src).forEach(([id, value]) => {
+        if (value !== undefined && value !== null && String(value).trim() !== '') out[id] = value;
+      });
+    };
+    // Data umum dahulu, lalu riwayat lama ke baru supaya nilai kunjungan terbaru menang.
+    merge(patient?.fullFields);
+    const history = Array.isArray(patient?.history) ? patient.history : [];
+    history.forEach(v => merge(v?.fullFields));
+    const legacy = read(PATCH_KEY);
+    const legacyKey = key || patient?.id || patient?.key || patient?.nikIbu || patient?.nik;
+    if (legacyKey) {
+      merge(legacy?.mch?.[legacyKey]);
+      merge(legacy?.[legacyKey]);
+    }
+    // Pastikan semua field yang benar-benar ada pada formulir ikut dipulihkan,
+    // termasuk field yang belum tercantum pada daftar label kartu/WA versi lama.
+    const form = document.getElementById('mchExamForm');
+    const ids = new Set(IDS);
+    form?.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => { if (/^(mch|anc|del|pnc|baby)/.test(el.id)) ids.add(el.id); });
+    return { out, ids, history };
+  };
+  const set = (id, value) => {
+    const el = document.getElementById(id);
+    if (!el || value === undefined || value === null) return;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = value === true || value === 'true' || value === el.value;
+    else el.value = String(value);
+  };
+  const original = window.applyPatientToMchForm;
+  if (typeof original !== 'function' || original.__restoreFieldsV7) return;
+  const wrapped = function(key, supplied, ...args) {
+    const patient = getPatient(key, supplied);
+    const result = original.apply(this, [key, patient || supplied, ...args]);
+    if (!patient) return result;
+    window.__ekartuSelectedPatient = patient;
+    window.newMchMode = false;
+    const { out, ids, history } = snapshotFor(patient, key);
+    const latest = history.length ? history[history.length - 1] : null;
+    const restore = () => {
+      ids.forEach(id => { if (Object.prototype.hasOwnProperty.call(out, id)) set(id, out[id]); });
+      // Identitas pasien selalu dari objek pasien; tanggal dan biaya dari kunjungan terakhir.
+      set('mchNamaIbu', patient.namaIbu || patient.nama || out.mchNamaIbu || '');
+      set('mchNikIbu', patient.nikIbu || patient.nik || out.mchNikIbu || '');
+      set('mchNamaSuami', patient.namaSuami || patient.suami || out.mchNamaSuami || '');
+      set('mchWa', patient.wa || patient.noWa || out.mchWa || '');
+      set('mchNoRegIbu', patient.noRegIbu || patient.noReg || out.mchNoRegIbu || '');
+      if (latest) {
+        if (latest.tanggal) set('mchTglPeriksa', latest.tanggal);
+        if (latest.kembali) set('mchTglKembali', latest.kembali);
+        if (latest.nominal !== undefined && latest.nominal !== null) set('mchNominal', latest.nominal);
       }
-      return oldRenderCard.apply(this, arguments);
-    };
-    wrappedRenderCard.__v7CleanGuard = true;
-    window.renderMchDigitalCard = wrappedRenderCard;
-  }
-
-  const oldTambah = window.tambahPasienBumil;
-  if (typeof oldTambah === 'function' && !oldTambah.__v7CleanGuard) {
-    const wrappedTambah = function(...args) {
-      const result = oldTambah.apply(this, args);
-      clearPatientPreview({ keepRegistration: true, keepVisitDate: true });
-      if ($('mchTglPeriksa')) $('mchTglPeriksa').value = todayLocal();
-      if ($('mchNoRegIbu') && typeof window.generateMchNoReg === 'function') $('mchNoRegIbu').value = window.generateMchNoReg();
+      if (typeof window.renderMchDigitalCard === 'function') window.renderMchDigitalCard(patient);
       if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-      return result;
     };
-    wrappedTambah.__v7CleanGuard = true;
-    window.tambahPasienBumil = wrappedTambah;
-  }
-
-  const oldSwitch = window.switchMchSubTab;
-  if (typeof oldSwitch === 'function' && !oldSwitch.__v7CleanGuard) {
-    const wrappedSwitch = function(key, ...args) {
-      const result = oldSwitch.apply(this, [key, ...args]);
-      clearPatientPreview({ keepRegistration: true, keepVisitDate: true });
-      if ($('mchTglPeriksa')) $('mchTglPeriksa').value = todayLocal();
-      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-      return result;
-    };
-    wrappedSwitch.__v7CleanGuard = true;
-    window.switchMchSubTab = wrappedSwitch;
-  }
-
-  // Bila render WA dipanggil ulang ketika mode entri baru masih kosong, jangan biarkan
-  // pratinjau lama tertinggal. Saat pengguna mulai mengisi, renderer normal bekerja lagi.
-  document.addEventListener('DOMContentLoaded', () => {
-    if (window.newMchMode) clearPatientPreview({ keepRegistration: true, keepVisitDate: true });
-  });
+    // Jalankan setelah wrapper lama selesai agar tidak ada wrapper lain yang mengosongkan ulang.
+    restore();
+    requestAnimationFrame(restore);
+    setTimeout(restore, 30);
+    return result;
+  };
+  wrapped.__restoreFieldsV7 = true;
+  window.applyPatientToMchForm = wrapped;
 })();
 </script>
 
