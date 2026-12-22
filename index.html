@@ -9206,5 +9206,128 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
 })();
 </script>
 
+
+<!-- EKARTU SYNC FIX v5: satu arsip pasien untuk form, kartu digital, dan pratinjau WA -->
+<script id="ekartu-unified-patient-view-v5">
+(() => {
+  'use strict';
+  const MAIN_KEY = 'ekartu_kb_app_v14';
+  const FIELD_LABELS = {
+    mchNamaIbu:'Nama Ibu', mchNikIbu:'NIK Ibu', mchNoRegIbu:'Nomor Registrasi', mchNamaSuami:'Nama Suami', mchWa:'No. WhatsApp', mchTglPeriksa:'Tanggal Pemeriksaan', mchTglKembali:'Tanggal Kembali', mchNominal:'Biaya',
+    ancUmur:'Umur Ibu', ancTb:'Tinggi Badan', ancLila:'LILA', ancAlamatDesa:'Alamat', ancPosyandu:'Posyandu', ancKeluhan:'Keluhan', ancGpa:'Status G/P/A', ancHpht:'HPHT', ancHpl:'HPL', ancUk:'Usia Kehamilan', ancRiwayatObstetri:'Riwayat Obstetri', ancRiwayatKb:'Riwayat KB', ancTensi:'Tekanan Darah', ancBb:'Berat Badan', ancTfu:'TFU', ancDjj:'DJJ', ancLabKhusus:'Pemeriksaan Laboratorium', ancEdukasi:'Edukasi', ancResikoTinggi:'Risiko Tinggi',
+    delUmurPasutri:'Umur Pasangan', delGpa:'Status G/P/A', delHpht:'HPHT', delHpl:'HPL', delScore:'Skor Persalinan', delTfu:'TFU', delAlamat:'Alamat', delJamLahir:'Jam Lahir', delJkBayi:'Jenis Kelamin Bayi', delBbBayi:'Berat Lahir', delPbBayi:'Panjang Lahir', delTerapi:'Terapi', delKondisiIbu:'Kondisi Ibu',
+    pncKunjungan:'Kunjungan Nifas', pncKeluhan:'Keluhan Nifas', pncTtv:'Tanda-Tanda Vital', pncLaktasi:'Laktasi', pncPayudara:'Pemeriksaan Payudara', pncAbdomen:'Pemeriksaan Abdomen', pncGenetalia:'Pemeriksaan Genetalia', pncEliminasi:'Eliminasi', pncAssessment:'Assessment', pncCatatan:'Catatan Nifas',
+    babyNoReg:'Nomor Registrasi Bayi', babyNama:'Nama Bayi', babyKnKe:'Kunjungan Neonatal', babyLahirInfo:'Informasi Kelahiran', babyBb:'Berat Badan Bayi', babyPb:'Panjang Badan Bayi', babyLk:'Lingkar Kepala', babyVital:'Tanda Vital Bayi', babyTaliPusat:'Perawatan Tali Pusat', babyImunisasi:'Imunisasi', babyCatatan:'Catatan Bayi', babyTandaBahaya:'Tanda Bahaya'
+  };
+  const FIELD_IDS = Object.keys(FIELD_LABELS);
+  const readApp = () => { try { return JSON.parse(localStorage.getItem(MAIN_KEY) || '{}'); } catch (_) { return {}; } };
+  const findPatient = (key, supplied) => {
+    if (supplied && typeof supplied === 'object') return supplied;
+    const app = readApp();
+    return app.mchPatients?.[key] || app.bumil?.[key] || null;
+  };
+  const makeSnapshot = (patient) => {
+    const out = {};
+    const merge = obj => {
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return;
+      Object.entries(obj).forEach(([k,v]) => {
+        if (FIELD_LABELS[k] && v !== undefined && v !== null && String(v).trim() !== '') out[k] = v;
+      });
+    };
+    merge(patient?.fullFields);
+    (Array.isArray(patient?.history) ? patient.history : []).forEach(v => merge(v?.fullFields));
+    const legacyKey = patient?.id || patient?.key || patient?.nikIbu || patient?.nik;
+    if (legacyKey) {
+      try { const old = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}'); merge(old?.mch?.[legacyKey]); } catch (_) {}
+    }
+    // Biodata tingkat atas selalu menjadi sumber identitas utama.
+    if (patient?.namaIbu || patient?.nama) out.mchNamaIbu = patient.namaIbu || patient.nama;
+    if (patient?.nikIbu || patient?.nik) out.mchNikIbu = patient.nikIbu || patient.nik;
+    if (patient?.namaSuami || patient?.suami) out.mchNamaSuami = patient.namaSuami || patient.suami;
+    if (patient?.wa || patient?.noWa) out.mchWa = patient.wa || patient.noWa;
+    if (patient?.noRegIbu || patient?.noReg) out.mchNoRegIbu = patient.noRegIbu || patient.noReg;
+    return out;
+  };
+  const latestVisit = patient => {
+    const h = Array.isArray(patient?.history) ? patient.history : [];
+    return h.length ? h[h.length - 1] : null;
+  };
+  const setField = (id, value) => {
+    const el = document.getElementById(id);
+    if (el && value !== undefined && value !== null) el.value = String(value);
+  };
+  const renderArchiveDetails = patient => {
+    if (!patient) return;
+    const snapshot = makeSnapshot(patient);
+    const cardList = document.getElementById('mchCardFilledFieldsList');
+    const rows = FIELD_IDS.filter(id => snapshot[id] !== undefined && String(snapshot[id]).trim() !== '')
+      .map(id => `<div class="flex gap-1 py-1 border-b border-pink-100 last:border-0"><span class="w-[43%] shrink-0 font-bold text-slate-600">${FIELD_LABELS[id]}</span><span class="font-semibold text-slate-800 break-words">${String(snapshot[id]).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span></div>`);
+    if (cardList) cardList.innerHTML = rows.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3">${rows.join('')}</div>` : '<p class="text-xs text-slate-400 text-center py-3">Belum ada rincian pemeriksaan tersimpan.</p>';
+    const nik = String(snapshot.mchNikIbu || '').replace(/\D/g, '');
+    const nikEl = document.getElementById('mchCardNikIbu');
+    if (nikEl) nikEl.textContent = nik || '...';
+    const wa = document.getElementById('mchWaPreviewText');
+    if (wa) {
+      const lines = [`*ARSIP PASIEN*`, `Nama Ibu: ${snapshot.mchNamaIbu || '-'}`, `NIK Ibu: ${nik || '-'}`, `Nama Suami: ${snapshot.mchNamaSuami || '-'}`, `No. WhatsApp: ${snapshot.mchWa || '-'}`, ''];
+      const sections = [
+        ['PEMERIKSAAN KEHAMILAN (ANC)', ['ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan','ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb','ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi']],
+        ['PERSALINAN NORMAL', ['delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat','delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu']],
+        ['PERAWATAN NIFAS & MENYUSUI', ['pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen','pncGenetalia','pncEliminasi','pncAssessment','pncCatatan']],
+        ['PERAWATAN BAYI', ['babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk','babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya']]
+      ];
+      sections.forEach(([title, ids]) => {
+        const present = ids.filter(id => snapshot[id] !== undefined && String(snapshot[id]).trim() !== '');
+        if (present.length) {
+          lines.push(`*${title}*`);
+          present.forEach(id => lines.push(`• ${FIELD_LABELS[id]}: ${snapshot[id]}`));
+          lines.push('');
+        }
+      });
+      const latest = latestVisit(patient);
+      if (latest?.tanggal) lines.push(`Tanggal kunjungan terakhir: ${latest.tanggal}`);
+      if (latest?.kembali) lines.push(`Jadwal kembali: ${latest.kembali}`);
+      wa.textContent = lines.join('\n').trim();
+    }
+  };
+
+  const oldApply = window.applyPatientToMchForm;
+  if (typeof oldApply === 'function' && !oldApply.__v5ArchiveUnified) {
+    const apply = function(key, supplied, ...args) {
+      const patient = findPatient(key, supplied);
+      const result = oldApply.apply(this, [key, patient || supplied, ...args]);
+      if (!patient) return result;
+      window.__ekartuSelectedPatient = patient;
+      window.newMchMode = false;
+      const snapshot = makeSnapshot(patient);
+      // Pulihkan seluruh arsip, tidak hanya layanan/tab yang sedang aktif.
+      FIELD_IDS.forEach(id => setField(id, snapshot[id] ?? ''));
+      const latest = latestVisit(patient);
+      if (latest) {
+        setField('mchTglPeriksa', latest.tanggal || snapshot.mchTglPeriksa || '');
+        setField('mchTglKembali', latest.kembali || snapshot.mchTglKembali || '');
+        if (latest.nominal !== undefined && latest.nominal !== null) setField('mchNominal', latest.nominal);
+      }
+      renderArchiveDetails(patient);
+      requestAnimationFrame(() => renderArchiveDetails(patient));
+      return result;
+    };
+    apply.__v5ArchiveUnified = true;
+    window.applyPatientToMchForm = apply;
+  }
+
+  const oldRender = window.renderMchDigitalCard;
+  if (typeof oldRender === 'function' && !oldRender.__v5ArchiveUnified) {
+    const render = function(patientOverride) {
+      const patient = patientOverride || window.__ekartuSelectedPatient || findPatient(readApp().activeMchKey);
+      const result = oldRender.apply(this, arguments);
+      if (patient) renderArchiveDetails(patient);
+      return result;
+    };
+    render.__v5ArchiveUnified = true;
+    window.renderMchDigitalCard = render;
+  }
+})();
+</script>
+
 </body>
 </html>
