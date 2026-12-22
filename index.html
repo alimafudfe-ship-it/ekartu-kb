@@ -6536,9 +6536,27 @@ window.tambahPasienBumil = tambahPasienBumil;
 
     const extraFields = getActiveMchValues();
     const namaIbu = (document.getElementById('mchNamaIbu')?.value || '').trim();
+    const nikIbu = (document.getElementById('mchNikIbu')?.value || '').trim();
+    const noRegIbu = (document.getElementById('mchNoRegIbu')?.value || '').trim();
+    const tglKunjungan = (document.getElementById('mchTglPeriksa')?.value || '').trim();
     const namaSuami = (document.getElementById('mchNamaSuami')?.value || '').trim();
     const waIbu = (document.getElementById('mchWa')?.value || '').trim();
     const alamatMch = (document.getElementById('ancAlamatDesa')?.value || document.getElementById('delAlamat')?.value || '').trim();
+    // Jangan biarkan teks contoh atau biodata kartu KB lama menetap saat nilai MCH kosong.
+    const setCardText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value || ''; };
+    setCardText('cardPasienNama', namaIbu);
+    setCardText('cardPasienNik', nikIbu);
+    setCardText('cardPasienNoReg', noRegIbu);
+    setCardText('cardPasienSuami', namaSuami);
+    setCardText('cardPasienAlamat', alamatMch);
+    setCardText('cardPasienTglLahir', '');
+    setCardText('mchCardNamaIbu', namaIbu);
+    setCardText('mchCardNikIbu', nikIbu);
+    setCardText('mchCardNamaSuami', namaSuami);
+    setCardText('mchCardWa', waIbu);
+    setCardText('mchCardTglPeriksa', tglKunjungan ? tglKunjungan : '');
+    const regOnlyCard = document.getElementById('cardPasienNoReg');
+    if (regOnlyCard) regOnlyCard.textContent = noRegIbu;
 
     const pillTexts = [...document.querySelectorAll('#digitalCardCapture [data-capture-pill-text="true"]')];
     const titlePill = pillTexts.find(el => /KARTU AKSEPTOR KB|KARTU BUMIL|KARTU PERSALINAN|KARTU NIFAS|KARTU BAYI/i.test(el.textContent));
@@ -6546,17 +6564,8 @@ window.tambahPasienBumil = tambahPasienBumil;
     const waFileEl = document.getElementById('waAttachmentFileName');
 
     if (mchActive) {
-      if (namaIbu && document.getElementById('cardPasienNama')) {
-        document.getElementById('cardPasienNama').textContent = namaIbu;
-      }
-      if (namaSuami && document.getElementById('cardPasienSuami')) {
-        document.getElementById('cardPasienSuami').textContent = namaSuami;
-      }
-      if (alamatMch && document.getElementById('cardPasienAlamat')) {
-        document.getElementById('cardPasienAlamat').textContent = alamatMch;
-      }
-      if (waIbu && document.getElementById('waRecipientLabel')) {
-        document.getElementById('waRecipientLabel').textContent = `Tujuan: ${waIbu}`;
+      if (document.getElementById('waRecipientLabel')) {
+        document.getElementById('waRecipientLabel').textContent = waIbu ? `Tujuan: ${waIbu}` : 'Tujuan: -';
       }
 
       const hasDelivery = extraFields.some(f => f.id.startsWith('del'));
@@ -8228,13 +8237,19 @@ async function captureMchCardCanvas() {
     setText('mchCardBidanAlamat', (bidan.alamat || '').replace(/\n+/g, ', ') || '...');
     setText('mchCardBidanWa', bidan.wa ? `WA/Telp: ${bidan.wa}` : '...');
 
-    ['mchCardNamaIbu', 'mchCardNamaSuami', 'mchCardWa', 'mchCardTglPeriksa', 'mchCardTglKembali'].forEach((id) => {
-      setText(id, '...');
+    // Semua biodata pasien harus benar-benar kosong pada mode pasien/layanan baru.
+    ['mchCardNamaIbu', 'mchCardNikIbu', 'mchCardNamaSuami', 'mchCardWa', 'mchCardTglPeriksa', 'mchCardTglKembali'].forEach((id) => {
+      setText(id, '');
     });
+    ['cardPasienNama', 'cardPasienNik', 'cardPasienSuami', 'cardPasienAlamat', 'cardPasienTglLahir'].forEach((id) => setText(id, ''));
+    const noRegCard = document.getElementById('cardPasienNoReg');
+    if (noRegCard) noRegCard.textContent = document.getElementById('mchNoRegIbu')?.value || '';
 
     const nomWrap = document.getElementById('mchCardNominalWrap');
     if (nomWrap) nomWrap.classList.add('hidden');
-    setText('mchCardNominal', 'Rp 0');
+    setText('mchCardNominal', '');
+    setText('mchCardTglPeriksa', document.getElementById('mchTglPeriksa')?.value || '');
+    setText('cardPasienNoReg', document.getElementById('mchNoRegIbu')?.value || '');
 
     const countBadge = document.getElementById('mchCardHistoryCount');
     const subtitle = document.getElementById('mchHistoryManageSubtitle');
@@ -8375,12 +8390,11 @@ async function captureMchCardCanvas() {
   window.tambahPasienBumil = function (...args) {
     window.newMchMode = true;
 
-const app = readAppState();
-app.activeMchKey = '';
-writeAppState(app);
-
-// Mode pasien baru tidak boleh mewarisi objek pasien sebelumnya.
-window.__ekartuSelectedPatient = null;
+    const app = readAppState();
+    app.activeMchKey = '';
+    writeAppState(app);
+    // Mode pasien baru tidak boleh mewarisi objek pasien sebelumnya.
+    window.__ekartuSelectedPatient = null;
 
     if (typeof clearAllFields === 'function' && Array.isArray(window.MCH_FIELD_IDS)) {
       clearAllFields(window.MCH_FIELD_IDS, 'mchTglPeriksa');
@@ -8573,7 +8587,7 @@ window.__ekartuSelectedPatient = null;
     const state = readAppState();
     const patients = state.mchPatients || {};
     const list = Array.isArray(patients) ? patients : Object.values(patients);
-    const prefix = `BP-${todayLocalCompact()}-`;
+    const prefix = `IBU-${todayLocalCompact()}-`;
     let max = 0;
     list.forEach((p) => {
       const reg = String(p?.noRegIbu || p?.noReg || p?.fullFields?.mchNoRegIbu || '');
@@ -9075,7 +9089,7 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
         String(now.getDate()).padStart(2, '0')
       ].join('');
       const rand = String(Math.floor(100 + Math.random() * 900));
-      return `BP-${ymd}-${rand}`;
+      return `IBU-${ymd}-${rand}`;
     };
   }
   if (typeof renderMchDigitalCard === 'function' && typeof window.renderMchDigitalCard !== 'function') {
@@ -9134,7 +9148,8 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     return { latest, snapshot };
   };
   const renderCardAndWa = (patient) => {
-    const nik = String(patient?.nikIbu || patient?.nik || patient?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
+    const isNewEntry = Boolean(window.newMchMode);
+    const nik = isNewEntry ? '' : String(patient?.nikIbu || patient?.nik || patient?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
     const cardNik = document.getElementById('mchCardNikIbu');
     if (cardNik) cardNik.textContent = nik || '...';
     if (typeof window.renderMchDigitalCard === 'function') {
@@ -9199,7 +9214,7 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     const wrappedRender = function(patient) {
       const result = previousRender.apply(this, arguments);
       const selected = patient || window.__ekartuSelectedPatient;
-      const nik = String(selected?.nikIbu || selected?.nik || selected?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
+      const nik = window.newMchMode ? '' : String(selected?.nikIbu || selected?.nik || selected?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
       const cardNik = document.getElementById('mchCardNikIbu');
       if (cardNik) cardNik.textContent = nik || '...';
       const wa = document.getElementById('mchWaPreviewText');
@@ -9463,6 +9478,12 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
       el.dispatchEvent(new Event('change', { bubbles: true }));
     });
     if (reg) reg.value = savedReg;
+    const visitDate = document.getElementById('mchTglPeriksa');
+    if (visitDate) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      visitDate.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    }
 
     // Tab layanan baru dimulai sebagai entri baru; arsip pasien lama tidak disentuh.
     window.newMchMode = true;
@@ -9476,36 +9497,15 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
       }
     } catch (err) { console.warn('Status pasien aktif tidak dapat direset:', err); }
 
-    // Bersihkan kartu agar tidak menampilkan biodata layanan sebelumnya.
-    const cardFields = [
-      'mchCardNamaIbu',
-      'mchCardNamaSuami',
-      'mchCardWa',
-      'mchCardTglPeriksa',
-      'mchCardTglKembali'
-    ];
-
-    cardFields.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = '';
-    });
-
-    const nominalWrap = document.getElementById('mchCardNominalWrap');
-    if (nominalWrap) nominalWrap.classList.add('hidden');
-
-    const nominal = document.getElementById('mchCardNominal');
-    if (nominal) nominal.textContent = '';
-
+    // Bersihkan rincian kartu/WA agar tidak menampilkan pasien atau layanan sebelumnya.
     const details = document.getElementById('mchCardFilledFieldsList');
-    if (details) {
-      details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Belum ada data pemeriksaan.</p>';
-    }
-
+    if (details) details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Isi data layanan ini untuk membuat arsip baru.</p>';
     const wa = document.getElementById('mchWaPreviewText');
     if (wa) wa.textContent = '';
-
     if (typeof window.syncDynamicMchCard === 'function') window.syncDynamicMchCard();
     if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+  }
+
   const originalSwitch = window.switchMchSubTab;
   if (typeof originalSwitch !== 'function' || originalSwitch.__v6ClearOnSwitch) return;
   const wrappedSwitch = function(serviceKey, ...args) {
@@ -9518,5 +9518,103 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
   window.switchMchSubTab = wrappedSwitch;
 })();
 </script>
+
+<script id="ekartu-clean-new-entry-guard-v7">
+(() => {
+  'use strict';
+  const MAIN_KEY = 'ekartu_kb_app_v14';
+  const $ = id => document.getElementById(id);
+  const todayLocal = () => {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  };
+  function clearPatientPreview({ keepRegistration = true, keepVisitDate = true } = {}) {
+    const reg = keepRegistration ? ($('mchNoRegIbu')?.value || '') : '';
+    const date = keepVisitDate ? ($('mchTglPeriksa')?.value || todayLocal()) : '';
+    const patientInputs = [
+      'mchNamaIbu','mchNikIbu','mchNamaSuami','mchWa',
+      'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan','ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb','ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
+      'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat','delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
+      'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen','pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
+      'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk','babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya','mchTglKembali','mchNominal'
+    ];
+    patientInputs.forEach(id => {
+      const el = $(id); if (!el) return;
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+      else el.value = '';
+    });
+    if ($('mchNoRegIbu')) $('mchNoRegIbu').value = reg;
+    if ($('mchTglPeriksa')) $('mchTglPeriksa').value = date;
+    window.__ekartuSelectedPatient = null;
+    window.newMchMode = true;
+    try {
+      const app = JSON.parse(localStorage.getItem(MAIN_KEY) || '{}');
+      app.activeMchKey = '';
+      localStorage.setItem(MAIN_KEY, JSON.stringify(app));
+    } catch (_) {}
+    [
+      'mchCardNamaIbu','mchCardNikIbu','mchCardNamaSuami','mchCardWa','mchCardTglKembali','mchCardNominal',
+      'cardPasienNama','cardPasienNik','cardPasienSuami','cardPasienAlamat','cardPasienTglLahir'
+    ].forEach(id => { if ($(id)) $(id).textContent = ''; });
+    if ($('mchCardTglPeriksa')) $('mchCardTglPeriksa').textContent = date;
+    if ($('cardPasienNoReg')) $('cardPasienNoReg').textContent = reg;
+    if ($('mchCardNominalWrap')) $('mchCardNominalWrap').classList.add('hidden');
+    if ($('mchCardFilledFieldsList')) $('mchCardFilledFieldsList').innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Belum ada data pemeriksaan.</p>';
+    if ($('mchWaPreviewText')) $('mchWaPreviewText').textContent = '';
+    if ($('waRecipientLabel')) $('waRecipientLabel').textContent = 'Tujuan: -';
+    const dyn = $('cardMchDynamicFields'); if (dyn) { dyn.innerHTML = ''; dyn.classList.add('hidden'); }
+  }
+  window.__ekartuClearNewEntryPreview = clearPatientPreview;
+
+  // Mode pasien baru tidak boleh mengambil NIK dari input atau objek pasien lama saat render.
+  const oldRenderCard = window.renderMchDigitalCard;
+  if (typeof oldRenderCard === 'function' && !oldRenderCard.__v7CleanGuard) {
+    const wrappedRenderCard = function(patient) {
+      if (window.newMchMode && !patient && !window.__ekartuSelectedPatient) {
+        // Render mode kosong tanpa menyentuh input yang sedang diketik pengguna.
+        return oldRenderCard.apply(this, arguments);
+      }
+      return oldRenderCard.apply(this, arguments);
+    };
+    wrappedRenderCard.__v7CleanGuard = true;
+    window.renderMchDigitalCard = wrappedRenderCard;
+  }
+
+  const oldTambah = window.tambahPasienBumil;
+  if (typeof oldTambah === 'function' && !oldTambah.__v7CleanGuard) {
+    const wrappedTambah = function(...args) {
+      const result = oldTambah.apply(this, args);
+      clearPatientPreview({ keepRegistration: true, keepVisitDate: true });
+      if ($('mchTglPeriksa')) $('mchTglPeriksa').value = todayLocal();
+      if ($('mchNoRegIbu') && typeof window.generateMchNoReg === 'function') $('mchNoRegIbu').value = window.generateMchNoReg();
+      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+      return result;
+    };
+    wrappedTambah.__v7CleanGuard = true;
+    window.tambahPasienBumil = wrappedTambah;
+  }
+
+  const oldSwitch = window.switchMchSubTab;
+  if (typeof oldSwitch === 'function' && !oldSwitch.__v7CleanGuard) {
+    const wrappedSwitch = function(key, ...args) {
+      const result = oldSwitch.apply(this, [key, ...args]);
+      clearPatientPreview({ keepRegistration: true, keepVisitDate: true });
+      if ($('mchTglPeriksa')) $('mchTglPeriksa').value = todayLocal();
+      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+      return result;
+    };
+    wrappedSwitch.__v7CleanGuard = true;
+    window.switchMchSubTab = wrappedSwitch;
+  }
+
+  // Bila render WA dipanggil ulang ketika mode entri baru masih kosong, jangan biarkan
+  // pratinjau lama tertinggal. Saat pengguna mulai mengisi, renderer normal bekerja lagi.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.newMchMode) clearPatientPreview({ keepRegistration: true, keepVisitDate: true });
+  });
+})();
+</script>
+
 </body>
 </html>
