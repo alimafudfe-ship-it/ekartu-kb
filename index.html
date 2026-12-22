@@ -834,7 +834,7 @@ window.AppPatch = window.AppPatch || {
             <i class="fa-solid fa-lock"></i>
             <span>Kunci</span>
           </button>
-          <button type="button" id="btnHeaderLicense" onclick="if (typeof openLicenseModal === 'function') { openLicenseModal(); } else { [...document.querySelectorAll('button')].find(b => b !== this && /lisensi|aktivasi/i.test(b.textContent || ''))?.click(); }" title="Aktivasi atau cek lisensi aplikasi" class="inline-flex px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs border border-white/25 items-center gap-1.5 transition">
+          <button type="button" id="btnHeaderLicense" title="Aktivasi atau cek lisensi aplikasi" aria-label="Buka menu lisensi dan aktivasi" class="inline-flex px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs border border-white/25 items-center gap-1.5 transition">
             <i class="fa-solid fa-key"></i>
             <span>Lisensi / Aktivasi</span>
           </button>
@@ -957,15 +957,7 @@ window.AppPatch = window.AppPatch || {
             <label class="block text-xs font-bold text-slate-700">Tanggal Kunjungan *</label>
             <span id="mchTglPeriksaBadge" class="text-[11px] font-bold text-kbPinkDark">dd-mm-yyyy</span>
           </div>
-          <input
-  type="date"
-  id="mchTglPeriksa"
-  required
-  readonly
-  aria-readonly="true"
-  title="Tanggal kunjungan diisi otomatis oleh sistem"
-  class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold"
-/>
+          <input type="date" id="mchTglPeriksa" required onchange="syncDateBadges()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
         </div>
     </div>
 
@@ -3203,6 +3195,21 @@ function refreshTrialBadge() {
       if (devEl) devEl.textContent = getOrCreateDeviceId();
       highlightSelectedPlan();
 
+      // Tampilkan status lisensi yang sebenarnya setiap kali menu dibuka.
+      const badge = document.getElementById('licenseModalBadge');
+      if (badge) {
+        if (verifiedLicenseCache && verifiedLicenseCache.active) {
+          const expiry = verifiedLicenseCache.planId === 'lifetime'
+            ? 'Selamanya'
+            : `s.d. ${formatDateId(verifiedLicenseCache.expiryIso)}`;
+          badge.textContent = `Lisensi Aktif — ${verifiedLicenseCache.planName} (${expiry})`;
+          badge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 mb-1';
+        } else {
+          badge.textContent = 'Aktivasi Lisensi Aplikasi';
+          badge.className = 'inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 mb-1';
+        }
+      }
+
       const modal = document.getElementById('buyAppSubscriptionModal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -3258,6 +3265,11 @@ function refreshTrialBadge() {
     }
 
     function initLicenseUi() {
+      // Tombol header selalu membuka modal lisensi yang benar (bukan mencari/mengeklik tombol lain).
+      document.getElementById('btnHeaderLicense')?.addEventListener('click', async () => {
+        await refreshLicenseVerification();
+        openPurchaseModal('yearly');
+      });
       document.getElementById('btnOpenBuyModalFromBar')?.addEventListener('click', () => openPurchaseModal('yearly'));
       document.getElementById('btnCloseBuyModal')?.addEventListener('click', closePurchaseModal);
 
@@ -4259,14 +4271,9 @@ function getSortedHistoryEntries(history) {
       event.preventDefault();
 
       const isLicensed = Boolean(verifiedLicenseCache && verifiedLicenseCache.active);
-      if (!isLicensed) {
-        const used = getTrialUsedCount();
-        if (used >= TRIAL_LIMIT) {
-          openPurchaseModal('yearly');
-          return;
-        }
-        setTrialUsedCount(used + 1);
-        refreshTrialBadge();
+      if (!isLicensed && getTrialUsedCount() >= TRIAL_LIMIT) {
+        openPurchaseModal('yearly');
+        return;
       }
 
       const nama = document.getElementById('inputNama').value.trim();
@@ -4332,6 +4339,10 @@ function getSortedHistoryEntries(history) {
       state.activePreset = targetKey;
       isCreatingNewPatient = false;
       saveState();
+      if (!isLicensed) {
+        setTrialUsedCount(getTrialUsedCount() + 1);
+        refreshTrialBadge();
+      }
       updatePatientModeBadge();
       renderPatientHistoryManager();
       renderCardAndWa();
@@ -6046,6 +6057,12 @@ function handleMchFormSubmit(e) {
 
   if (!namaIbu) return;
 
+  const isLicensed = Boolean(verifiedLicenseCache && verifiedLicenseCache.active);
+  if (!isLicensed && getTrialUsedCount() >= TRIAL_LIMIT) {
+    openPurchaseModal('yearly');
+    return;
+  }
+
   // Ambil koleksi khusus Bumil & Persalinan (tidak mencampur ke state.patients milik KB)
   const bumilCollection =
     typeof getBumilCollection === 'function'
@@ -6140,10 +6157,17 @@ function handleMchFormSubmit(e) {
 
   // Penting: jangan ubah state.activePreset milik Kartu KB
   saveState();
+  if (!isLicensed) {
+    setTrialUsedCount(getTrialUsedCount() + 1);
+    refreshTrialBadge();
+  }
   if (typeof renderMchDigitalCard === 'function') {
     renderMchDigitalCard();
   }
   showToast(`Data ${labels[activeMchSubTab]} (${namaIbu}) tersimpan terpisah!`);
+  if (!isLicensed && getTrialUsedCount() >= TRIAL_LIMIT) {
+    setTimeout(() => openPurchaseModal('yearly'), 800);
+  }
 }
 function sendMchWaSummary() {
   const pesan = getMchSummaryText();
