@@ -705,7 +705,7 @@ window.AppPatch = window.AppPatch || {
               <span class="font-extrabold text-sm text-slate-800">Permanen</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-kbPinkDark">Sekali Bayar</span>
             </div>
-            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 299.000 / permanen</div>
+            <div class="text-xs font-extrabold text-emerald-700 mt-0.5">Rp 399.000 / permanen</div>
           </div>
           <i class="fa-regular fa-circle text-lg text-slate-300 plan-check-icon"></i>
         </button>
@@ -1694,6 +1694,16 @@ window.AppPatch = window.AppPatch || {
             <span id="cardPasienNama" class="font-extrabold text-slate-900 border-b border-dotted border-slate-400 flex-1 pb-0.5">Ny. Siti Aminah</span>
           </div>
           <div data-capture-bio-row="true" class="flex items-center gap-1">
+            <span class="w-24 font-bold text-slate-700 shrink-0">No. Registrasi</span>
+            <span class="font-bold">:</span>
+            <span id="cardPasienNoReg" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
+          </div>
+          <div data-capture-bio-row="true" class="flex items-center gap-1">
+            <span class="w-24 font-bold text-slate-700 shrink-0">NIK</span>
+            <span class="font-bold">:</span>
+            <span id="cardPasienNik" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">-</span>
+          </div>
+          <div data-capture-bio-row="true" class="flex items-center gap-1">
             <span class="w-24 font-bold text-slate-700 shrink-0">Tanggal Lahir</span>
             <span class="font-bold">:</span>
             <span id="cardPasienTglLahir" class="font-semibold text-slate-800 border-b border-dotted border-slate-400 flex-1 pb-0.5">14 Mei 1995</span>
@@ -2419,6 +2429,17 @@ window.AppPatch = window.AppPatch || {
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">NIK (16 Digit)</label>
+              <input type="text" id="inputNik" inputmode="numeric" autocomplete="off" maxlength="16" minlength="16" pattern="[0-9]{16}" title="Jika diisi, NIK harus tepat 16 digit angka" placeholder="Masukkan 16 digit NIK" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm font-medium" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">No. Registrasi</label>
+              <input type="text" id="inputNoReg" readonly aria-readonly="true" placeholder="Otomatis" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir <span class="text-rose-500">*</span></label>
               <input type="date" id="inputTglLahir" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-kbMagenta focus:ring-2 focus:ring-pink-200 outline-none text-sm" />
             </div>
@@ -2657,7 +2678,7 @@ window.AppPatch = window.AppPatch || {
     const PACKAGES = {
       monthly: { id: 'monthly', code: 'M', name: 'Bulanan (30 Hari)', priceLabel: 'Rp 29.000 / bulan', days: 30 },
       yearly: { id: 'yearly', code: 'Y', name: 'Tahunan (365 Hari)', priceLabel: 'Rp 199.000 / tahun', days: 365 },
-      lifetime: { id: 'lifetime', code: 'L', name: 'Permanen', priceLabel: 'Rp 299.000 / permanen', days: 36500 }
+      lifetime: { id: 'lifetime', code: 'L', name: 'Permanen', priceLabel: 'Rp 399.000 / permanen', days: 36500 }
     };
 
 const DEFAULT_STATE = {
@@ -4167,6 +4188,21 @@ function getSortedHistoryEntries(history) {
       });
     }
 
+    function generateKbNoReg() {
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+      const prefix = `KB-${stamp}-`;
+      let max = 0;
+      Object.values(state.patients || {}).forEach((patient) => {
+        const reg = String(patient?.noReg || patient?.fullFields?.inputNoReg || '');
+        if (reg.startsWith(prefix)) {
+          const n = Number(reg.slice(prefix.length));
+          if (Number.isFinite(n)) max = Math.max(max, n);
+        }
+      });
+      return prefix + String(max + 1).padStart(3, '0');
+    }
+
     function loadPatientIntoForm(key) {
       isCreatingNewPatient = false;
       state.activePreset = key;
@@ -4180,6 +4216,10 @@ function getSortedHistoryEntries(history) {
       // Isi nilai dasar terlebih dahulu. Snapshot lengkap diterapkan paling akhir agar
       // tanggal/perincian yang pernah disimpan tidak tertimpa nilai default atau tanggal hari ini.
       document.getElementById('inputNama').value = p.nama || '';
+      document.getElementById('inputNik').value = p.nik || p.nikAkseptor || p.fullFields?.inputNik || '';
+      const kbReg = p.noReg || p.fullFields?.inputNoReg || generateKbNoReg();
+      document.getElementById('inputNoReg').value = kbReg;
+      if (!p.noReg) { p.noReg = kbReg; saveState(); }
       document.getElementById('inputTglLahir').value = p.tglLahir || '1995-01-01';
       document.getElementById('inputSuami').value = p.suami || '';
       document.getElementById('inputWaPasien').value = p.wa || '';
@@ -4233,6 +4273,8 @@ function getSortedHistoryEntries(history) {
       isCreatingNewPatient = true;
       const todayIso = new Date().toISOString().slice(0, 10);
       document.getElementById('inputNama').value = '';
+      document.getElementById('inputNik').value = '';
+      document.getElementById('inputNoReg').value = generateKbNoReg();
       document.getElementById('inputTglLahir').value = '1996-01-01';
       document.getElementById('inputSuami').value = '';
       document.getElementById('inputWaPasien').value = '08';
@@ -4277,6 +4319,14 @@ function getSortedHistoryEntries(history) {
       }
 
       const nama = document.getElementById('inputNama').value.trim();
+      const nik = String(document.getElementById('inputNik')?.value || '').replace(/\D/g, '');
+      if (nik && !/^\d{16}$/.test(nik)) {
+        const nikField = document.getElementById('inputNik');
+        nikField.setCustomValidity('NIK harus tepat 16 digit angka atau dikosongkan.');
+        nikField.reportValidity(); nikField.focus(); return;
+      }
+      document.getElementById('inputNik')?.setCustomValidity('');
+      const noReg = document.getElementById('inputNoReg')?.value || generateKbNoReg();
       const jenisKb = getResolvedJenisKb();
       const nominal = Math.max(0, Number(String(document.getElementById('inputNominalBayar').value || '0').replace(/\D+/g, '')) || 0);
 
@@ -4291,6 +4341,8 @@ function getSortedHistoryEntries(history) {
           targetKey = baseKey;
           state.patients[targetKey] = {
             nama,
+            nik,
+            noReg,
             tglLahir: document.getElementById('inputTglLahir').value,
             suami: document.getElementById('inputSuami').value.trim(),
             wa: document.getElementById('inputWaPasien').value.trim(),
@@ -4305,7 +4357,7 @@ function getSortedHistoryEntries(history) {
       const existing = state.patients[targetKey];
       const kbFullFields = {};
       [
-        'inputNama','inputTglLahir','inputSuami','inputWaPasien','inputAlamat',
+        'inputNama','inputNik','inputNoReg','inputTglLahir','inputSuami','inputWaPasien','inputAlamat',
         'inputTglPeriksa','inputJenisKb','inputJenisKbManual','inputTensi',
         'inputBb','inputTglKembali','inputNominalBayar','inputCatatan'
       ].forEach((id) => {
@@ -4326,6 +4378,8 @@ function getSortedHistoryEntries(history) {
       state.patients[targetKey] = {
         ...existing,
         nama,
+        nik,
+        noReg: existing.noReg || noReg,
         tglLahir: document.getElementById('inputTglLahir').value,
         suami: document.getElementById('inputSuami').value.trim(),
         wa: document.getElementById('inputWaPasien').value.trim(),
@@ -4689,6 +4743,8 @@ function renderCardAndWa(overridePatient = null, overrideLatest = null) {
       setText('cardBidanEmail', b.email || '-');
 
       setText('cardPasienNama', p.nama || '-');
+      setText('cardPasienNoReg', p.noReg || p.fullFields?.inputNoReg || '-');
+      setText('cardPasienNik', p.nik || p.nikAkseptor || p.fullFields?.inputNik || '-');
       setText('cardPasienTglLahir', formatDateId(p.tglLahir));
       setText('cardPasienSuami', p.suami || '-');
       setText('cardPasienAlamat', p.alamat || '-');
@@ -7329,7 +7385,7 @@ async function captureMchCardCanvas() {
   }
 
   function refreshAllFormValidation() {
-    syncRequiredFields('#examForm', ['inputNama', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat', 'inputTglPeriksa', 'inputJenisKb', 'inputTensi', 'inputBb', 'inputTglKembali', 'inputNominalBayar']);
+    syncRequiredFields('#examForm', ['inputNama', 'inputNik', 'inputNoReg', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat', 'inputTglPeriksa', 'inputJenisKb', 'inputTensi', 'inputBb', 'inputTglKembali', 'inputNominalBayar']);
     syncRequiredFields('#mchExamForm');
   }
 
@@ -7977,7 +8033,7 @@ async function captureMchCardCanvas() {
   'use strict';
 
   const KB_FIELD_IDS = [
-    'inputNama', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat',
+    'inputNama', 'inputNik', 'inputNoReg', 'inputTglLahir', 'inputSuami', 'inputWaPasien', 'inputAlamat',
     'inputTglPeriksa', 'inputJenisKb', 'inputJenisKbManual', 'inputTensi',
     'inputBb', 'inputTglKembali', 'inputNominalBayar', 'inputCatatan'
   ];
