@@ -7139,64 +7139,7 @@ async function captureMchCardCanvas() {
 
 
 
-<!-- EKARTU SERVICE TAB CLEAR FIX v6 -->
-<script id="ekartu-service-tab-clear-v6">
-(() => {
-  'use strict';
-  const REGISTRATION_IDS = new Set(['mchNoRegIbu']);
-  const SERVICE_KEYS = new Set(['anc', 'delivery', 'pnc', 'baby']);
-  let lastService = (document.getElementById('mchExamForm')?.dataset.activeSubTab || 'anc');
 
-  function clearForNewService(serviceKey) {
-    const form = document.getElementById('mchExamForm');
-    if (!form) return;
-    const reg = document.getElementById('mchNoRegIbu');
-    const savedReg = reg ? reg.value : '';
-
-    // Kosongkan seluruh isian layanan dan biodata agar tidak terbawa ke layanan baru.
-    // Nomor registrasi ibu dipertahankan sebagai nomor urut/lanjutan.
-    form.querySelectorAll('input, select, textarea').forEach((el) => {
-      if (!el.id || REGISTRATION_IDS.has(el.id)) return;
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
-      else if (el.type === 'file') el.value = '';
-      else el.value = '';
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    if (reg) reg.value = savedReg;
-
-    // Tab layanan baru dimulai sebagai entri baru; arsip pasien lama tidak disentuh.
-    window.newMchMode = true;
-    window.__ekartuSelectedPatient = null;
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      if (raw) {
-        const app = JSON.parse(raw);
-        app.activeMchKey = '';
-        localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(app));
-      }
-    } catch (err) { console.warn('Status pasien aktif tidak dapat direset:', err); }
-
-    // Bersihkan rincian kartu/WA agar tidak menampilkan pasien atau layanan sebelumnya.
-    const details = document.getElementById('mchCardFilledFieldsList');
-    if (details) details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Isi data layanan ini untuk membuat arsip baru.</p>';
-    const wa = document.getElementById('mchWaPreviewText');
-    if (wa) wa.textContent = '';
-    if (typeof window.syncDynamicMchCard === 'function') window.syncDynamicMchCard();
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  const originalSwitch = window.switchMchSubTab;
-  if (typeof originalSwitch !== 'function' || originalSwitch.__v6ClearOnSwitch) return;
-  const wrappedSwitch = function(serviceKey, ...args) {
-    const next = SERVICE_KEYS.has(serviceKey) ? serviceKey : 'anc';
-    if (next !== lastService) clearForNewService(next);
-    lastService = next;
-    return originalSwitch.call(this, next, ...args);
-  };
-  wrappedSwitch.__v6ClearOnSwitch = true;
-  window.switchMchSubTab = wrappedSwitch;
-})();
-</script>
 
 </body>
         </html>
@@ -7322,6 +7265,7 @@ async function captureMchCardCanvas() {
 // clearKbFormOnRefresh dihapus agar data form KB tetap tersimpan saat refresh.
 
 </script>
+
 <script>
 (function () {
   function syncRequiredFields(containerSelector, extraIds = []) {
@@ -7766,64 +7710,7 @@ async function captureMchCardCanvas() {
         </table>
       
 
-<!-- EKARTU SERVICE TAB CLEAR FIX v6 -->
-<script id="ekartu-service-tab-clear-v6">
-(() => {
-  'use strict';
-  const REGISTRATION_IDS = new Set(['mchNoRegIbu']);
-  const SERVICE_KEYS = new Set(['anc', 'delivery', 'pnc', 'baby']);
-  let lastService = (document.getElementById('mchExamForm')?.dataset.activeSubTab || 'anc');
 
-  function clearForNewService(serviceKey) {
-    const form = document.getElementById('mchExamForm');
-    if (!form) return;
-    const reg = document.getElementById('mchNoRegIbu');
-    const savedReg = reg ? reg.value : '';
-
-    // Kosongkan seluruh isian layanan dan biodata agar tidak terbawa ke layanan baru.
-    // Nomor registrasi ibu dipertahankan sebagai nomor urut/lanjutan.
-    form.querySelectorAll('input, select, textarea').forEach((el) => {
-      if (!el.id || REGISTRATION_IDS.has(el.id)) return;
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
-      else if (el.type === 'file') el.value = '';
-      else el.value = '';
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    if (reg) reg.value = savedReg;
-
-    // Tab layanan baru dimulai sebagai entri baru; arsip pasien lama tidak disentuh.
-    window.newMchMode = true;
-    window.__ekartuSelectedPatient = null;
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      if (raw) {
-        const app = JSON.parse(raw);
-        app.activeMchKey = '';
-        localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(app));
-      }
-    } catch (err) { console.warn('Status pasien aktif tidak dapat direset:', err); }
-
-    // Bersihkan rincian kartu/WA agar tidak menampilkan pasien atau layanan sebelumnya.
-    const details = document.getElementById('mchCardFilledFieldsList');
-    if (details) details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Isi data layanan ini untuk membuat arsip baru.</p>';
-    const wa = document.getElementById('mchWaPreviewText');
-    if (wa) wa.textContent = '';
-    if (typeof window.syncDynamicMchCard === 'function') window.syncDynamicMchCard();
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  const originalSwitch = window.switchMchSubTab;
-  if (typeof originalSwitch !== 'function' || originalSwitch.__v6ClearOnSwitch) return;
-  const wrappedSwitch = function(serviceKey, ...args) {
-    const next = SERVICE_KEYS.has(serviceKey) ? serviceKey : 'anc';
-    if (next !== lastService) clearForNewService(next);
-    lastService = next;
-    return originalSwitch.call(this, next, ...args);
-  };
-  wrappedSwitch.__v6ClearOnSwitch = true;
-  window.switchMchSubTab = wrappedSwitch;
-})();
-</script>
 
 </body></html>`;
 
@@ -7929,64 +7816,7 @@ async function captureMchCardCanvas() {
         </table>
       
 
-<!-- EKARTU SERVICE TAB CLEAR FIX v6 -->
-<script id="ekartu-service-tab-clear-v6">
-(() => {
-  'use strict';
-  const REGISTRATION_IDS = new Set(['mchNoRegIbu']);
-  const SERVICE_KEYS = new Set(['anc', 'delivery', 'pnc', 'baby']);
-  let lastService = (document.getElementById('mchExamForm')?.dataset.activeSubTab || 'anc');
 
-  function clearForNewService(serviceKey) {
-    const form = document.getElementById('mchExamForm');
-    if (!form) return;
-    const reg = document.getElementById('mchNoRegIbu');
-    const savedReg = reg ? reg.value : '';
-
-    // Kosongkan seluruh isian layanan dan biodata agar tidak terbawa ke layanan baru.
-    // Nomor registrasi ibu dipertahankan sebagai nomor urut/lanjutan.
-    form.querySelectorAll('input, select, textarea').forEach((el) => {
-      if (!el.id || REGISTRATION_IDS.has(el.id)) return;
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
-      else if (el.type === 'file') el.value = '';
-      else el.value = '';
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    if (reg) reg.value = savedReg;
-
-    // Tab layanan baru dimulai sebagai entri baru; arsip pasien lama tidak disentuh.
-    window.newMchMode = true;
-    window.__ekartuSelectedPatient = null;
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      if (raw) {
-        const app = JSON.parse(raw);
-        app.activeMchKey = '';
-        localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(app));
-      }
-    } catch (err) { console.warn('Status pasien aktif tidak dapat direset:', err); }
-
-    // Bersihkan rincian kartu/WA agar tidak menampilkan pasien atau layanan sebelumnya.
-    const details = document.getElementById('mchCardFilledFieldsList');
-    if (details) details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Isi data layanan ini untuk membuat arsip baru.</p>';
-    const wa = document.getElementById('mchWaPreviewText');
-    if (wa) wa.textContent = '';
-    if (typeof window.syncDynamicMchCard === 'function') window.syncDynamicMchCard();
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  const originalSwitch = window.switchMchSubTab;
-  if (typeof originalSwitch !== 'function' || originalSwitch.__v6ClearOnSwitch) return;
-  const wrappedSwitch = function(serviceKey, ...args) {
-    const next = SERVICE_KEYS.has(serviceKey) ? serviceKey : 'anc';
-    if (next !== lastService) clearForNewService(next);
-    lastService = next;
-    return originalSwitch.call(this, next, ...args);
-  };
-  wrappedSwitch.__v6ClearOnSwitch = true;
-  window.switchMchSubTab = wrappedSwitch;
-})();
-</script>
 
 </body></html>`;
     window.downloadBlob('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-${type}-${period}-${stamp}.xls`);
@@ -8098,64 +7928,7 @@ async function captureMchCardCanvas() {
         </table>
       
 
-<!-- EKARTU SERVICE TAB CLEAR FIX v6 -->
-<script id="ekartu-service-tab-clear-v6">
-(() => {
-  'use strict';
-  const REGISTRATION_IDS = new Set(['mchNoRegIbu']);
-  const SERVICE_KEYS = new Set(['anc', 'delivery', 'pnc', 'baby']);
-  let lastService = (document.getElementById('mchExamForm')?.dataset.activeSubTab || 'anc');
 
-  function clearForNewService(serviceKey) {
-    const form = document.getElementById('mchExamForm');
-    if (!form) return;
-    const reg = document.getElementById('mchNoRegIbu');
-    const savedReg = reg ? reg.value : '';
-
-    // Kosongkan seluruh isian layanan dan biodata agar tidak terbawa ke layanan baru.
-    // Nomor registrasi ibu dipertahankan sebagai nomor urut/lanjutan.
-    form.querySelectorAll('input, select, textarea').forEach((el) => {
-      if (!el.id || REGISTRATION_IDS.has(el.id)) return;
-      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
-      else if (el.type === 'file') el.value = '';
-      else el.value = '';
-      el.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    if (reg) reg.value = savedReg;
-
-    // Tab layanan baru dimulai sebagai entri baru; arsip pasien lama tidak disentuh.
-    window.newMchMode = true;
-    window.__ekartuSelectedPatient = null;
-    try {
-      const raw = localStorage.getItem('ekartu_kb_app_v14');
-      if (raw) {
-        const app = JSON.parse(raw);
-        app.activeMchKey = '';
-        localStorage.setItem('ekartu_kb_app_v14', JSON.stringify(app));
-      }
-    } catch (err) { console.warn('Status pasien aktif tidak dapat direset:', err); }
-
-    // Bersihkan rincian kartu/WA agar tidak menampilkan pasien atau layanan sebelumnya.
-    const details = document.getElementById('mchCardFilledFieldsList');
-    if (details) details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Isi data layanan ini untuk membuat arsip baru.</p>';
-    const wa = document.getElementById('mchWaPreviewText');
-    if (wa) wa.textContent = '';
-    if (typeof window.syncDynamicMchCard === 'function') window.syncDynamicMchCard();
-    if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
-  const originalSwitch = window.switchMchSubTab;
-  if (typeof originalSwitch !== 'function' || originalSwitch.__v6ClearOnSwitch) return;
-  const wrappedSwitch = function(serviceKey, ...args) {
-    const next = SERVICE_KEYS.has(serviceKey) ? serviceKey : 'anc';
-    if (next !== lastService) clearForNewService(next);
-    lastService = next;
-    return originalSwitch.call(this, next, ...args);
-  };
-  wrappedSwitch.__v6ClearOnSwitch = true;
-  window.switchMchSubTab = wrappedSwitch;
-})();
-</script>
 
 </body></html>`;
     downloadFile('\uFEFF' + html, 'application/vnd.ms-excel;charset=utf-8;', `laporan-ekartu-${stamp}.xls`);
@@ -9575,7 +9348,9 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
 
 
 
-<!-- EKARTU SERVICE TAB CLEAR FIX v6 -->
+
+
+
 <script id="ekartu-service-tab-clear-v6">
 (() => {
   'use strict';
@@ -9633,6 +9408,5 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
   window.switchMchSubTab = wrappedSwitch;
 })();
 </script>
-
 </body>
 </html>
