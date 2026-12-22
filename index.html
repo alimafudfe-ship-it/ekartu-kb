@@ -9110,5 +9110,101 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
 })();
 </script>
 
+
+<!-- EKARTU PERSISTENCE GUARD v4: lindungi arsip pasien dari overwrite state kosong/usang -->
+<script id="ekartu-patient-persistence-guard-v4">
+(() => {
+  'use strict';
+  const MAIN = 'ekartu_kb_app_v14';
+  const BACKUP = 'ekartu_kb_mch_patients_backup_v1';
+  const nativeSetItem = Storage.prototype.setItem;
+  const nativeGetItem = Storage.prototype.getItem;
+  const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
+
+  function readJson(key) {
+    try { return JSON.parse(nativeGetItem.call(localStorage, key) || 'null'); }
+    catch (_) { return null; }
+  }
+  function patientMap(value) {
+    if (isObject(value?.mchPatients)) return value.mchPatients;
+    if (isObject(value?.bumil)) return value.bumil;
+    return {};
+  }
+  function historyUnion(oldHistory, newHistory) {
+    const all = [...(Array.isArray(oldHistory) ? oldHistory : []), ...(Array.isArray(newHistory) ? newHistory : [])];
+    const seen = new Set();
+    return all.filter(item => {
+      let signature;
+      try { signature = JSON.stringify(item); } catch (_) { signature = String(item); }
+      if (seen.has(signature)) return false;
+      seen.add(signature);
+      return true;
+    });
+  }
+  function mergePatients(oldMap, newMap) {
+    const merged = { ...(isObject(oldMap) ? oldMap : {}) };
+    for (const [key, incoming] of Object.entries(isObject(newMap) ? newMap : {})) {
+      const previous = merged[key];
+      if (!isObject(previous) || !isObject(incoming)) { merged[key] = incoming; continue; }
+      merged[key] = {
+        ...previous,
+        ...incoming,
+        history: historyUnion(previous.history, incoming.history)
+      };
+    }
+    return merged;
+  }
+  function saveBackup(map) {
+    if (!isObject(map) || !Object.keys(map).length) return;
+    try { nativeSetItem.call(localStorage, BACKUP, JSON.stringify(map)); } catch (err) {
+      console.warn('Arsip cadangan pasien tidak dapat diperbarui:', err);
+    }
+  }
+
+  // Pulihkan arsip cadangan bila key utama kosong atau arsipnya lebih sedikit.
+  try {
+    const main = readJson(MAIN);
+    const backup = readJson(BACKUP);
+    const mainMap = patientMap(main);
+    if (isObject(backup) && Object.keys(backup).length) {
+      const merged = mergePatients(backup, mainMap);
+      if (!isObject(main) || Object.keys(merged).length > Object.keys(mainMap).length) {
+        const next = isObject(main) ? { ...main, mchPatients: merged } : { mchPatients: merged };
+        nativeSetItem.call(localStorage, MAIN, JSON.stringify(next));
+      }
+      saveBackup(merged);
+    } else if (Object.keys(mainMap).length) {
+      saveBackup(mainMap);
+    }
+  } catch (err) { console.warn('Pemulihan arsip pasien dilewati:', err); }
+
+  // Lindungi arsip dari penulisan state lama yang tidak membawa seluruh pasien.
+  Storage.prototype.setItem = function(key, value) {
+    if (this === localStorage && key === MAIN) {
+      try {
+        const incoming = JSON.parse(String(value));
+        const current = readJson(MAIN);
+        const backup = readJson(BACKUP);
+        const protectedMap = mergePatients(mergePatients(patientMap(backup), patientMap(current)), patientMap(incoming));
+        if (Object.keys(protectedMap).length) {
+          incoming.mchPatients = protectedMap;
+          value = JSON.stringify(incoming);
+          saveBackup(protectedMap);
+        }
+      } catch (err) { console.warn('Perlindungan arsip pasien gagal diterapkan:', err); }
+    }
+    return nativeSetItem.call(this, key, String(value));
+  };
+
+  window.addEventListener('pagehide', () => {
+    try {
+      const main = readJson(MAIN);
+      const map = patientMap(main);
+      if (Object.keys(map).length) saveBackup(map);
+    } catch (_) {}
+  });
+})();
+</script>
+
 </body>
 </html>
