@@ -4418,53 +4418,102 @@ function getSortedHistoryEntries(history) {
     function applyPatientToMchForm(key, patientObj) {
       const mchStore = getMchPatientsStore();
       const p = patientObj || mchStore[key];
-      if (!p) return;
+      if (!p || typeof p !== 'object') return;
       state.activeMchKey = key;
       saveState();
 
-      const setVal = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val !== undefined && val !== null) el.value = val;
+      // Pulihkan formulir langsung di fungsi utama yang benar-benar dipanggil
+      // ketika pengguna memilih pasien dari direktori.
+      const form = document.getElementById('mchExamForm');
+      const fields = form
+        ? Array.from(form.querySelectorAll('input[id], select[id], textarea[id]'))
+        : [];
+      const fieldIds = fields.map(el => el.id);
+      const snapshot = {};
+      const mergeSavedFields = (source) => {
+        if (!source || typeof source !== 'object' || Array.isArray(source)) return;
+        Object.entries(source).forEach(([id, value]) => {
+          if (!fieldIds.includes(id) || value === undefined || value === null) return;
+          // Ikuti tampilan arsip/Kartu Digital: nilai kosong pada satu kunjungan
+          // tidak menghapus hasil pemeriksaan lama yang masih tersimpan.
+          if (String(value).trim() !== '') snapshot[id] = value;
+        });
       };
 
-      setVal('mchNamaIbu', p.namaIbu || p.nama || '');
-      setVal('mchNikIbu', p.nikIbu || p.nik || p.fullFields?.mchNikIbu || '');
-      setVal('mchNamaSuami', p.namaSuami || p.suami || '');
-      setVal('mchWa', p.wa || p.noWa || '');
-      setVal('ancAlamatDesa', p.alamat || '');
-      setVal('delAlamat', p.alamat || '');
-
-      // Pulihkan seluruh field ANC/persalinan/nifas/bayi dari kunjungan terakhir.
+      // Data pasien dan seluruh kunjungan digabung berurutan (lama ke baru).
+      // Dengan demikian, data ANC/Persalinan/Nifas/Bayi tidak hilang hanya
+      // karena kunjungan paling akhir berasal dari layanan yang berbeda.
+      mergeSavedFields(p.fullFields);
       const mchHistory = Array.isArray(p.history) ? p.history : [];
-      const mchLatest = mchHistory[mchHistory.length - 1] || {};
-      let mchSnapshot = mchLatest.fullFields || p.fullFields || null;
-      if (!mchSnapshot) {
-        try {
-          const patch = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}');
-          mchSnapshot = patch.mch && patch.mch[key] ? patch.mch[key] : null;
-        } catch (_) {}
-      }
-      if (mchSnapshot && typeof mchSnapshot === 'object') {
-        Object.entries(mchSnapshot).forEach(([id, value]) => {
-          const field = document.getElementById(id);
-          if (field && value !== undefined && value !== null) field.value = value;
+      mchHistory.forEach(visit => mergeSavedFields(visit?.fullFields));
+
+      // Ambil cadangan field lama bila arsip versi sebelumnya menyimpannya
+      // terpisah dari objek pasien.
+      try {
+        const patch = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}');
+        const legacyKeys = [key, p.id, p.key, p.nikIbu, p.nik].filter(Boolean).map(String);
+        legacyKeys.forEach(legacyKey => {
+          mergeSavedFields(patch?.mch?.[legacyKey]);
+          mergeSavedFields(patch?.[legacyKey]);
         });
-      }
-      const noRegEl = document.getElementById('mchNoRegIbu');
-      const savedNoReg = p.noRegIbu || p.noReg || mchSnapshot?.mchNoRegIbu || '';
-      if (noRegEl) {
-        const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
-        noRegEl.value = noReg;
-        if (noReg && !savedNoReg) {
-          p.noRegIbu = noReg;
-          p.fullFields = { ...(p.fullFields || {}), mchNoRegIbu: noReg };
-          saveState();
-        }
+      } catch (err) {
+        console.warn('Cadangan field pemeriksaan lama tidak dapat dibaca:', err);
       }
 
-      const tglEl = document.getElementById('mchTglPeriksa');
-      if (tglEl && !tglEl.value) {
-        tglEl.value = new Date().toISOString().slice(0, 10);
+      // Bersihkan semua kontrol terlebih dahulu agar tidak ada nilai pasien
+      // sebelumnya yang tertinggal. Setelah itu isi hanya dari arsip pasien ini.
+      fields.forEach(el => {
+        if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+        else el.value = '';
+      });
+      fields.forEach(el => {
+        if (!Object.prototype.hasOwnProperty.call(snapshot, el.id)) return;
+        const value = snapshot[el.id];
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          el.checked = value === true || value === 'true' || String(value) === el.value;
+        } else {
+          const textValue = String(value);
+          if (el.tagName === 'SELECT' && textValue !== '' && !Array.from(el.options).some(option => option.value === textValue)) {
+            const option = document.createElement('option');
+            option.value = textValue;
+            option.textContent = textValue + ' (Tersimpan)';
+            el.appendChild(option);
+          }
+          el.value = textValue;
+        }
+      });
+
+      // Identitas pasien harus berasal dari arsip utama, bukan dari pasien
+      // yang sebelumnya sedang dibuka.
+      const setVal = (id, value) => {
+        const el = document.getElementById(id);
+        if (el && value !== undefined && value !== null && String(value) !== '') el.value = String(value);
+      };
+      setVal('mchNamaIbu', p.namaIbu || p.nama || snapshot.mchNamaIbu);
+      setVal('mchNikIbu', p.nikIbu || p.nik || snapshot.mchNikIbu);
+      setVal('mchNamaSuami', p.namaSuami || p.suami || snapshot.mchNamaSuami);
+      setVal('mchWa', p.wa || p.noWa || snapshot.mchWa);
+
+      const savedNoReg = p.noRegIbu || p.noReg || snapshot.mchNoRegIbu || '';
+      const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
+      setVal('mchNoRegIbu', noReg);
+      if (noReg && !savedNoReg) {
+        p.noRegIbu = noReg;
+        p.fullFields = { ...(p.fullFields || {}), mchNoRegIbu: noReg };
+        saveState();
+      }
+
+      // Tanggal kunjungan dan biaya mengikuti kunjungan terakhir yang tersimpan.
+      const latest = mchHistory.length ? mchHistory[mchHistory.length - 1] : null;
+      setVal('mchTglPeriksa', latest?.tanggal || snapshot.mchTglPeriksa || new Date().toISOString().slice(0, 10));
+      setVal('mchTglKembali', latest?.kembali || snapshot.mchTglKembali);
+      if (latest && latest.nominal !== undefined && latest.nominal !== null) setVal('mchNominal', latest.nominal);
+
+      window.__ekartuSelectedPatient = p;
+      window.newMchMode = false;
+      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+      if (typeof window.renderMchDigitalCard === 'function') {
+        requestAnimationFrame(() => window.renderMchDigitalCard(p));
       }
     }
 
@@ -9434,11 +9483,6 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
 })();
 </script>
 
-
-
-
-
-
 <script id="ekartu-service-tab-clear-v6">
 (() => {
   'use strict';
@@ -9496,97 +9540,5 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
   window.switchMchSubTab = wrappedSwitch;
 })();
 </script>
-
-
-<!-- EKARTU RESTORE FIX v7: pulihkan seluruh field dari arsip pasien dan kunjungan terpilih -->
-<script id="ekartu-restore-fields-v7">
-(() => {
-  'use strict';
-  const STORE_KEY = 'ekartu_kb_app_v14';
-  const PATCH_KEY = 'ekartu_kb_full_fields_v1';
-  const IDS = [
-    'mchNamaIbu','mchNikIbu','mchNoRegIbu','mchNamaSuami','mchWa','mchTglPeriksa',
-    'ancUmur','ancTb','ancLila','ancAlamatDesa','ancPosyandu','ancKeluhan','ancGpa','ancHpht','ancHpl','ancUk','ancRiwayatObstetri','ancRiwayatKb','ancTensi','ancBb','ancTfu','ancDjj','ancLabKhusus','ancEdukasi','ancResikoTinggi',
-    'delUmurPasutri','delGpa','delHpht','delHpl','delScore','delTfu','delAlamat','delJamLahir','delJkBayi','delBbBayi','delPbBayi','delTerapi','delKondisiIbu',
-    'pncKunjungan','pncKeluhan','pncTtv','pncLaktasi','pncPayudara','pncAbdomen','pncGenetalia','pncEliminasi','pncAssessment','pncCatatan',
-    'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk','babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya','mchTglKembali','mchNominal'
-  ];
-  const read = key => { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { return {}; } };
-  const object = v => v && typeof v === 'object' && !Array.isArray(v);
-  const getPatient = (key, supplied) => {
-    const app = read(STORE_KEY);
-    const stored = key ? (app.mchPatients?.[key] || app.bumil?.[key]) : null;
-    // Prefer the current persisted archive; merge only when supplied has fields missing from it.
-    if (object(stored) && object(supplied)) return { ...supplied, ...stored, history: Array.isArray(stored.history) && stored.history.length ? stored.history : supplied.history };
-    return object(stored) ? stored : (object(supplied) ? supplied : null);
-  };
-  const snapshotFor = (patient, key) => {
-    const out = {};
-    const merge = src => {
-      if (!object(src)) return;
-      Object.entries(src).forEach(([id, value]) => {
-        if (value !== undefined && value !== null && String(value).trim() !== '') out[id] = value;
-      });
-    };
-    // Data umum dahulu, lalu riwayat lama ke baru supaya nilai kunjungan terbaru menang.
-    merge(patient?.fullFields);
-    const history = Array.isArray(patient?.history) ? patient.history : [];
-    history.forEach(v => merge(v?.fullFields));
-    const legacy = read(PATCH_KEY);
-    const legacyKey = key || patient?.id || patient?.key || patient?.nikIbu || patient?.nik;
-    if (legacyKey) {
-      merge(legacy?.mch?.[legacyKey]);
-      merge(legacy?.[legacyKey]);
-    }
-    // Pastikan semua field yang benar-benar ada pada formulir ikut dipulihkan,
-    // termasuk field yang belum tercantum pada daftar label kartu/WA versi lama.
-    const form = document.getElementById('mchExamForm');
-    const ids = new Set(IDS);
-    form?.querySelectorAll('input[id],select[id],textarea[id]').forEach(el => { if (/^(mch|anc|del|pnc|baby)/.test(el.id)) ids.add(el.id); });
-    return { out, ids, history };
-  };
-  const set = (id, value) => {
-    const el = document.getElementById(id);
-    if (!el || value === undefined || value === null) return;
-    if (el.type === 'checkbox' || el.type === 'radio') el.checked = value === true || value === 'true' || value === el.value;
-    else el.value = String(value);
-  };
-  const original = window.applyPatientToMchForm;
-  if (typeof original !== 'function' || original.__restoreFieldsV7) return;
-  const wrapped = function(key, supplied, ...args) {
-    const patient = getPatient(key, supplied);
-    const result = original.apply(this, [key, patient || supplied, ...args]);
-    if (!patient) return result;
-    window.__ekartuSelectedPatient = patient;
-    window.newMchMode = false;
-    const { out, ids, history } = snapshotFor(patient, key);
-    const latest = history.length ? history[history.length - 1] : null;
-    const restore = () => {
-      ids.forEach(id => { if (Object.prototype.hasOwnProperty.call(out, id)) set(id, out[id]); });
-      // Identitas pasien selalu dari objek pasien; tanggal dan biaya dari kunjungan terakhir.
-      set('mchNamaIbu', patient.namaIbu || patient.nama || out.mchNamaIbu || '');
-      set('mchNikIbu', patient.nikIbu || patient.nik || out.mchNikIbu || '');
-      set('mchNamaSuami', patient.namaSuami || patient.suami || out.mchNamaSuami || '');
-      set('mchWa', patient.wa || patient.noWa || out.mchWa || '');
-      set('mchNoRegIbu', patient.noRegIbu || patient.noReg || out.mchNoRegIbu || '');
-      if (latest) {
-        if (latest.tanggal) set('mchTglPeriksa', latest.tanggal);
-        if (latest.kembali) set('mchTglKembali', latest.kembali);
-        if (latest.nominal !== undefined && latest.nominal !== null) set('mchNominal', latest.nominal);
-      }
-      if (typeof window.renderMchDigitalCard === 'function') window.renderMchDigitalCard(patient);
-      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-    };
-    // Jalankan setelah wrapper lama selesai agar tidak ada wrapper lain yang mengosongkan ulang.
-    restore();
-    requestAnimationFrame(restore);
-    setTimeout(restore, 30);
-    return result;
-  };
-  wrapped.__restoreFieldsV7 = true;
-  window.applyPatientToMchForm = wrapped;
-})();
-</script>
-
 </body>
 </html>
