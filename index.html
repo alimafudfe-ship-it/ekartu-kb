@@ -8998,10 +8998,34 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     'babyNoReg','babyNama','babyKnKe','babyLahirInfo','babyBb','babyPb','babyLk','babyVital','babyTaliPusat','babyImunisasi','babyCatatan','babyTandaBahaya',
     'mchTglKembali','mchNominal'
   ];
+  // Arsip pasien bersifat kumulatif lintas layanan. Saat pasien dipilih,
+  // gabungkan snapshot seluruh kunjungan (lama ke baru), bukan hanya kunjungan
+  // terakhir. Nilai kosong tidak boleh menghapus isian layanan lain yang pernah
+  // disimpan. ID field tiap layanan tetap terpisah sehingga tidak saling menimpa.
   const getSnapshot = (patient) => {
     const history = Array.isArray(patient?.history) ? patient.history : [];
     const latest = history.length ? history[history.length - 1] : null;
-    return { latest, snapshot: (latest?.fullFields && typeof latest.fullFields === 'object') ? latest.fullFields : ((patient?.fullFields && typeof patient.fullFields === 'object') ? patient.fullFields : {}) };
+    const snapshot = {};
+    const mergeNonEmpty = (source) => {
+      if (!source || typeof source !== 'object' || Array.isArray(source)) return;
+      Object.entries(source).forEach(([id, value]) => {
+        if (value !== undefined && value !== null && String(value).trim() !== '') {
+          snapshot[id] = value;
+        }
+      });
+    };
+    // Data utama pasien lebih dulu, lalu seluruh riwayat secara kronologis.
+    mergeNonEmpty(patient?.fullFields);
+    history.forEach(visit => mergeNonEmpty(visit?.fullFields));
+    // Kompatibilitas data arsip lama yang disimpan di localStorage terpisah.
+    const key = patient?.id || patient?.key || patient?.nikIbu || patient?.nik || '';
+    if (key) {
+      try {
+        const patch = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}');
+        mergeNonEmpty(patch?.mch?.[key]);
+      } catch (_) {}
+    }
+    return { latest, snapshot };
   };
   const renderCardAndWa = (patient) => {
     const nik = String(patient?.nikIbu || patient?.nik || patient?.fullFields?.mchNikIbu || document.getElementById('mchNikIbu')?.value || '').replace(/\D/g, '');
