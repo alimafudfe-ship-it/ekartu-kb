@@ -4415,107 +4415,105 @@ function getSortedHistoryEntries(history) {
     ----------------------------------------------------------- */
     let patientPickerTarget = 'kb';
 
-    function applyPatientToMchForm(key, patientObj) {
-      const mchStore = getMchPatientsStore();
-      const p = patientObj || mchStore[key];
-      if (!p || typeof p !== 'object') return;
-      state.activeMchKey = key;
-      saveState();
+/* === MULAI GANTI: applyPatientToMchForm === */
+function applyPatientToMchForm(key, patientObj) {
+  const mchStore = getMchPatientsStore();
+  const p = patientObj || mchStore[key];
+  if (!p || typeof p !== 'object') return;
+  state.activeMchKey = key;
+  saveState();
 
-      // Pulihkan formulir langsung di fungsi utama yang benar-benar dipanggil
-      // ketika pengguna memilih pasien dari direktori.
-      const form = document.getElementById('mchExamForm');
-      const fields = form
-        ? Array.from(form.querySelectorAll('input[id], select[id], textarea[id]'))
-        : [];
-      const fieldIds = fields.map(el => el.id);
-      const snapshot = {};
-      const mergeSavedFields = (source) => {
-        if (!source || typeof source !== 'object' || Array.isArray(source)) return;
-        Object.entries(source).forEach(([id, value]) => {
-          if (!fieldIds.includes(id) || value === undefined || value === null) return;
-          // Ikuti tampilan arsip/Kartu Digital: nilai kosong pada satu kunjungan
-          // tidak menghapus hasil pemeriksaan lama yang masih tersimpan.
-          if (String(value).trim() !== '') snapshot[id] = value;
-        });
-      };
+  const form = document.getElementById('mchExamForm');
+  const fields = form ? Array.from(form.querySelectorAll('input[id], select[id], textarea[id]')) : [];
+  const fieldIds = new Set(fields.map(el => el.id));
+  const snapshot = {};
 
-      // Data pasien dan seluruh kunjungan digabung berurutan (lama ke baru).
-      // Dengan demikian, data ANC/Persalinan/Nifas/Bayi tidak hilang hanya
-      // karena kunjungan paling akhir berasal dari layanan yang berbeda.
-      mergeSavedFields(p.fullFields);
-      const mchHistory = Array.isArray(p.history) ? p.history : [];
-      mchHistory.forEach(visit => mergeSavedFields(visit?.fullFields));
+  const mergeSavedFields = (source) => {
+    if (!source || typeof source !== 'object' || Array.isArray(source)) return;
+    Object.entries(source).forEach(([id, value]) => {
+      if (!fieldIds.has(id) || value === undefined || value === null) return;
+      if (String(value).trim() !== '') snapshot[id] = value;
+    });
+  };
 
-      // Ambil cadangan field lama bila arsip versi sebelumnya menyimpannya
-      // terpisah dari objek pasien.
-      try {
-        const patch = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}');
-        const legacyKeys = [key, p.id, p.key, p.nikIbu, p.nik].filter(Boolean).map(String);
-        legacyKeys.forEach(legacyKey => {
-          mergeSavedFields(patch?.mch?.[legacyKey]);
-          mergeSavedFields(patch?.[legacyKey]);
-        });
-      } catch (err) {
-        console.warn('Cadangan field pemeriksaan lama tidak dapat dibaca:', err);
+  mergeSavedFields(p.fullFields);
+  const mchHistory = Array.isArray(p.history) ? p.history : [];
+  mchHistory.forEach(visit => {
+    mergeSavedFields(visit?.fullFields);
+    mergeSavedFields(visit?.detail);
+  });
+  ['anc', 'delivery', 'pnc', 'baby'].forEach(subKey => mergeSavedFields(p[subKey]));
+
+  try {
+    const patch = JSON.parse(localStorage.getItem('ekartu_kb_full_fields_v1') || '{}');
+    const legacyKeys = [key, p.id, p.key, p.nikIbu, p.nik].filter(Boolean).map(String);
+    legacyKeys.forEach(legacyKey => {
+      mergeSavedFields(patch?.mch?.[legacyKey]);
+      mergeSavedFields(patch?.[legacyKey]);
+    });
+  } catch (_) {}
+
+  fields.forEach(el => {
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+    else el.value = '';
+  });
+
+  fields.forEach(el => {
+    if (!Object.prototype.hasOwnProperty.call(snapshot, el.id)) return;
+    const value = snapshot[el.id];
+    if (el.type === 'checkbox' || el.type === 'radio') {
+      el.checked = value === true || value === 'true' || String(value) === el.value;
+    } else {
+      const textValue = String(value);
+      if (el.tagName === 'SELECT' && textValue !== '' && !Array.from(el.options).some(o => o.value === textValue)) {
+        const option = document.createElement('option');
+        option.value = textValue;
+        option.textContent = textValue + ' (Tersimpan)';
+        el.appendChild(option);
       }
-
-      // Bersihkan semua kontrol terlebih dahulu agar tidak ada nilai pasien
-      // sebelumnya yang tertinggal. Setelah itu isi hanya dari arsip pasien ini.
-      fields.forEach(el => {
-        if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
-        else el.value = '';
-      });
-      fields.forEach(el => {
-        if (!Object.prototype.hasOwnProperty.call(snapshot, el.id)) return;
-        const value = snapshot[el.id];
-        if (el.type === 'checkbox' || el.type === 'radio') {
-          el.checked = value === true || value === 'true' || String(value) === el.value;
-        } else {
-          const textValue = String(value);
-          if (el.tagName === 'SELECT' && textValue !== '' && !Array.from(el.options).some(option => option.value === textValue)) {
-            const option = document.createElement('option');
-            option.value = textValue;
-            option.textContent = textValue + ' (Tersimpan)';
-            el.appendChild(option);
-          }
-          el.value = textValue;
-        }
-      });
-
-      // Identitas pasien harus berasal dari arsip utama, bukan dari pasien
-      // yang sebelumnya sedang dibuka.
-      const setVal = (id, value) => {
-        const el = document.getElementById(id);
-        if (el && value !== undefined && value !== null && String(value) !== '') el.value = String(value);
-      };
-      setVal('mchNamaIbu', p.namaIbu || p.nama || snapshot.mchNamaIbu);
-      setVal('mchNikIbu', p.nikIbu || p.nik || snapshot.mchNikIbu);
-      setVal('mchNamaSuami', p.namaSuami || p.suami || snapshot.mchNamaSuami);
-      setVal('mchWa', p.wa || p.noWa || snapshot.mchWa);
-
-      const savedNoReg = p.noRegIbu || p.noReg || snapshot.mchNoRegIbu || '';
-      const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
-      setVal('mchNoRegIbu', noReg);
-      if (noReg && !savedNoReg) {
-        p.noRegIbu = noReg;
-        p.fullFields = { ...(p.fullFields || {}), mchNoRegIbu: noReg };
-        saveState();
-      }
-
-      // Tanggal kunjungan dan biaya mengikuti kunjungan terakhir yang tersimpan.
-      const latest = mchHistory.length ? mchHistory[mchHistory.length - 1] : null;
-      setVal('mchTglPeriksa', latest?.tanggal || snapshot.mchTglPeriksa || new Date().toISOString().slice(0, 10));
-      setVal('mchTglKembali', latest?.kembali || snapshot.mchTglKembali);
-      if (latest && latest.nominal !== undefined && latest.nominal !== null) setVal('mchNominal', latest.nominal);
-
-      window.__ekartuSelectedPatient = p;
-      window.newMchMode = false;
-      if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-      if (typeof window.renderMchDigitalCard === 'function') {
-        requestAnimationFrame(() => window.renderMchDigitalCard(p));
-      }
+      el.value = textValue;
     }
+  });
+
+  const setVal = (id, value) => {
+    const el = document.getElementById(id);
+    if (el && value !== undefined && value !== null && String(value).trim() !== '') el.value = String(value);
+  };
+
+  setVal('mchNamaIbu', p.namaIbu || p.nama || snapshot.mchNamaIbu);
+  setVal('mchNikIbu', p.nikIbu || p.nik || snapshot.mchNikIbu);
+  setVal('mchNamaSuami', p.namaSuami || p.suami || snapshot.mchNamaSuami);
+  setVal('mchWa', p.wa || p.noWa || snapshot.mchWa);
+
+  const savedNoReg = p.noRegIbu || p.noReg || snapshot.mchNoRegIbu || '';
+  const noReg = savedNoReg || (typeof window.generateMchNoReg === 'function' ? window.generateMchNoReg() : '');
+  setVal('mchNoRegIbu', noReg);
+
+  const latest = mchHistory.length ? mchHistory[mchHistory.length - 1] : {};
+  setVal('mchTglPeriksa', latest?.tanggal || snapshot.mchTglPeriksa || new Date().toISOString().slice(0, 10));
+  setVal('mchTglKembali', latest?.kembali || snapshot.mchTglKembali || p.jadwalKembali);
+  if (latest?.nominal !== undefined && latest?.nominal !== null) setVal('mchNominal', latest.nominal);
+
+  if (!document.getElementById('ancTensi')?.value && latest?.tensi) setVal('ancTensi', latest.tensi);
+  if (!document.getElementById('ancBb')?.value && latest?.bb) setVal('ancBb', latest.bb);
+  if (!document.getElementById('ancTfu')?.value && latest?.tfu) setVal('ancTfu', latest.tfu);
+  if (!document.getElementById('ancDjj')?.value && latest?.djj) setVal('ancDjj', latest.djj);
+
+  const layananText = String(latest?.layanan || latest?.jenisKb || p.layananTerakhir || '').toLowerCase();
+  const detectedSub =
+    /persalinan|bersalin/.test(layananText) ? 'delivery' :
+    /nifas|menyusui|pnc/.test(layananText) ? 'pnc' :
+    /bayi|kn/.test(layananText) ? 'baby' : 'anc';
+  if (typeof window.switchMchSubTab === 'function') window.switchMchSubTab(detectedSub);
+
+  window.__ekartuSelectedPatient = p;
+  window.newMchMode = false;
+  if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
+  if (typeof window.renderMchDigitalCard === 'function') {
+    requestAnimationFrame(() => window.renderMchDigitalCard(p));
+  }
+}
+/* === AKHIR GANTI: applyPatientToMchForm === */
 
     function openPatientModal(target) {
       patientPickerTarget = target === 'mch' ? 'mch' : 'kb';
@@ -6201,17 +6199,23 @@ function handleMchFormSubmit(e) {
     mchFullFields.mchNoRegIbu = noRegIbu;
   }
 
-  const visitRecord = {
-    noRegIbu,
-    tanggal: tgl,
-    layanan: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
-    jenisKb: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
-    tensi: document.getElementById('ancTensi')?.value || '110/70',
-    bb: document.getElementById('ancBb')?.value || '-',
-    kembali,
-    nominal,
-    fullFields: mchFullFields
-  };
+/* === MULAI GANTI: visitRecord === */
+const visitRecord = {
+  noRegIbu,
+  tanggal: tgl,
+  layanan: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
+  jenisKb: labels[activeMchSubTab] || 'Pemeriksaan Kehamilan (ANC)',
+  tensi: document.getElementById('ancTensi')?.value || document.getElementById('pncTtv')?.value || '110/70',
+  bb: document.getElementById('ancBb')?.value || document.getElementById('babyBb')?.value || '-',
+  tfu: document.getElementById('ancTfu')?.value || document.getElementById('delTfu')?.value || '',
+  djj: document.getElementById('ancDjj')?.value || '',
+  uk: document.getElementById('ancUk')?.value || '',
+  catatan: document.getElementById('ancEdukasi')?.value || document.getElementById('pncCatatan')?.value || document.getElementById('babyCatatan')?.value || '',
+  kembali,
+  nominal,
+  fullFields: mchFullFields
+};
+/* === AKHIR GANTI: visitRecord === */
 
   if (!existingItem) {
     const newRecord = {
