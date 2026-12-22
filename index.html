@@ -957,7 +957,15 @@ window.AppPatch = window.AppPatch || {
             <label class="block text-xs font-bold text-slate-700">Tanggal Kunjungan *</label>
             <span id="mchTglPeriksaBadge" class="text-[11px] font-bold text-kbPinkDark">dd-mm-yyyy</span>
           </div>
-          <input type="date" id="mchTglPeriksa" required onchange="syncDateBadges()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
+          <input
+  type="date"
+  id="mchTglPeriksa"
+  required
+  readonly
+  aria-readonly="true"
+  title="Tanggal kunjungan diisi otomatis oleh sistem"
+  class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold"
+/>
         </div>
     </div>
 
