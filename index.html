@@ -8375,11 +8375,12 @@ async function captureMchCardCanvas() {
   window.tambahPasienBumil = function (...args) {
     window.newMchMode = true;
 
-    const app = readAppState();
-    app.activeMchKey = '';
-    writeAppState(app);
-    // Mode pasien baru tidak boleh mewarisi objek pasien sebelumnya.
-    window.__ekartuSelectedPatient = null;
+const app = readAppState();
+app.activeMchKey = '';
+writeAppState(app);
+
+// Mode pasien baru tidak boleh mewarisi objek pasien sebelumnya.
+window.__ekartuSelectedPatient = null;
 
     if (typeof clearAllFields === 'function' && Array.isArray(window.MCH_FIELD_IDS)) {
       clearAllFields(window.MCH_FIELD_IDS, 'mchTglPeriksa');
@@ -9475,15 +9476,36 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
       }
     } catch (err) { console.warn('Status pasien aktif tidak dapat direset:', err); }
 
-    // Bersihkan rincian kartu/WA agar tidak menampilkan pasien atau layanan sebelumnya.
+    // Bersihkan kartu agar tidak menampilkan biodata layanan sebelumnya.
+    const cardFields = [
+      'mchCardNamaIbu',
+      'mchCardNamaSuami',
+      'mchCardWa',
+      'mchCardTglPeriksa',
+      'mchCardTglKembali'
+    ];
+
+    cardFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '';
+    });
+
+    const nominalWrap = document.getElementById('mchCardNominalWrap');
+    if (nominalWrap) nominalWrap.classList.add('hidden');
+
+    const nominal = document.getElementById('mchCardNominal');
+    if (nominal) nominal.textContent = '';
+
     const details = document.getElementById('mchCardFilledFieldsList');
-    if (details) details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Isi data layanan ini untuk membuat arsip baru.</p>';
+    if (details) {
+      details.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Belum ada data pemeriksaan.</p>';
+    }
+
     const wa = document.getElementById('mchWaPreviewText');
     if (wa) wa.textContent = '';
+
     if (typeof window.syncDynamicMchCard === 'function') window.syncDynamicMchCard();
     if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
-  }
-
   const originalSwitch = window.switchMchSubTab;
   if (typeof originalSwitch !== 'function' || originalSwitch.__v6ClearOnSwitch) return;
   const wrappedSwitch = function(serviceKey, ...args) {
