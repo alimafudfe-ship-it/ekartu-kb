@@ -10041,72 +10041,96 @@ function injectCardBpjsRow(bpjs) {
   })();
 </script>
 <!-- === AKHIR GANTI: Background Layar Pasti Muncul & Ikut Warna Pilihan === -->
-<!-- === MULAI GANTI: Logo IBI di Header e-Kartu KB Bidan === -->
+<!-- === MULAI GANTI: Paksa Logo Header Tanpa Folder assets/ === -->
 <style>
   .ekb-header-logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 9999px;
-    object-fit: cover;
-    background: #ffffff;
-    padding: 2px;
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-    flex-shrink: 0;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 9999px !important;
+    background: #ffffff !important;
+    padding: 2px !important;
+    border: 2px solid rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+
+  .ekb-header-logo svg,
+  .ekb-header-logo img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    display: block !important;
   }
 </style>
 
 <script>
-  (function applyIbiHeaderLogo() {
-    const LOGO_CANDIDATES = ['./assets/logo-ibi.png', './assets/logo-ibi.svg'];
+  (function forceHeaderLogo() {
+    const LOGO_SVG = `
+      <svg viewBox="0 0 64 64" aria-label="Logo Bidan">
+        <circle cx="32" cy="32" r="29" fill="none" stroke="#e11d48" stroke-width="4" />
+        <circle cx="32" cy="32" r="22" fill="#fff1f2" />
+        <path d="M22 40c0-6 4.5-10 10-10s10 4 10 10" fill="none" stroke="#be123c" stroke-width="3.5" stroke-linecap="round" />
+        <circle cx="32" cy="22" r="5.5" fill="#be123c" />
+      </svg>
+    `.trim();
 
-    function mountLogo() {
-      const heading = Array.from(document.querySelectorAll('header h1, nav h1, header a, nav a, h1, h2'))
-        .find((el) => /e-Kartu KB Bidan/i.test(el.textContent || ''));
-      const container = heading ? (heading.closest('header, nav') || heading.parentElement) : null;
-      if (!container) return;
+    function findBrandTitle() {
+      const candidates = Array.from(document.querySelectorAll('header *, nav *, body > div *'));
+      return candidates.find((el) => {
+        if (!el || el.children.length > 2) return false;
+        const t = (el.textContent || '').trim();
+        return /^e-Kartu KB Bidan$/i.test(t) || /e-Kartu KB Bidan/i.test(t) && t.length < 40;
+      });
+    }
 
-      let img = document.getElementById('ekbIbiLogo');
-      if (!img) {
-        const oldIcon = heading.querySelector('img, svg') || container.querySelector('header > div > img, header > div > svg, [data-logo]');
-        img = document.createElement('img');
-        img.id = 'ekbIbiLogo';
-        img.alt = 'Logo Ikatan Bidan Indonesia';
-        img.className = 'ekb-header-logo';
-        img.dataset.candidateIndex = '0';
-        img.src = LOGO_CANDIDATES[0];
+    function applyLogo() {
+      const titleEl = findBrandTitle();
+      if (!titleEl) return;
 
-        img.onerror = function () {
-          const nextIdx = Number(img.dataset.candidateIndex || '0') + 1;
-          if (nextIdx < LOGO_CANDIDATES.length) {
-            img.dataset.candidateIndex = String(nextIdx);
-            img.src = LOGO_CANDIDATES[nextIdx];
-          } else {
-            img.style.display = 'none';
-          }
-        };
+      const row = titleEl.parentElement;
+      if (!row) return;
 
-        if (oldIcon && oldIcon.parentElement) {
-          oldIcon.replaceWith(img);
+      let badge = document.getElementById('ekbIbiLogo');
+      if (!badge) {
+        const prev = titleEl.previousElementSibling;
+        badge = document.createElement('span');
+        badge.id = 'ekbIbiLogo';
+        badge.className = 'ekb-header-logo';
+        badge.innerHTML = LOGO_SVG;
+
+        if (prev && (prev.tagName === 'IMG' || prev.tagName === 'SVG' || prev.offsetWidth <= 72)) {
+          prev.replaceWith(badge);
         } else {
-          heading.prepend(img);
+          row.insertBefore(badge, titleEl);
         }
+      } else {
+        badge.className = 'ekb-header-logo';
+        badge.innerHTML = LOGO_SVG;
       }
 
-      const iconLink = document.querySelector('link[rel="icon"]') || document.createElement('link');
-      iconLink.rel = 'icon';
-      iconLink.href = LOGO_CANDIDATES[0];
-      if (!iconLink.parentElement) document.head.appendChild(iconLink);
+      const faviconUrl = 'data:image/svg+xml,' + encodeURIComponent(LOGO_SVG);
+      let iconLink = document.querySelector('link[rel="icon"]');
+      if (!iconLink) {
+        iconLink = document.createElement('link');
+        iconLink.rel = 'icon';
+        document.head.appendChild(iconLink);
+      }
+      iconLink.href = faviconUrl;
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', mountLogo);
-    } else {
-      mountLogo();
-    }
-    setTimeout(mountLogo, 250);
+    [0, 150, 500, 1200].forEach((ms) => setTimeout(applyLogo, ms));
+    document.addEventListener('DOMContentLoaded', applyLogo);
+    const obs = new MutationObserver(applyLogo);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
   })();
 </script>
+<!-- === AKHIR GANTI: Paksa Logo Header Tanpa Folder assets/ === -->
 <!-- === AKHIR GANTI: Logo IBI di Header e-Kartu KB Bidan === -->
 </body>
 </html>
