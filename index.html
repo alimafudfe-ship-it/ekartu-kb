@@ -407,13 +407,7 @@ window.AppPatch = window.AppPatch || {
     }
   }
 
-  /* Sembunyikan badge format dd-mm-yyyy / mm-dd-yyyy di label Tanggal Kunjungan */
-#mchExamForm .grid > div:has(#mchTglKunjungan) label span,
-#mchExamForm .grid > div:has(#mchTglKunjungan) label small,
-#mchExamForm .grid > div:has(input[type="date"]) label span,
-#mchExamForm .grid > div:has(input[type="date"]) label small {
-  display: none !important;
-}
+  
   @media (max-width: 640px) {
     #mchExamForm .grid {
       grid-template-columns: minmax(0, 1fr) !important;
