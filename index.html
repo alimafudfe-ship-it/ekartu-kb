@@ -9711,7 +9711,6 @@ function injectCardBpjsRow(bpjs) {
       const rowRect = row.getBoundingClientRect();
       const origChildren = [...row.children];
 
-      // Cari posisi horizontal titik dua (:) pada baris NIK Ibu aslinya
       let colonOffset = null;
       const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
       let tn;
@@ -9732,7 +9731,6 @@ function injectCardBpjsRow(bpjs) {
       const clone = row.cloneNode(true);
       clone.setAttribute('data-bpjs-card-row', '1');
 
-      // Reset style yang bisa bikin ":" terdorong ke kanan
       clone.style.setProperty('display', 'grid', 'important');
       clone.style.setProperty('grid-template-columns', `${colonOffset || 110}px 1fr`, 'important');
       clone.style.setProperty('align-items', 'baseline', 'important');
@@ -9751,7 +9749,6 @@ function injectCardBpjsRow(bpjs) {
       valEl.style.setProperty('padding-left', '0px', 'important');
       valEl.style.setProperty('justify-self', 'start', 'important');
 
-      // Salin warna/font dari anak pertama & kedua baris asli bila ada
       const refStyle = origChildren[0] ? getComputedStyle(origChildren[0]) : getComputedStyle(row);
       labelEl.style.color = refStyle.color;
       labelEl.style.fontSize = refStyle.fontSize;
@@ -9764,7 +9761,6 @@ function injectCardBpjsRow(bpjs) {
         valEl.style.fontSize = vs.fontSize;
       }
 
-      // Pertahankan garis bawah tipis bila baris asli punya border-bottom
       const rowCs = getComputedStyle(row);
       if (rowCs.borderBottomWidth && rowCs.borderBottomWidth !== '0px') {
         clone.style.borderBottom = `${rowCs.borderBottomWidth} ${rowCs.borderBottomStyle} ${rowCs.borderBottomColor}`;
@@ -9774,15 +9770,51 @@ function injectCardBpjsRow(bpjs) {
       row.insertAdjacentElement('afterend', clone);
     });
   }
-  
+
+  function injectWaBpjsLine(bpjs) {
+    const val = bpjs || '-';
+    const line = `• No. BPJS: ${val}`;
+
+    const boxes = [...document.querySelectorAll('textarea, pre, div, p')].filter((el) => {
+      if (el.closest('#mchExamForm') || el.id === 'mchNoBpjs') return false;
+      if (el.querySelector('#mchExamForm')) return false;
+      const isArea = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT';
+      const raw = isArea ? el.value : (el.innerText || el.textContent || '');
+      if (!raw.includes('No. Reg')) return false;
+      return raw.includes('Tanggal:') || raw.includes('Suami:') || raw.includes('ringkasan');
+    });
+
+    boxes.forEach((el) => {
+      const isArea = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT';
+      if (isArea) {
+        let txt = el.value || '';
+        txt = txt.replace(/\n?•\s*No\.\s*BPJS\s*:[^\n]*/gi, '');
+        if (/No\.\s*Reg\.?\s*:[^\n]*/i.test(txt)) {
+          txt = txt.replace(/(No\.\s*Reg\.?\s*:[^\n]*)/i, `$1\n${line}`);
+        }
+        if (el.value !== txt) el.value = txt;
+        return;
+      }
+
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !/No\.\s*Reg\.?\s*:/i.test(node.nodeValue)) continue;
+        let v = node.nodeValue.replace(/\n?•\s*No\.\s*BPJS\s*:[^\n]*/gi, '');
+        v = v.replace(/(No\.\s*Reg\.?\s*:[^\n]*)/i, `$1\n${line}`);
+        if (node.nodeValue !== v) node.nodeValue = v;
+        break;
+      }
+    });
+  }
+
   function syncAll() {
     const bpjs = getNoBpjsNow();
-    injectCardBpjsRow(bpjs);
-    injectWaBpjsLine(bpjs);
+    try { injectCardBpjsRow(bpjs); } catch (err) { console.warn('[BPJS card]', err); }
+    try { injectWaBpjsLine(bpjs); } catch (err) { console.warn('[BPJS wa]', err); }
   }
 
   window.syncMchBpjsOutputs = syncAll;
-
   document.addEventListener('input', (e) => {
     if (e.target && e.target.id === 'mchNoBpjs') syncAll();
   });
