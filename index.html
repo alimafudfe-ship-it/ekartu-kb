@@ -9693,35 +9693,42 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     });
   }
 
-function injectCardBpjsRow(bpjs) {
-    const val = bpjs || ' ';
-    document.querySelectorAll('[data-bpjs-card-row="1"]').forEach((n) => n.remove());
+function injectWaBpjsLine(bpjs) {
+    const val = bpjs || '-';
+    const line = `• No. BPJS: ${val}`;
 
-    const candidates = [...document.querySelectorAll('tr, .flex, .grid, div, p')].filter((row) => {
-      if (row.closest('#mchExamForm')) return false;
-      if (row.children.length > 4) return false;
-      const t = (row.textContent || '').replace(/\s+/g, ' ').trim();
-      return /^NIK Ibu\s*:?/i.test(t) && t.length < 80;
+    const boxes = [...document.querySelectorAll('textarea, pre, div, p')].filter((el) => {
+      if (el.closest('#mchExamForm') || el.id === 'mchNoBpjs') return false;
+      // Cegah menyentuh kontainer kartu utama
+      if (el.querySelector('table, [data-bpjs-card-row="1"], #mchExamForm')) return false;
+      const isArea = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT';
+      const raw = isArea ? el.value : (el.innerText || el.textContent || '');
+      if (!raw.includes('No. Reg')) return false;
+      return raw.includes('Tanggal:') || raw.includes('Suami:') || raw.includes('ringkasan');
     });
 
-    candidates.forEach((row) => {
-      const parent = row.parentElement;
-      if (!parent || parent.querySelector('[data-bpjs-card-row="1"]')) return;
-
-      const clone = row.cloneNode(true);
-      clone.setAttribute('data-bpjs-card-row', '1');
-
-      const cells = [...clone.children];
-      if (cells.length >= 2) {
-        cells[0].textContent = 'No. BPJS';
-        cells[1].textContent = `: ${val}`;
-      } else {
-        clone.innerHTML =
-          '<span style="display:inline-block;min-width:96px;color:#475569;">No. BPJS</span>' +
-          `<span style="color:#0f172a;">: ${val}</span>`;
+    boxes.forEach((el) => {
+      const isArea = el.tagName === 'TEXTAREA' || el.tagName === 'INPUT';
+      if (isArea) {
+        let txt = el.value || '';
+        txt = txt.replace(/\n?•\s*No\.\s*BPJS\s*:[^\n]*/gi, '');
+        if (/No\.\s*Reg\.?\s*:[^\n]*/i.test(txt)) {
+          txt = txt.replace(/(No\.\s*Reg\.?\s*:[^\n]*)/i, `$1\n${line}`);
+        }
+        if (el.value !== txt) el.value = txt;
+        return;
       }
 
-      row.insertAdjacentElement('afterend', clone);
+      // Untuk elemen teks WA (div/p): edit text node di dalam elemen saja
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !/No\.\s*Reg\.?\s*:/i.test(node.nodeValue)) continue;
+        let v = node.nodeValue.replace(/\n?•\s*No\.\s*BPJS\s*:[^\n]*/gi, '');
+        v = v.replace(/(No\.\s*Reg\.?\s*:[^\n]*)/i, `$1\n${line}`);
+        if (node.nodeValue !== v) node.nodeValue = v;
+        break;
+      }
     });
   }
   function syncAll() {
