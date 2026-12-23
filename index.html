@@ -313,70 +313,85 @@ window.AppPatch = window.AppPatch || {
   window.syncDateBadges = syncDateBadges;
 </script>
 
-<!-- === MULAI GANTI: Form KIA Mode Tabel Besar 4 Kolom === -->
+<!-- === MULAI GANTI: Tabel Form KIA Multi-Kolom Adaptif + HP === -->
 <style>
-  #mchExamForm .mch-table-wrap,
+  #mchExamForm,
+  #mchExamForm * {
+    box-sizing: border-box;
+  }
+
+  /* Baris biodata (bisa melebar 5-6 kolom di layar lebar, tetap aman tanpa terpotong) */
   #mchExamForm .grid:has(#mchNoBpjs),
   #mchExamForm .grid:has(#mchNamaIbu) {
     display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
     gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
-    background: #ffffff;
+    background: #fff;
+    margin-bottom: 12px !important;
   }
 
-  #mchExamForm .grid:has(#mchNoBpjs) > *,
-  #mchExamForm .grid:has(#mchNamaIbu) > * {
+  /* Grid pemeriksaan di bawah: boleh melebar 4-6 kolom sesuai lebar layar */
+  #mchExamForm .grid:not(:has(#mchNoBpjs)):not(:has(#mchNamaIbu)) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+    gap: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    margin-bottom: 12px !important;
+  }
+
+  #mchExamForm .grid > div {
     border-right: 1px solid #e2e8f0;
     border-bottom: 1px solid #e2e8f0;
-    padding: 10px 12px;
+    padding: 10px 12px !important;
     margin: 0 !important;
-    border-radius: 0 !important;
     min-width: 0;
+    background: transparent;
   }
 
-  /* Field panjang otomatis melebar mengikuti isi */
-  #mchExamForm input[id*="Alamat"],
-  #mchExamForm input[id*="Keluhan"],
-  #mchExamForm input[id*="Obstetri"],
-  #mchExamForm input[id*="Kontrasepsi"],
-  #mchExamForm input[id*="Tindakan"],
-  #mchExamForm input[id*="Resiko"],
+  /* Cegah input & date melebar menembus batas sel */
+  #mchExamForm input:not([type="checkbox"]):not([type="radio"]),
+  #mchExamForm select,
   #mchExamForm textarea {
-    width: 100%;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
 
-  #mchExamForm > div:has(input[id*="Alamat"]),
-  #mchExamForm > div:has(input[id*="Obstetri"]),
-  #mchExamForm > div:has(input[id*="Tindakan"]) {
-    grid-column: span 2;
-  }
-
-  /* Hilangkan border kanan di kolom ke-4 agar rapi seperti tabel */
+  /* Field panjang tetap mendapat ruang lebih di layar lebar */
   @media (min-width: 1024px) {
-    #mchExamForm .grid:has(#mchNoBpjs) > :nth-child(4n),
-    #mchExamForm .grid:has(#mchNamaIbu) > :nth-child(4n) {
-      border-right: 0;
+    #mchExamForm .grid > div:has(textarea),
+    #mchExamForm .grid > div:has(input[id*="Obstetri"]),
+    #mchExamForm .grid > div:has(input[id*="Kontrasepsi"]),
+    #mchExamForm .grid > div:has(input[id*="Tindakan"]),
+    #mchExamForm .grid > div:has(input[id*="Resiko"]) {
+      grid-column: span 2;
     }
   }
 
-  /* Responsif di layar kecil / HP */
-  @media (max-width: 1023px) {
-    #mchExamForm .grid:has(#mchNoBpjs),
-    #mchExamForm .grid:has(#mchNamaIbu) {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-  }
-
+  /* Mode HP: 1 kolom penuh agar label & input dd-mm-yyyy nyaman disentuh */
   @media (max-width: 640px) {
-    #mchExamForm .grid:has(#mchNoBpjs),
-    #mchExamForm .grid:has(#mchNamaIbu) {
-      grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+    #mchExamForm .grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+      border-radius: 8px;
+    }
+    #mchExamForm .grid > div {
+      grid-column: span 1 !important;
+      border-right: 0 !important;
+      padding: 10px !important;
     }
   }
 </style>
+<!-- === AKHIR GANTI: Tabel Form KIA Multi-Kolom Adaptif + HP === -->
 <!-- === AKHIR GANTI: Form KIA Mode Tabel Besar 4 Kolom === -->
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
