@@ -9772,7 +9772,7 @@ function injectCardBpjsRow(bpjs) {
   }
 
   function injectWaBpjsLine(bpjs) {
-    const val = bpjs || '-';
+    const val = bpjs || '';
     const line = `• No. BPJS: ${val}`;
 
     const boxes = [...document.querySelectorAll('textarea, pre, div, p')].filter((el) => {
