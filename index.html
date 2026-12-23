@@ -313,14 +313,14 @@ window.AppPatch = window.AppPatch || {
   window.syncDateBadges = syncDateBadges;
 </script>
 
-<!-- === MULAI GANTI: Tabel Form KIA Multi-Kolom Adaptif + HP === -->
+<!-- === MULAI GANTI: Tabel Form KIA Multi-Kolom Adaptif + Border Tegas === -->
 <style>
   #mchExamForm,
   #mchExamForm * {
     box-sizing: border-box;
   }
 
-  /* Baris biodata (bisa melebar 5-6 kolom di layar lebar, tetap aman tanpa terpotong) */
+  /* Baris biodata atas (background lebih tegas + border jelas) */
   #mchExamForm .grid:has(#mchNoBpjs),
   #mchExamForm .grid:has(#mchNamaIbu) {
     display: grid !important;
@@ -328,46 +328,63 @@ window.AppPatch = window.AppPatch || {
     gap: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    border: 1px solid #e2e8f0;
+    border: 1.5px solid #f472b6 !important;
     border-radius: 10px;
     overflow: hidden;
-    background: #fff;
-    margin-bottom: 12px !important;
+    background: #fdf2f8 !important;
+    margin-bottom: 14px !important;
   }
 
-  /* Grid pemeriksaan di bawah: boleh melebar 4-6 kolom sesuai lebar layar */
+  /* Grid pemeriksaan di bawah (latar putih-abu lembut + border tegas) */
   #mchExamForm .grid:not(:has(#mchNoBpjs)):not(:has(#mchNamaIbu)) {
     display: grid !important;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
     gap: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
-    border: 1px solid #e2e8f0;
+    border: 1.5px solid #cbd5e1 !important;
     border-radius: 10px;
     overflow: hidden;
-    background: #fff;
-    margin-bottom: 12px !important;
+    background: #f8fafc !important;
+    margin-bottom: 14px !important;
   }
 
-  #mchExamForm .grid > div {
-    border-right: 1px solid #e2e8f0;
-    border-bottom: 1px solid #e2e8f0;
+  /* Garis batas dalam antar-sel */
+  #mchExamForm .grid:has(#mchNoBpjs) > div,
+  #mchExamForm .grid:has(#mchNamaIbu) > div {
+    border-right: 1px solid #fbcfe8 !important;
+    border-bottom: 1px solid #fbcfe8 !important;
     padding: 10px 12px !important;
     margin: 0 !important;
     min-width: 0;
-    background: transparent;
+    background: #fdf2f8;
   }
 
-  /* Cegah input & date melebar menembus batas sel */
+  #mchExamForm .grid:not(:has(#mchNoBpjs)):not(:has(#mchNamaIbu)) > div {
+    border-right: 1px solid #cbd5e1 !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    min-width: 0;
+    background: #f8fafc;
+  }
+
+  /* Input tetap putih bersih & border jelas biar kontras dengan background sel */
   #mchExamForm input:not([type="checkbox"]):not([type="radio"]),
   #mchExamForm select,
   #mchExamForm textarea {
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+    background-color: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
   }
 
-  /* Field panjang tetap mendapat ruang lebih di layar lebar */
+  /* Rapikan label Tanggal Kunjungan agar "dd-mm-yyyy" tidak patah */
+  #mchExamForm label {
+    white-space: nowrap;
+  }
+
   @media (min-width: 1024px) {
     #mchExamForm .grid > div:has(textarea),
     #mchExamForm .grid > div:has(input[id*="Obstetri"]),
@@ -378,7 +395,6 @@ window.AppPatch = window.AppPatch || {
     }
   }
 
-  /* Mode HP: 1 kolom penuh agar label & input dd-mm-yyyy nyaman disentuh */
   @media (max-width: 640px) {
     #mchExamForm .grid {
       grid-template-columns: minmax(0, 1fr) !important;
@@ -391,8 +407,7 @@ window.AppPatch = window.AppPatch || {
     }
   }
 </style>
-<!-- === AKHIR GANTI: Tabel Form KIA Multi-Kolom Adaptif + HP === -->
-<!-- === AKHIR GANTI: Form KIA Mode Tabel Besar 4 Kolom === -->
+<!-- === AKHIR GANTI: Tabel Form KIA Multi-Kolom Adaptif + Border Tegas === -->
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
