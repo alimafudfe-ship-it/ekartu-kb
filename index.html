@@ -315,6 +315,15 @@ window.AppPatch = window.AppPatch || {
 
 <!-- === MULAI GANTI: Tabel Form KIA Multi-Kolom Adaptif + Border Tegas === -->
 <style>
+#mchExamForm label:has(span),
+#mchExamForm label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
   #mchExamForm,
   #mchExamForm * {
     box-sizing: border-box;
@@ -9927,4 +9936,94 @@ function injectCardBpjsRow(bpjs) {
 </script>
 <!-- === AKHIR GANTI: Patch Aman No. BPJS (Kartu + Pratinjau WA) === -->
 </body>
+<!-- === MULAI GANTI: Background Layar Otomatis Ikut Warna Pilihan === -->
+<style>
+  :root {
+    --ekb-theme-color: #e11d48;
+    --ekb-theme-soft: rgba(225, 29, 72, 0.14);
+    --ekb-theme-mid: rgba(225, 29, 72, 0.28);
+  }
+
+  html,
+  body {
+    min-height: 100%;
+    background-color: var(--ekb-theme-soft) !important;
+    background-image:
+      radial-gradient(circle at 12% 0%, var(--ekb-theme-mid) 0%, transparent 45%),
+      radial-gradient(circle at 92% 18%, var(--ekb-theme-soft) 0%, transparent 50%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, var(--ekb-theme-soft) 100%) !important;
+    background-attachment: fixed !important;
+  }
+
+  /* Tembuskan area kosong di luar kartu agar gradasi layar terlihat */
+  #app,
+  main,
+  .min-h-screen:not([class*="bg-white"]):not([class*="bg-[#fff"]) {
+    background-color: transparent !important;
+  }
+
+  /* Border luar & aksen tipis ikut warna aktif */
+  #mchExamForm > div:first-child,
+  .mch-biodata-box {
+    border-color: var(--ekb-theme-color) !important;
+  }
+</style>
+
+<script>
+  (function () {
+    function rgbToHex(rgb) {
+      const m = rgb && rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+      if (!m) return null;
+      return '#' + [m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, '0')).join('');
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = (hex || '').replace('#', '').trim();
+      if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyThemeColor(color) {
+      const hex = color && color.startsWith('#') ? color : rgbToHex(color);
+      if (!hex) return;
+      const root = document.documentElement;
+      root.style.setProperty('--ekb-theme-color', hex);
+      root.style.setProperty('--ekb-theme-soft', hexToRgba(hex, 0.16) || 'rgba(225,29,72,0.16)');
+      root.style.setProperty('--ekb-theme-mid', hexToRgba(hex, 0.30) || 'rgba(225,29,72,0.30)');
+    }
+
+    function detectThemeFromApp() {
+      // 1. Cek key localStorage umum bila aplikasi menyimpan warna tema
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        if (/theme|color|accent|warna/i.test(k)) {
+          const v = localStorage.getItem(k) || '';
+          const match = v.match(/#[0-9a-f]{6}/i);
+          if (match) {
+            applyThemeColor(match[0]);
+            return;
+          }
+        }
+      }
+
+      // 2. Fallback: ambil warna background header utama e-Kartu KB Bidan
+      const header = document.querySelector('header, nav, [class*="from-rose"], [class*="bg-rose"], [class*="bg-pink"]');
+      if (header) {
+        const bg = getComputedStyle(header).backgroundColor;
+        if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') {
+          applyThemeColor(bg);
+        }
+      }
+    }
+
+    window.setEkbScreenTheme = applyThemeColor;
+    detectThemeFromApp();
+    window.addEventListener('storage', detectThemeFromApp);
+    document.addEventListener('click', () => setTimeout(detectThemeFromApp, 60));
+  })();
+</script>
+<!-- === AKHIR GANTI: Background Layar Otomatis Ikut Warna Pilihan === -->
 </html>
