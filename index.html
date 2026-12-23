@@ -941,6 +941,11 @@ window.AppPatch = window.AppPatch || {
         <p class="text-[10px] text-slate-500 mt-1">NIK digunakan untuk membedakan pasien dengan nama yang sama.</p>
       </div>
       <div class="min-w-0">
+    <label for="mchNoBpjs" class="block text-xs font-bold text-slate-700 mb-1">No. BPJS</label>
+    <input type="text" id="mchNoBpjs" inputmode="numeric" autocomplete="off" maxlength="13" pattern="[0-9]{13}" title="No. BPJS 13 digit angka (opsional)" placeholder="13 digit BPJS" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 focus:border-kbMagenta focus:outline-none text-xs sm:text-sm font-semibold bg-white" />
+    <p class="text-[10px] text-slate-500 mt-1">Opsional untuk arsip, kartu &amp; WA.</p>
+  </div>
+      <div class="min-w-0">
         <label class="block text-xs font-bold text-slate-700 mb-1">No. Reg.</label>
         <input type="text" id="mchNoRegIbu" readonly aria-readonly="true" placeholder="Otomatis" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold" />
       </div>
@@ -4475,6 +4480,7 @@ function applyPatientToMchForm(key, patientObj) {
     }
   });
 
+/* === MULAI GANTI: no. 3 setVal + mchNoBpjs === */
   const setVal = (id, value) => {
     const el = document.getElementById(id);
     if (el && value !== undefined && value !== null && String(value).trim() !== '') el.value = String(value);
@@ -4482,6 +4488,7 @@ function applyPatientToMchForm(key, patientObj) {
 
   setVal('mchNamaIbu', p.namaIbu || p.nama || snapshot.mchNamaIbu);
   setVal('mchNikIbu', p.nikIbu || p.nik || snapshot.mchNikIbu);
+  setVal('mchNoBpjs', p.noBpjs || p.bpjs || snapshot.mchNoBpjs);
   setVal('mchNamaSuami', p.namaSuami || p.suami || snapshot.mchNamaSuami);
   setVal('mchWa', p.wa || p.noWa || snapshot.mchWa);
 
@@ -4498,7 +4505,7 @@ function applyPatientToMchForm(key, patientObj) {
   if (!document.getElementById('ancBb')?.value && latest?.bb) setVal('ancBb', latest.bb);
   if (!document.getElementById('ancTfu')?.value && latest?.tfu) setVal('ancTfu', latest.tfu);
   if (!document.getElementById('ancDjj')?.value && latest?.djj) setVal('ancDjj', latest.djj);
-
+/* === AKHIR GANTI: no. 3 setVal + mchNoBpjs === */
 /* === MULAI GANTI: auto-pindah tab arsip === */
 const savedSubTab = latest?.subTab || p.subTabTerakhir || '';
 const layananText = String(latest?.layanan || latest?.jenisKb || p.layananTerakhir || '').toLowerCase();
@@ -6293,12 +6300,14 @@ const visitRecord = {
   fullFields: mchFullFields
 };
 
+/* === MULAI GANTI: tambah noBpjs di simpan pasien === */
 if (!existingItem) {
   const newRecord = {
     id: targetKey || `bumil_${Date.now()}`,
     noRegIbu,
     nikIbu,
     nik: nikIbu,
+    noBpjs: noBpjs || '-',
     namaIbu,
     nama: namaIbu,
     suami: namaSuami || '-',
@@ -6320,6 +6329,7 @@ if (!existingItem) {
   if (!existingItem.noRegIbu) existingItem.noRegIbu = noRegIbu;
   existingItem.nikIbu = nikIbu;
   existingItem.nik = nikIbu;
+  if (noBpjs) existingItem.noBpjs = noBpjs;
   if (namaSuami) {
     existingItem.suami = namaSuami;
     existingItem.namaSuami = namaSuami;
@@ -6332,6 +6342,7 @@ if (!existingItem) {
   if (!Array.isArray(existingItem.history)) existingItem.history = [];
   existingItem.history.push(visitRecord);
 }
+/* === AKHIR GANTI: tambah noBpjs di simpan pasien === */
 /* === AKHIR GANTI: visitRecord & simpan pasien === */
   if (typeof setBumilCollection === 'function') {
     setBumilCollection(state, bumilCollection);
