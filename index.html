@@ -4420,6 +4420,15 @@ function getSortedHistoryEntries(history) {
     ----------------------------------------------------------- */
     let patientPickerTarget = 'kb';
 
+function getActiveMchNoBpjs(patientObj) {
+  const fromInput = (document.getElementById('mchNoBpjs')?.value || '').trim();
+  if (fromInput) return fromInput;
+  const p = patientObj || window.__ekartuSelectedPatient || {};
+  const fromFull = (p.fullFields && p.fullFields.mchNoBpjs) || '';
+  return String(p.noBpjs || p.bpjs || fromFull || '').trim();
+}
+window.getActiveMchNoBpjs = getActiveMchNoBpjs;
+
 /* === MULAI GANTI: applyPatientToMchForm === */
 function applyPatientToMchForm(key, patientObj) {
   const mchStore = getMchPatientsStore();
