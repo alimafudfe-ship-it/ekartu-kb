@@ -9643,7 +9643,7 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
   window.switchMchSubTab = wrappedSwitch;
 })();
 </script>
-<!-- === MULAI GANTI: Patch Paksa No. BPJS ke Kartu Digital & Pratinjau WA === -->
+<!-- === MULAI GANTI: Patch Aman No. BPJS (Kartu + Pratinjau WA) === -->
 <script>
 (function () {
   function getNoBpjsNow() {
@@ -9660,43 +9660,44 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
 
   function injectCardBpjsRow(bpjs) {
     const val = bpjs || '-';
-    // Cari label "NIK Ibu" di area kartu digital (bukan di dalam form)
-    const labels = [...document.querySelectorAll('div, span, td, p, label')].filter((node) => {
-      if (node.closest('#mchExamForm')) return false;
-      const t = (node.textContent || '').replace(/\s+/g, ' ').trim();
-      return t === 'NIK Ibu';
+    // Hapus sisa injeksi lama yang sempat merusak struktur teks
+    document.querySelectorAll('[data-bpjs-card-row="1"]').forEach((n) => n.remove());
+
+    const candidates = [...document.querySelectorAll('tr, .flex, .grid, div, p')].filter((row) => {
+      if (row.closest('#mchExamForm')) return false;
+      if (row.children.length > 4) return false;
+      const t = (row.textContent || '').replace(/\s+/g, ' ').trim();
+      return /^NIK Ibu\s*:?/i.test(t) && t.length < 80;
     });
 
-    labels.forEach((lbl) => {
-      const row = lbl.closest('tr') || lbl.parentElement;
-      const container = row && row.parentElement;
-      if (!row || !container) return;
+    candidates.forEach((row) => {
+      const parent = row.parentElement;
+      if (!parent || parent.querySelector('[data-bpjs-card-row="1"]')) return;
 
-      let bpjsRow = container.querySelector('[data-bpjs-card-row="1"]');
-      if (!bpjsRow) {
-        if (row.tagName === 'TR') {
-          bpjsRow = document.createElement('tr');
-          bpjsRow.setAttribute('data-bpjs-card-row', '1');
-          bpjsRow.innerHTML = '<td class="py-0.5 pr-2 font-semibold text-slate-600">No. BPJS</td><td class="py-0.5 text-slate-800" data-bpjs-val></td>';
-        } else {
-          bpjsRow = document.createElement('div');
-          bpjsRow.setAttribute('data-bpjs-card-row', '1');
-          bpjsRow.className = row.className || 'flex justify-between gap-2 text-xs';
-          bpjsRow.innerHTML = '<span class="text-slate-500">No. BPJS</span><span class="font-semibold text-slate-800" data-bpjs-val></span>';
-        }
-        row.insertAdjacentElement('afterend', bpjsRow);
+      let bpjsRow;
+      if (row.tagName === 'TR') {
+        bpjsRow = document.createElement('tr');
+        bpjsRow.setAttribute('data-bpjs-card-row', '1');
+        bpjsRow.innerHTML =
+          '<td class="py-0.5 pr-2 font-semibold text-slate-600">No. BPJS</td>' +
+          '<td class="py-0.5 text-slate-800">: ' + val + '</td>';
+      } else {
+        bpjsRow = document.createElement('div');
+        bpjsRow.setAttribute('data-bpjs-card-row', '1');
+        bpjsRow.className = 'flex items-center justify-between gap-2 text-xs py-0.5';
+        bpjsRow.innerHTML =
+          '<span class="text-slate-500">No. BPJS</span>' +
+          '<span class="font-semibold text-slate-800">: ' + val + '</span>';
       }
-
-      const valSlot = bpjsRow.querySelector('[data-bpjs-val]');
-      if (valSlot) valSlot.textContent = `: ${val}`;
+      row.insertAdjacentElement('afterend', bpjsRow);
     });
   }
 
   function injectWaBpjsLine(bpjs) {
     const val = bpjs || '-';
-    const boxes = [...document.querySelectorAll('textarea, pre, div, p')].filter((el) => {
+    // HANYA targetkan TEXTAREA / PRE / INPUT (JANGAN DIV agar layout kartu tidak hancur)
+    const boxes = [...document.querySelectorAll('textarea, pre')].filter((el) => {
       if (el.closest('#mchExamForm') || el.id === 'mchNoBpjs') return false;
-      if (el.children.length > 2 && el.tagName !== 'TEXTAREA' && el.tagName !== 'PRE') return false;
       const txt = el.tagName === 'TEXTAREA' ? el.value : (el.textContent || '');
       return txt.includes('No. Reg') && (txt.includes('Tanggal:') || txt.includes('Suami:') || txt.includes('NIK Ibu'));
     });
@@ -9706,9 +9707,8 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
       let txt = isArea ? el.value : (el.textContent || '');
       const line = `• No. BPJS: ${val}`;
 
-      if (/•\s*No\.\s*BPJS\s*:[^\n]*/i.test(txt)) {
-        txt = txt.replace(/•\s*No\.\s*BPJS\s*:[^\n]*/i, line);
-      } else if (/No\.\s*Reg[^\n]*\n/i.test(txt)) {
+      txt = txt.replace(/\n?•\s*No\.\s*BPJS\s*:[^\n]*/gi, '');
+      if (/No\.\s*Reg[^\n]*\n/i.test(txt)) {
         txt = txt.replace(/(No\.\s*Reg[^\n]*\n)/i, `$1${line}\n`);
       }
 
@@ -9734,14 +9734,14 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
 
   const mo = new MutationObserver(() => {
     clearTimeout(window.__bpjsMoTimer);
-    window.__bpjsMoTimer = setTimeout(syncAll, 60);
+    window.__bpjsMoTimer = setTimeout(syncAll, 80);
   });
   if (document.body) {
-    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    mo.observe(document.body, { childList: true, subtree: true });
   }
   window.addEventListener('load', () => setTimeout(syncAll, 150));
 })();
 </script>
-<!-- === AKHIR GANTI: Patch Paksa No. BPJS ke Kartu Digital & Pratinjau WA === -->
+<!-- === AKHIR GANTI: Patch Aman No. BPJS (Kartu + Pratinjau WA) === -->
 </body>
 </html>
