@@ -9693,33 +9693,37 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
     });
   }
 
-  function injectWaBpjsLine(bpjs) {
+function injectCardBpjsRow(bpjs) {
     const val = bpjs || '-';
-    // HANYA targetkan TEXTAREA / PRE / INPUT (JANGAN DIV agar layout kartu tidak hancur)
-    const boxes = [...document.querySelectorAll('textarea, pre')].filter((el) => {
-      if (el.closest('#mchExamForm') || el.id === 'mchNoBpjs') return false;
-      const txt = el.tagName === 'TEXTAREA' ? el.value : (el.textContent || '');
-      return txt.includes('No. Reg') && (txt.includes('Tanggal:') || txt.includes('Suami:') || txt.includes('NIK Ibu'));
+    document.querySelectorAll('[data-bpjs-card-row="1"]').forEach((n) => n.remove());
+
+    const candidates = [...document.querySelectorAll('tr, .flex, .grid, div, p')].filter((row) => {
+      if (row.closest('#mchExamForm')) return false;
+      if (row.children.length > 4) return false;
+      const t = (row.textContent || '').replace(/\s+/g, ' ').trim();
+      return /^NIK Ibu\s*:?/i.test(t) && t.length < 80;
     });
 
-    boxes.forEach((el) => {
-      const isArea = el.tagName === 'TEXTAREA';
-      let txt = isArea ? el.value : (el.textContent || '');
-      const line = `• No. BPJS: ${val}`;
+    candidates.forEach((row) => {
+      const parent = row.parentElement;
+      if (!parent || parent.querySelector('[data-bpjs-card-row="1"]')) return;
 
-      txt = txt.replace(/\n?•\s*No\.\s*BPJS\s*:[^\n]*/gi, '');
-      if (/No\.\s*Reg[^\n]*\n/i.test(txt)) {
-        txt = txt.replace(/(No\.\s*Reg[^\n]*\n)/i, `$1${line}\n`);
-      }
+      const clone = row.cloneNode(true);
+      clone.setAttribute('data-bpjs-card-row', '1');
 
-      if (isArea) {
-        if (el.value !== txt) el.value = txt;
+      const cells = [...clone.children];
+      if (cells.length >= 2) {
+        cells[0].textContent = 'No. BPJS';
+        cells[1].textContent = `: ${val}`;
       } else {
-        if (el.textContent !== txt) el.textContent = txt;
+        clone.innerHTML =
+          '<span style="display:inline-block;min-width:96px;color:#475569;">No. BPJS</span>' +
+          `<span style="color:#0f172a;">: ${val}</span>`;
       }
+
+      row.insertAdjacentElement('afterend', clone);
     });
   }
-
   function syncAll() {
     const bpjs = getNoBpjsNow();
     injectCardBpjsRow(bpjs);
