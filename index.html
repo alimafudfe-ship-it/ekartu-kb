@@ -4509,12 +4509,13 @@ const detectedSub = ['anc', 'delivery', 'pnc', 'baby'].includes(savedSubTab)
   : /nifas|menyusui|pnc/.test(layananText) ? 'pnc'
   : /bayi|kn/.test(layananText) ? 'baby'
   : 'anc';
-
-switchMchSubTab(detectedSub);
-/* === AKHIR GANTI: auto-pindah tab arsip === */
-
   window.__ekartuSelectedPatient = p;
   window.newMchMode = false;
+
+switchMchSubTab(detectedSub);
+if (typeof syncMchPanelTheme === 'function') syncMchPanelTheme(detectedSub);
+/* === AKHIR GANTI: auto-pindah tab arsip === */
+
   if (typeof window.syncDateBadges === 'function') window.syncDateBadges();
   if (typeof window.renderMchDigitalCard === 'function') {
     requestAnimationFrame(() => window.renderMchDigitalCard(p));
@@ -5834,8 +5835,78 @@ window.switchMainPillar = switchMainPillar;
 let activeMchSubTab = 'anc';
 
 /* === MULAI GANTI: switchMchSubTab === */
+/* === MULAI GANTI: switchMchSubTab === */
+const MCH_TAB_THEME = {
+  anc: {
+    label: '1. Pemeriksaan Kehamilan (ANC)',
+    btnClass: 'mch-sub-btn p-4 rounded-2xl border-2 border-rose-500 bg-rose-50/80 text-left transition',
+    panelClass: 'border-l-4 border-rose-500 pl-3 rounded-xl',
+    badgeClass: 'bg-rose-100 text-rose-800 border-rose-300'
+  },
+  delivery: {
+    label: '2. Persalinan Normal',
+    btnClass: 'mch-sub-btn p-4 rounded-2xl border-2 border-amber-500 bg-amber-50/80 text-left transition',
+    panelClass: 'border-l-4 border-amber-500 pl-3 rounded-xl',
+    badgeClass: 'bg-amber-100 text-amber-900 border-amber-300'
+  },
+  pnc: {
+    label: '3. Perawatan Nifas & Menyusui',
+    btnClass: 'mch-sub-btn p-4 rounded-2xl border-2 border-fuchsia-600 bg-fuchsia-50/80 text-left transition',
+    panelClass: 'border-l-4 border-fuchsia-600 pl-3 rounded-xl',
+    badgeClass: 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-300'
+  },
+  baby: {
+    label: '4. Perawatan Kehamilan & Bayi',
+    btnClass: 'mch-sub-btn p-4 rounded-2xl border-2 border-sky-600 bg-sky-50/80 text-left transition',
+    panelClass: 'border-l-4 border-sky-600 pl-3 rounded-xl',
+    badgeClass: 'bg-sky-100 text-sky-900 border-sky-300'
+  }
+};
+
+function syncMchPanelTheme(subKey) {
+  const validTab = MCH_TAB_THEME[subKey] ? subKey : 'anc';
+
+  document.querySelectorAll('.mch-sub-btn').forEach((btn) => {
+    const tabKey = btn.getAttribute('data-mch-tab');
+    const isActive = tabKey === validTab;
+    const cfg = MCH_TAB_THEME[tabKey] || MCH_TAB_THEME.anc;
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    btn.className = isActive
+      ? cfg.btnClass
+      : 'mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition';
+  });
+
+  Object.entries(MCH_TAB_THEME).forEach(([key, cfg]) => {
+    const panel = document.getElementById(`mchPanel-${key}`);
+    if (!panel) return;
+
+    Object.values(MCH_TAB_THEME).forEach((other) => {
+      other.panelClass.split(' ').forEach((cls) => panel.classList.remove(cls));
+    });
+    if (key === validTab) {
+      cfg.panelClass.split(' ').forEach((cls) => panel.classList.add(cls));
+    }
+
+    let badgeEl = panel.querySelector('[data-mch-panel-badge]');
+    if (!badgeEl) {
+      badgeEl = document.createElement('div');
+      badgeEl.setAttribute('data-mch-panel-badge', '1');
+      badgeEl.className = 'mb-3 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold border';
+      panel.prepend(badgeEl);
+    }
+
+    Object.values(MCH_TAB_THEME).forEach((other) => {
+      other.badgeClass.split(' ').forEach((cls) => badgeEl.classList.remove(cls));
+    });
+    cfg.badgeClass.split(' ').forEach((cls) => badgeEl.classList.add(cls));
+
+    const isArchiveMode = Boolean(window.__ekartuSelectedPatient && !window.newMchMode);
+    badgeEl.textContent = `${isArchiveMode ? 'ARSIP' : 'INPUT BARU'} • ${cfg.label}`;
+  });
+}
+
 function switchMchSubTab(subKey) {
-  const validTab = ['anc', 'delivery', 'pnc', 'baby'].includes(subKey) ? subKey : 'anc';
+  const validTab = MCH_TAB_THEME[subKey] ? subKey : 'anc';
   activeMchSubTab = validTab;
   const mchFormEl = document.getElementById('mchExamForm');
   if (mchFormEl) mchFormEl.setAttribute('data-active-sub-tab', validTab);
@@ -5843,13 +5914,7 @@ function switchMchSubTab(subKey) {
   document.querySelectorAll('.mch-form-panel').forEach((p) => p.classList.add('hidden'));
   document.getElementById(`mchPanel-${validTab}`)?.classList.remove('hidden');
 
-  document.querySelectorAll('.mch-sub-btn').forEach((btn) => {
-    const active = btn.getAttribute('data-mch-tab') === validTab;
-    btn.setAttribute('aria-selected', active ? 'true' : 'false');
-    btn.className = active
-      ? 'mch-sub-btn p-4 rounded-2xl border-2 border-kbMagenta bg-pink-50/70 text-left transition'
-      : 'mch-sub-btn p-4 rounded-2xl border border-slate-200 bg-white hover:border-pink-300 text-left transition';
-  });
+  syncMchPanelTheme(validTab);
 }
 window.switchMchSubTab = switchMchSubTab;
 /* === AKHIR GANTI: switchMchSubTab === */
