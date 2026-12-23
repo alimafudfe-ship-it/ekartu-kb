@@ -10041,5 +10041,63 @@ function injectCardBpjsRow(bpjs) {
   })();
 </script>
 <!-- === AKHIR GANTI: Background Layar Pasti Muncul & Ikut Warna Pilihan === -->
+ <!-- === MULAI GANTI: Logo IBI di Header e-Kartu KB Bidan === -->
+<style>
+  .ekb-header-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    object-fit: cover;
+    background: #ffffff;
+    padding: 2px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    flex-shrink: 0;
+  }
+</style>
+
+<script>
+  (function applyIbiHeaderLogo() {
+    const LOGO_SRC = './assets/logo-ibi.png'; // Ganti ke ./assets/logo-ibi.svg jika pakai file SVG
+
+    function mountLogo() {
+      const heading = Array.from(document.querySelectorAll('header h1, nav h1, header a, nav a, h1, h2'))
+        .find((el) => /e-Kartu KB Bidan/i.test(el.textContent || ''));
+      const container = heading ? (heading.closest('header, nav') || heading.parentElement) : null;
+      if (!container) return;
+
+      let img = document.getElementById('ekbIbiLogo');
+      if (!img) {
+        const oldIcon = heading.querySelector('img, svg') || container.querySelector('header > div > img, header > div > svg, [data-logo]');
+        img = document.createElement('img');
+        img.id = 'ekbIbiLogo';
+        img.alt = 'Logo Ikatan Bidan Indonesia';
+        img.className = 'ekb-header-logo';
+        img.src = LOGO_SRC;
+
+        if (oldIcon && oldIcon.parentElement) {
+          oldIcon.replaceWith(img);
+        } else {
+          heading.prepend(img);
+        }
+      } else if (img.getAttribute('src') !== LOGO_SRC) {
+        img.src = LOGO_SRC;
+      }
+
+      const iconLink = document.querySelector('link[rel="icon"]') || document.createElement('link');
+      iconLink.rel = 'icon';
+      iconLink.href = LOGO_SRC;
+      if (!iconLink.parentElement) document.head.appendChild(iconLink);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', mountLogo);
+    } else {
+      mountLogo();
+    }
+    setTimeout(mountLogo, 250);
+  })();
+</script>
+<!-- === AKHIR GANTI: Logo IBI di Header e-Kartu KB Bidan === -->
 </body>
 </html>
