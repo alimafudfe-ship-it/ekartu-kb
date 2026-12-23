@@ -4499,12 +4499,19 @@ function applyPatientToMchForm(key, patientObj) {
   if (!document.getElementById('ancTfu')?.value && latest?.tfu) setVal('ancTfu', latest.tfu);
   if (!document.getElementById('ancDjj')?.value && latest?.djj) setVal('ancDjj', latest.djj);
 
-  const layananText = String(latest?.layanan || latest?.jenisKb || p.layananTerakhir || '').toLowerCase();
-  const detectedSub =
-    /persalinan|bersalin/.test(layananText) ? 'delivery' :
-    /nifas|menyusui|pnc/.test(layananText) ? 'pnc' :
-    /bayi|kn/.test(layananText) ? 'baby' : 'anc';
-  if (typeof window.switchMchSubTab === 'function') window.switchMchSubTab(detectedSub);
+/* === MULAI GANTI: auto-pindah tab arsip === */
+const savedSubTab = latest?.subTab || p.subTabTerakhir || '';
+const layananText = String(latest?.layanan || latest?.jenisKb || p.layananTerakhir || '').toLowerCase();
+
+const detectedSub = ['anc', 'delivery', 'pnc', 'baby'].includes(savedSubTab)
+  ? savedSubTab
+  : /persalinan|bersalin/.test(layananText) ? 'delivery'
+  : /nifas|menyusui|pnc/.test(layananText) ? 'pnc'
+  : /bayi|kn/.test(layananText) ? 'baby'
+  : 'anc';
+
+switchMchSubTab(detectedSub);
+/* === AKHIR GANTI: auto-pindah tab arsip === */
 
   window.__ekartuSelectedPatient = p;
   window.newMchMode = false;
