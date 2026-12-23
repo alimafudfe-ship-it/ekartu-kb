@@ -315,6 +315,13 @@ window.AppPatch = window.AppPatch || {
 
 <!-- === MULAI GANTI: Tabel Form KIA Multi-Kolom Adaptif + Border Tegas === -->
 <style>
+/* Cegah judul kartu layanan KIA terpotong di bagian atas */
+[class*="rounded-2xl"] h3,
+[class*="rounded-3xl"] h3,
+[class*="rounded-2xl"] [class*="font-bold"] {
+  line-height: 1.35 !important;
+  overflow: visible !important;
+}
 
   /* Baris biodata atas (background lebih tegas + border jelas) */
   #mchExamForm .grid:has(#mchNoBpjs),
