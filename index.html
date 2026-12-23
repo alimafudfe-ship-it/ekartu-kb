@@ -9694,7 +9694,7 @@ if (typeof window.applyPatientToMchForm === 'function' && !window.applyPatientTo
   }
 
 function injectWaBpjsLine(bpjs) {
-    const val = bpjs || '-';
+    const val = bpjs || ' ';
     const line = `• No. BPJS: ${val}`;
 
     const boxes = [...document.querySelectorAll('textarea, pre, div, p')].filter((el) => {
